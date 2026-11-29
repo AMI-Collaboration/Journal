@@ -32,6 +32,9 @@ import networkx as nx
 from .core import (ASK_HELP, DURATION_MIN, FROM_STAGE3, HELP, HELP_EDGE, LOCAL, ORDER, PASS, PROVIDER_TYPES, RECEIVE,
                    REQUEST_TYPES, SEQ, Edge, EventLog, Node, Offer, Plan, TaskConfig, _j, norm)
 from .llm import BaseLLM
+from .stage1_offer import robot_verbs
+from .stage2_local_plan import _cross_room_product_transfers, _is_product_transfer_step, _offer_views
+from .stage3_edge_proposal import _ALL_VERBS, leading_verb, object_words
 
 # ================================================================================================
 # PROMPT
@@ -97,11 +100,14 @@ DEADLINE: {deadline} minutes
 # GRAPH
 # ================================================================================================
 class PlanGraph:
-    def __init__(self, cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tuple[str, str], Edge]):
+    def __init__(self, cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tuple[str, str], Edge],
+                 offers: dict[str, Offer] | None = None):
         self.cfg = cfg
         self.plans = plans
         self.nodes: dict[str, Node] = {nid: n for p in plans.values() for nid, n in p.nodes.items()}
         self.cand = cand
+        self.offers = offers or {}
+        self.cap_flags: dict[str, str] = {}        # node id -> why its own capability conflicts
         self.chosen: dict[str, Edge] = {}          # request id -> chosen collaboration edge
         self.orders: list[Edge] = []
         self.rejected: list[dict] = []             # LLM outputs rejected by the rules
@@ -235,11 +241,89 @@ class PlanGraph:
     def candidates_of(self, rid: str) -> list[Edge]:
         return [e for e in self.cand.values() if e.dst == rid and self.active(e.src)]
 
+    def capability_flags(self) -> dict[str, str]:
+        """Rule-based check: does this own LOCAL/HELP step's leading verb conflict with what the
+        acting robot's capability explicitly allows? Reject only an explicit mismatch (the same verb
+        vocabulary Stage 1 built robot_verbs() from); an unrecognised verb is left for the LLM.
+        Never removes a step itself -- the Graph LLM may still drop it (reason "constraint")."""
+        out: dict[str, str] = {}
+        for n in self.nodes.values():
+            if not self.active(n.id) or n.type not in (LOCAL, HELP):
+                continue
+            o = self.offers.get(n.agent)
+            if o is None:
+                continue
+            verb = leading_verb(n.text)
+            if not verb or verb not in _ALL_VERBS:
+                continue                            # unrecognised verb: leave it for the LLM
+            mine = robot_verbs(o.capability, o.mobile)
+            if verb not in mine:
+                out[n.id] = f"'{verb}' is not among {n.agent}'s own capability verbs ({', '.join(mine) or 'none'})"
+        return out
+
+    def _goal_of(self, nid: str) -> dict | None:
+        """Follow a request's `enables` chain to the goal it ultimately serves, if any."""
+        seen: set[str] = set()
+        while nid and nid not in seen and nid in self.nodes:
+            seen.add(nid)
+            n = self.nodes[nid]
+            if n.serves is not None and 0 <= n.serves < len(self.plans[n.agent].goals):
+                return {"robot": n.agent, "index": n.serves, "text": self.plans[n.agent].goals[n.serves]}
+            nid = n.enables
+        return None
+
+    def need_coverage(self) -> list[dict]:
+        """How many of each robot's declared Stage 1 need_from_others became an active request, and
+        how many of those were actually linked -- a metric only; never adds or removes a step."""
+        rows = []
+        for agent, o in self.offers.items():
+            for need in getattr(o, "need_from_others", None) or []:
+                verb, obj = leading_verb(need), object_words(need)
+                matches = [n.id for n in self.nodes.values()
+                          if n.agent == agent and n.type in REQUEST_TYPES and self.active(n.id)
+                          and leading_verb(n.text) == verb and (not obj or obj & object_words(n.text))]
+                rows.append({"robot": agent, "need": need, "stepped": bool(matches),
+                            "served": any(m in self.chosen for m in matches)})
+        return rows
+
+    def orphan_pickups(self) -> list[str]:
+        """LOCAL pick_up steps with no later use (move/put_down, or an answer built on them) in the
+        same robot's own plan -- reported only, never auto-dropped."""
+        out = []
+        for p in self.plans.values():
+            ids = [i for i in p.order if self.active(i)]
+            for idx, nid in enumerate(ids):
+                n = self.nodes[nid]
+                if n.type != LOCAL or leading_verb(n.text) != "pick_up":
+                    continue
+                obj = object_words(f"{n.text} {n.item or ''}")
+                if obj and not any(obj & object_words(f"{self.nodes[j].text} {self.nodes[j].item or ''}")
+                                   for j in ids[idx + 1:]):
+                    out.append(nid)
+        return out
+
+    def missing_transfer_requests(self, task: str) -> list[dict]:
+        """A fixed robot produces a task-relevant tangible item and a mobile robot explicitly offered
+        to carry it, but no active ASK_HELP requests that transfer -- Stage 4 never invents work, so
+        this is reported, not fixed."""
+        views = _offer_views(self.offers)
+        _, producer_map = _cross_room_product_transfers(views, task)
+        out = []
+        for producer, products in producer_map.items():
+            for product, destination, _condition in products:
+                has_request = any(n.agent == producer and n.type == ASK_HELP and self.active(n.id)
+                                  and _is_product_transfer_step(n.text, product, task)
+                                  for n in self.nodes.values())
+                if not has_request:
+                    out.append({"producer": producer, "product": product, "destination": destination})
+        return out
+
     # ------------------------------------------------------------ 4.2 analysis
     def analyse(self) -> dict:
         base = self.times() or {}
         if not base:
             self.violations.append("the plans without links already contain a cycle")
+        self.cap_flags = self.capability_flags()
         reqs = [n for n in self.nodes.values() if self.active(n.id) and n.type in REQUEST_TYPES]
         provider_wanted: dict[str, list[str]] = {}
         for e in self.cand.values():
@@ -266,7 +350,8 @@ class PlanGraph:
             answers = {e.src for e in self.cand.values() if e.dst == r.id}
             affected = sorted(x for x in (nx.descendants(tg, r.id) if r.id in tg else set())
                               if x not in lost and x not in answers)
-            requests.append({"request": r.brief(), "candidates": cands, "if_unserved": lost, "affected": affected})
+            requests.append({"request": r.brief(), "candidates": cands, "if_unserved": lost, "affected": affected,
+                             "serves_goal": self._goal_of(r.id)})
         unlinked = [self.nodes[n].brief() for n in self.nodes
                     if self.active(n) and self.nodes[n].type in PROVIDER_TYPES and n not in provider_wanted]
         # conflicts: one provider step wanted by several requests; the same object in several PASS / RECEIVE
@@ -351,6 +436,8 @@ class PlanGraph:
                 body = head + n.text
                 if n.type == ASK_HELP and n.condition:
                     body += f"  (helper must: {n.condition})"
+                if n.id in self.cap_flags:
+                    body += f"  (!) capability mismatch: {self.cap_flags[n.id]}"
                 if n.origin != "plan":
                     body += f"  [answer added in Stage 3 for {', '.join(answers_for.get(n.id, []))}]"
                 lines.append(body)
@@ -359,8 +446,9 @@ class PlanGraph:
                     cs = []
                     for c in r["candidates"]:
                         src = c["edge"].split("->")[0]
-                        if not c["body_ok"] or c["creates_cycle"]:
-                            cs.append(f"{src} (!) " + (c.get("body_problem") or "creates a cycle"))
+                        if not c["body_ok"] or c["creates_cycle"] or src in self.cap_flags:
+                            cs.append(f"{src} (!) " + (c.get("body_problem") or self.cap_flags.get(src)
+                                                       or "creates a cycle"))
                         else:
                             cs.append(f"{src} ({self.nodes[src].agent} ends {c['provider_robot_ends']:g} min, "
                                       f"plan {c['plan_ends']:g} min)")
@@ -371,8 +459,11 @@ class PlanGraph:
                         what = f"{an.item} -> {an.target}: " if an.type == PASS else ""
                         lines.append(f"      answer {txt.split(' ', 1)[0]} by {an.agent} [{an.type}] {what}{an.text}"
                                      f"  {txt.split(' ', 1)[1] if ' ' in txt else ''}")
+                    goal = f" | serves goal: {r['serves_goal']['robot']}.g{r['serves_goal']['index']} " \
+                          f"{r['serves_goal']['text']}" if r.get("serves_goal") else ""
                     lines.append(f"      if unserved, removed: {', '.join(r['if_unserved'])}"
-                                 + (f" | later steps that wait for it: {', '.join(r['affected'])}" if r["affected"] else ""))
+                                 + (f" | later steps that wait for it: {', '.join(r['affected'])}" if r["affected"] else "")
+                                 + goal)
         tl = self.tentative_links()
         t = self.times(tl) or {}
         chain, ms = self.longest_chain(tl)
@@ -392,9 +483,11 @@ class PlanGraph:
         return "\n".join(lines)
 
     def shared_objects(self) -> list[tuple[str, list[str]]]:
-        """Code-made hint for the overlap check: object names (from the offers and the steps) that
-        appear in the own steps (not answers) of two or more robots. The LLM decides if it is the
-        same work; this only points at candidates."""
+        """Code-made hint for the overlap check: SAME object AND SAME leading verb (from the offers
+        and the steps), appearing in the own steps (not answers) of two or more robots. Grouping by
+        verb too keeps different operations on the same object ("wash the plate" vs "put the plate
+        on the table") from being hinted as duplicates. The LLM still decides if it is the same work;
+        this only points at candidates."""
         vocab = {norm(v) for v in self.vocab if v} | {norm(n.item) for n in self.nodes.values() if n.item}
         vocab = {v for v in vocab if len(v) >= 3}
         out = []
@@ -403,8 +496,12 @@ class PlanGraph:
             pat = re.compile(r"\b" + re.escape(obj) + r"s?\b(?!\s+(table|machine|maker|counter|shelf|cabinet|box)\b)")
             ids = [n.id for n in self.nodes.values()
                    if self.active(n.id) and n.origin == "plan" and (pat.search(norm(n.text)) or norm(n.item) == obj)]
-            if len({self.nodes[i].agent for i in ids}) >= 2:
-                out.append((obj, ids))
+            groups: dict[str, list[str]] = {}
+            for i in ids:
+                groups.setdefault(leading_verb(self.nodes[i].text), []).append(i)
+            for verb, grp in groups.items():
+                if len({self.nodes[i].agent for i in grp}) >= 2:
+                    out.append((f"{verb} {obj}" if verb else obj, grp))
         return out
 
     # ------------------------------------------------------------ 4.4 verification
@@ -682,11 +779,14 @@ class PlanGraph:
 # ================================================================================================
 async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tuple[str, str], Edge],
                           offers: dict[str, Offer], llm: BaseLLM | None, log: EventLog) -> PlanGraph:
-    g = PlanGraph(cfg, plans, cand)
+    g = PlanGraph(cfg, plans, cand, offers)
     g.vocab = {x for o in offers.values() for x in o.has_items}
     a = g.analyse()                                                    # 4.1 + 4.2
     log.log("graph", "rule", "analysed", requests=len(a["requests"]), candidates=len(cand),
             no_candidate=sum(not r["candidates"] for r in a["requests"]))
+    makespan_before = max((v[1] for v in (g.times() or {}).values()), default=0)
+    g.finish_coverage(None)
+    coverage_before = list(g.coverage)                                 # baseline: before any Graph edits
     decided: set[str] = set()
     llm_out: dict = {}
     graph_text = g.graph_text()
@@ -716,6 +816,30 @@ async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tu
             (e.src == i and e.dst in alive) or (e.dst == i and e.src in alive) for e in g.links())]
         if len(alive) > 1:
             open_overlaps.append({"steps": ids, "still_active": alive, "what": grp.get("what", "")})
+
+    def _cov_counts(rows: list[dict]) -> dict:
+        return {"covered": sum(r["status"] == "covered" for r in rows),
+                "partial": sum(r["status"] == "partial" for r in rows),
+                "uncovered": sum(r["status"] == "uncovered" for r in rows)}
+
+    n_dup = sum(d["why"].startswith("duplicate of") for d in g.drops)
+    n_unneeded = sum(d["why"].startswith("unneeded:") for d in g.drops)
+    n_constraint = sum(d["why"].startswith("constraint:") for d in g.drops)
+    need_cov = g.need_coverage()
+    collaboration_stats = {
+        "n_requests": len(a["requests"]),
+        "n_candidates_total": len(cand),
+        "n_candidates_by_request": {r["request"]["id"]: len(r["candidates"]) for r in a["requests"]},
+        "n_duplicate_candidate_groups": (len(llm_out.get("same_work") or []) if isinstance(llm_out, dict) else 0)
+                                        + len(g.shared_objects()),
+        "n_dropped_duplicate": n_dup, "n_dropped_unneeded": n_unneeded, "n_dropped_constraint": n_constraint,
+        "n_capability_flags": len(g.cap_flags),
+        "n_orphan_pickups": len(g.orphan_pickups()),
+        "n_needs_total": len(need_cov), "n_needs_stepped": sum(r["stepped"] for r in need_cov),
+        "n_needs_served": sum(r["served"] for r in need_cov),
+        "goal_coverage_before": _cov_counts(coverage_before), "goal_coverage_after": _cov_counts(g.coverage),
+        "makespan_before_min": makespan_before, "makespan_after_min": g.makespan_min(),
+    }
     g.report = {
         "decisions": g.decisions,
         "unresolved_requests": [{"request": r, "robot": g.nodes[r].agent, "type": g.nodes[r].type,
@@ -735,6 +859,12 @@ async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tu
         "ignored_llm_outputs": g.ignored,
         "graph_llm_output": llm_out,
         "analysis": a,
+        "capability_flags": [{"step": nid, "robot": g.nodes[nid].agent, "text": g.nodes[nid].text, "why": why}
+                             for nid, why in g.cap_flags.items()],
+        "orphan_pickups": g.orphan_pickups(),
+        "need_from_others_coverage": need_cov,
+        "missing_transfer_requests": g.missing_transfer_requests(cfg.task),
+        "collaboration_stats": collaboration_stats,
     }
     log.log("graph", "rule", "done", links=len(g.links()), unresolved=len(g.unresolved),
             dropped=len(g.drops), removed=len(g.removed), makespan=g.makespan_min())

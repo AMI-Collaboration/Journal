@@ -14,10 +14,12 @@ type fits) and records it. Rejected answers and requests nobody answered are rec
 from __future__ import annotations
 
 import asyncio
+import re
 
-from .core import (ASK_HELP, BY_CENTER, BY_PROVIDER, EDGE_KIND, FROM_STAGE3, HELP, PASS, PROVIDER_FOR, RECEIVE,
-                   REQUEST_TYPES, Edge, EventLog, Node, Offer, Plan, TaskConfig, _j)
+from .core import (ASK_HELP, BY_CENTER, BY_PROVIDER, EDGE_KIND, FROM_STAGE3, HELP, LOCAL, PASS, PROVIDER_FOR,
+                   RECEIVE, REQUEST_TYPES, Edge, EventLog, Node, Offer, Plan, TaskConfig, _j)
 from .llm import BaseLLM
+from .stage1_offer import CAPABILITY_VERBS, robot_verbs
 
 FROM_CENTER = "center"
 
@@ -90,6 +92,51 @@ def object_words(text: str | None) -> set[str]:
     return {w.strip(".,;:!?") for w in t.split() if len(w.strip(".,;:!?")) >= 3} - _NOT_OBJECTS
 
 
+# ------------------------------------------------------------------------------------------------
+# Candidate pre-filtering (before any Stage 3 LLM call): reject only an explicit, structural
+# conflict (body cannot move there / explicit capability gap); an unclear case stays a candidate
+# and is left for the LLM (Stage 3) or the Graph LLM (Stage 4) to judge.
+# ------------------------------------------------------------------------------------------------
+_ALL_VERBS = {v for vs in CAPABILITY_VERBS.values() for v in vs}
+
+
+def leading_verb(text: str) -> str:
+    """The step's leading action verb, from the same "<verb> <object>" vocabulary Stage 1/2 write.
+    Plain tokenization only: no task-, object- or room-specific word list."""
+    words = re.findall(r"[a-z]+", (text or "").lower())
+    if not words:
+        return ""
+    two = f"{words[0]}_{words[1]}" if len(words) > 1 else ""
+    return two if two in _ALL_VERBS else words[0]
+
+
+def _object_available(agent: str, item: str | None, plans: dict[str, Plan], offers: dict[str, Offer]) -> bool:
+    """Does `agent` already have `item`, or make/obtain it through one of its own LOCAL steps?"""
+    words = object_words(item)
+    if not words:
+        return True                              # no named object to check: do not guess a conflict
+    o = offers.get(agent)
+    if o and words & object_words(" ".join(o.has_items)):
+        return True
+    return any(words & object_words(f"{n.text} {n.item or ''}")
+              for n in plans[agent].steps() if n.origin == "plan" and n.type == LOCAL)
+
+
+def feasible_providers(cfg: TaskConfig, plans: dict[str, Plan], offers: dict[str, Offer], req: Node) -> list[str]:
+    """Other robots a request could plausibly be answered by. Used both to narrow who is even
+    asked in Stage 3, and (ablation) as the "no edge proposal" candidate filter in `center_candidates`."""
+    others = [a for a in cfg.ids if a != req.agent]
+    if req.type == RECEIVE:
+        able = [b for b in others if cfg.mover(b, req.agent) is not None]
+        have = [b for b in able if _object_available(b, req.item, plans, offers)]
+        return have or able                       # has_items/production is incomplete evidence
+    if req.type == ASK_HELP:
+        verb = leading_verb(req.text)
+        return [b for b in others if cfg.can_help(b)
+               and (not verb or verb not in _ALL_VERBS or verb in robot_verbs(offers[b].capability, offers[b].mobile))]
+    return others
+
+
 def add_provider_step(plan: Plan, req: Node, spec: dict, cfg: TaskConfig, origin: str,
                       after: str | None = None) -> tuple[Node | None, str]:
     """Add the PASS / HELP step that answers `req` to `plan`. Returns (node, error)."""
@@ -122,11 +169,12 @@ async def edge_proposal(cfg: TaskConfig, plans: dict[str, Plan], offers: dict[st
     """Returns (candidate edges keyed by (provider step, request), record)."""
     robots = _j(robots_view(cfg, offers))
     req_of = {n.id: n for p in plans.values() for n in p.steps() if n.type in REQUEST_TYPES}
+    considered = {rid: feasible_providers(cfg, plans, offers, n) for rid, n in req_of.items()}
 
     async def ask(agent: str) -> dict:
         a = cfg.agent(agent)
         others = {b: p for b, p in plans.items() if b != agent}
-        reqs = [n.brief() for n in req_of.values() if n.agent != agent]
+        reqs = [n.brief() for rid, n in req_of.items() if n.agent != agent and agent in considered[rid]]
         if not reqs:
             return {"answers": []}
         system = PROPOSE_SYSTEM.format(agent=agent, room=a.profile.room,
@@ -175,24 +223,21 @@ async def edge_proposal(cfg: TaskConfig, plans: dict[str, Plan], offers: dict[st
                  for n in req_of.values() if not any(k[1] == n.id for k in cand)]
     for x in no_answer:
         log.log("propose", x["robot"], "no_answer", request=x["request"])
-    record = {"answers": answers, "rejected": rejected, "added_steps": added, "no_proposal": no_answer}
+    record = {"answers": answers, "rejected": rejected, "added_steps": added, "no_proposal": no_answer,
+              "candidates_considered": considered}
     return cand, record
 
 
-def center_candidates(cfg: TaskConfig, plans: dict[str, Plan]) -> tuple[dict[tuple[str, str], Edge], dict]:
+def center_candidates(cfg: TaskConfig, plans: dict[str, Plan],
+                      offers: dict[str, Offer]) -> tuple[dict[tuple[str, str], Edge], dict]:
     """Ablation "no edge proposal": robots do not answer each other. Code makes a draft answer for
-    every (request, other robot) pair that is physically possible, and the Graph LLM chooses centrally.
-    Unchosen drafts are removed in Stage 4 like unchosen Stage-3 steps."""
+    every (request, other robot) pair that passes the same feasibility filter as `edge_proposal`,
+    and the Graph LLM chooses centrally. Unchosen drafts are removed in Stage 4 like unchosen
+    Stage-3 steps."""
     cand: dict[tuple[str, str], Edge] = {}
     reqs = [n for p in plans.values() for n in p.steps() if n.type in REQUEST_TYPES]
     for req in reqs:
-        for b in cfg.ids:
-            if b == req.agent:
-                continue
-            if req.type == RECEIVE and cfg.mover(b, req.agent) is None:
-                continue
-            if req.type == ASK_HELP and not cfg.can_help(b):
-                continue
+        for b in feasible_providers(cfg, plans, offers, req):
             node, _ = add_provider_step(plans[b], req, {}, cfg, FROM_CENTER)
             cand[(node.id, req.id)] = Edge(node.id, req.id, EDGE_KIND[node.type], proposed_by=BY_CENTER)
     return cand, {"mode": "center", "n_drafts": len(cand)}

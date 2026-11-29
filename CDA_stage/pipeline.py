@@ -51,7 +51,7 @@ async def run_pipeline(cfg: TaskConfig, llm: BaseLLM, *, share_offers: bool = Tr
     if use_edge_proposal:
         cand, proposal = await edge_proposal(cfg, plans, offers, llm, log)
     else:
-        cand, proposal = center_candidates(cfg, plans)
+        cand, proposal = center_candidates(cfg, plans, offers)
 
     # 4. Graph-based Plan Alignment
     g = await graph_alignment(cfg, plans, cand, offers, llm if use_graph_llm else None, log)

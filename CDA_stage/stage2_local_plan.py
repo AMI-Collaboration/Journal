@@ -152,6 +152,9 @@ C. Mixed tasks:
   synonyms or a slightly different description of the same object and destination. In particular, if
   another robot already offers to move/carry an object to the required room, do not ASK_HELP for
   that same transfer. Do not ask for an object that you do not use in a later step.
+- Your own Stage 1 need_from_others already said your body/room cannot do or get these: {own_needs}.
+  Never turn one of them into a LOCAL step; cover each still-relevant one as a RECEIVE ("bring"
+  entries) or ASK_HELP (everything else), unless another robot's can_do already covers it.
 
 6. ORDER AND AUDIT YOUR PLAN
 Before returning, check all of the following:
@@ -735,7 +738,8 @@ def _prune_unserved_goals(goals: list[str], raw_steps, kept: list[dict]) -> tupl
 def tidy(raw_steps, agent: str, goals: list[str], cfg: TaskConfig,
          blocked_local_actions: list[tuple[str, str]] | None = None,
          delegated_products: list[tuple[str, str]] | None = None,
-         team_views: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
+         team_views: list[dict] | None = None,
+         own_needs: list[str] | None = None) -> tuple[list[dict], list[dict]]:
     """Validate and tidy Stage 2 steps; preserve raw indices for enables remapping."""
     me = cfg.agent(agent)
     others = [x for x in cfg.ids if x != agent]
@@ -772,6 +776,13 @@ def tidy(raw_steps, agent: str, goals: list[str], cfg: TaskConfig,
                 notes.append({"step": i, "what": "removed duplicate transfer LOCAL",
                               "why": f"{product} is produced by fixed robot {producer}; matching mobile help is handled through Stage 3",
                               "text": text, "owner": producer, "item": product})
+                continue
+            need = next((n for n in (own_needs or [])
+                        if _action_family(text) == _action_family(n) and _same_object_reference(text, n)), None)
+            if need:
+                notes.append({"step": i, "what": "removed LOCAL contradicting Stage 1 need",
+                              "why": f"declared as need_from_others ('{need}'): cannot do/get this locally",
+                              "text": text})
                 continue
         st = {"_i": i, "type": t, "text": text,
               "item": str(s["item"]).strip() if s.get("item") else None,
@@ -907,7 +918,9 @@ async def make_local_plan(cfg: TaskConfig, agent: str, offers: dict[str, Offer],
     else:
         others = NO_OTHERS_BLOCK.format(robots=_j({a.id: {"room": a.profile.room, "mobile": a.profile.mobile}
                                                     for a in cfg.agents if a.id != agent}))
-    system = PLAN_SYSTEM.format(agent=agent, room=me.profile.room)
+    own_needs = as_list(own.need_from_others)
+    system = PLAN_SYSTEM.format(agent=agent, room=me.profile.room,
+                               own_needs=", ".join(own_needs) if own_needs else "(none)")
     user = PLAN_USER.format(task=cfg.task, deadline=cfg.deadline_min, own_offer=_j(own.public()),
                             others_block=others)
     d = await llm.complete(system, user, key=f"plan:{agent}")
@@ -916,7 +929,8 @@ async def make_local_plan(cfg: TaskConfig, agent: str, offers: dict[str, Offer],
     kept, notes = tidy(raw_steps, agent, goals, cfg,
                        blocked_local_actions=blocked_local_actions,
                        delegated_products=delegated_products,
-                       team_views=views)
+                       team_views=views,
+                       own_needs=own_needs)
 
     # If this robot is the fixed producer of a task-relevant tangible product, and a mobile robot
     # explicitly offers to carry it to a task-mentioned destination, make the dependency explicit.
