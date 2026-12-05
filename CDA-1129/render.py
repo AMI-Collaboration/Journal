@@ -5,7 +5,10 @@ short sentences, so it reads like the baselines' plans.
 """
 from __future__ import annotations
 
-from .core import ASK_HELP, HELP, PASS, PHASE_MIN, RECEIVE, REQUEST_TYPES, SEQ
+import re
+
+from .core import ASK_HELP, HELP, PASS, RECEIVE, REQUEST_TYPES, SEQ
+from .stage3_edge_proposal import _CARRY_VERBS, leading_verb
 from .stage4_alignment import PlanGraph
 
 
@@ -14,35 +17,42 @@ def _room(g: PlanGraph, a: str) -> str:
 
 
 def _line(g: PlanGraph, nid: str) -> str:
+    """"- <agent> [<type>] <One clean sentence.>" -- no colons, no parenthetical asides. Ordering
+    waits (ORDER edges) are not spelled out here: the [t=N] grouping already reflects them."""
     n = g.nodes[nid]
     link_in = next((e for e in g.links() if e.dst == nid), None)
     link_out = next((e for e in g.links() if e.src == nid), None)
-    if n.type == PASS and link_out:
-        to = g.nodes[link_out.dst].agent
-        mover = g.cfg.mover(n.agent, to)
-        if g.cfg.room_of(n.agent) == g.cfg.room_of(to):
-            how = f"hands it over to {to} in the {_room(g, to)}"
-        elif mover == n.agent:
-            how = f"{n.agent} brings it to {to} in the {_room(g, to)}"
-        else:
-            how = f"{to} comes to the {_room(g, n.agent)} to collect it"
-        body = f"{n.text} ({how})"
-    elif n.type == RECEIVE and link_in:
+    text = n.text.strip().rstrip(".").replace("_", " ")
+    if n.type == RECEIVE and link_in:
         giver = g.nodes[link_in.src].agent
-        body = n.text if giver in n.text else f"{n.text} (from {giver})"
+        named = re.search(r"\bfrom (R\d+)\b", text)
+        if named and named.group(1) != giver:          # planned "from R1", actually given by R4
+            text = text[:named.start(1)] + giver + text[named.end(1):]
+        elif giver not in text:
+            text = f"{text} from {giver}"
     elif n.type == HELP and link_out:
         req = g.nodes[link_out.dst].agent
-        where = (f"in the {_room(g, req)}" if g.cfg.room_of(n.agent) == g.cfg.room_of(req)
-                 else f"goes to the {_room(g, req)}")
-        body = f"{where}, for {req}: {n.text}"
+        low = text.lower()
+        names_room = any(r.replace("_", " ") in low or r in low for r in g.cfg.rooms)
+        # carrying starts where the requester is (it holds or made the object): go there first.
+        # Other work: "go to <requester's room>" only when the text does not say where the work is.
+        carries = leading_verb(n.text) in _CARRY_VERBS
+        if (carries or not names_room) and g.cfg.room_of(n.agent) != g.cfg.room_of(req):
+            text = f"go to the {_room(g, req)} and {text[:1].lower() + text[1:]}"
+        text = f"{text} for {req}"
     elif n.type == ASK_HELP and link_in:
-        body = f"asks {g.nodes[link_in.src].agent} for help: {n.text} (waits until it is done)"
-    else:
-        body = n.text
-    waits = [g.nodes[e.src] for e in g.orders if e.dst == nid and g.active(e.src)]
-    if waits:
-        body += " (after " + "; ".join(f"{w.agent}: {w.text}" for w in waits) + ")"
-    return f"- {n.agent}: {body}"
+        text = f"ask for help to {text}"
+    elif n.type == "LOCAL" and n.room:
+        # say "go to" only when the robot arrives: its previous active step was in another room
+        # (a first step outside its own room counts as arriving; so does coming back home)
+        mine = sorted((i for i in g.plans[n.agent].order if g.active(i) and g.nodes[i].t_start is not None),
+                      key=lambda i: (g.nodes[i].t_start, g.plans[n.agent].order.index(i)))
+        k = mine.index(nid) if nid in mine else -1
+        was = g.nodes[mine[k - 1]].room if k > 0 else g.cfg.room_of(n.agent)
+        if was and was != n.room:
+            text = f"go to the {n.room.replace('_', ' ')} and {text[:1].lower() + text[1:]}"
+    text = text[0].upper() + text[1:] if text else text
+    return f"- {n.agent} [{n.type}] {text}."
 
 
 def render(g: PlanGraph) -> str:
@@ -55,10 +65,10 @@ def render(g: PlanGraph) -> str:
              f"### Robots: {robots}"]
     last = None
     for i in act:
-        ph = g.nodes[i].phase or 1
-        if ph != last:
-            last = ph
-            lines += ["", f"[{(ph - 1) * PHASE_MIN}-{ph * PHASE_MIN} min]"]
+        t = g.nodes[i].t_start or 0
+        if t != last:
+            last = t
+            lines += ["", f"[t={t:g}]"]
         lines.append(_line(g, i))
 
     rep = g.report
@@ -72,16 +82,44 @@ def render(g: PlanGraph) -> str:
     for e in g.orders:
         lines.append(f"- {e.src} -> {e.dst} (ORDER; {' '.join(e.reasons)})")
 
-    lines += ["", "### Report: goal coverage (rule: an active step serves the goal)"]
+    task_cov = rep.get("task_coverage") or []
+    lines += ["", "### Report: task coverage (completed states of the TASK, re-checked on the final plan)"]
+    if not task_cov:
+        lines.append("- not judged (no Graph LLM output for completed states)")
+    for r in task_cov:
+        ev = f" [{', '.join(r['evidence'])}]" if r.get("evidence") else ""
+        st = f" -> {r['state']}" if r.get("state") and r["state"] != r["part"] else ""
+        lost = ("; lost: " + ", ".join(f"{x['step']} ({x['why']})" for x in r["lost_steps"])
+                if r.get("lost_steps") and r["status"] != "covered" else "")
+        lines.append(f"- {r['part']}{st}: {r['status']}{ev}{lost}")
+
+    lines += ["", "### Report: robot goal coverage (each robot's self-declared goals; rule: an active step serves the goal)"]
     for r in rep.get("coverage", []):
         cause = f" — {r['cause']}" if r.get("cause") and r["status"] != "covered" else ""
         ev = f" [{', '.join(r['evidence'])}]" if r.get("evidence") else ""
         lines.append(f"- {r['robot']}.g{r['goal']} {r['text']}: {r['status']}{cause}{ev}")
+
+    # Goal coverage above only checks what a robot chose to declare as ITS OWN goal -- it says
+    # nothing about a part of the task that no robot ever took ownership of at all (e.g. nobody in
+    # the room could reach it). need_from_others is each robot's own account of what the task needed
+    # beyond itself, so an entry that was never served here is the closest signal to "this part of
+    # the task was dropped silently", not a false "covered".
+    never_served = [r for r in rep.get("need_from_others_coverage", []) if not r.get("served")]
+    if never_served:
+        lines += ["", "### Team needs never served (no active step of any robot does these)"]
+        for r in never_served:
+            lines.append(f"- \"{r['need']}\" (needed by {', '.join(r['robots'])})"
+                         + (" — planned once, but no longer in the final plan" if r.get("stepped")
+                            else " — no robot ever planned it"))
+
     for title, key, fmt in (
             ("Unresolved requests", "unresolved_requests", lambda x: f"- {x['robot']} {x['request']} [{x['type']}] {x['text']} — {x['why']}"),
             ("Dropped by the Graph LLM", "dropped", lambda x: f"- {x['robot']} {x['step']} [{x['type']}] {x['text']} — {x['why']}"),
             ("Removed in cleanup", "removed", lambda x: f"- {x['robot']} {x['step']} [{x['type']}] {x['text']} — {x['why']}"),
             ("Rejected Graph LLM outputs", "rejected_llm_outputs", lambda x: f"- {x['kind']} {x['output']} — {x['why']}"),
+            ("Graph LLM outputs read with a corrected id", "corrected_llm_outputs", lambda x: f"- {x['fix']}"),
+            ("Steps whose result is no longer used (kept, report only)", "orphaned_steps",
+             lambda x: f"- {x['robot']} {x['step']} {x['text']} — was for {', '.join(x['was_used_by'])}, all removed"),
             ("Same work found by the Graph LLM but still done twice", "same_work_still_active",
              lambda x: f"- {', '.join(x['still_active'])} — {x['what']}"),
             ("Duplicate requests whose next step does not wait (missing ORDER)", "duplicate_without_order",
@@ -114,12 +152,23 @@ def metrics(g: PlanGraph, plan_meta: dict, proposal: dict, llm_usage: dict) -> d
         "n_help_links": sum(e.kind == "HELP" for e in links),
         "links_by_graph_llm": sum(e.decided_by == "graph_llm" for e in links),
         "links_by_rule": sum(e.decided_by == "rule" for e in links),
+        "links_by_rule_fallback": sum(e.decided_by == "rule_fallback" for e in links),
+        "links_to_code_drafts": sum(g.nodes[e.src].origin == "center" for e in links),
+        "n_code_drafts": len(proposal.get("code_drafts") or []),
+        "n_corrected_llm_outputs": len(g.corrections),
+        "n_orphaned_steps": len(g.orphaned),
         "n_orders": len(g.orders),
         "n_unresolved_requests": len(g.unresolved),
         "n_dropped_by_graph": len(g.drops),
         "n_removed_cleanup": len(g.removed),
         "n_rejected_llm_outputs": len(g.rejected),
         "n_violations": len(g.violations),
+        "task_parts_total": len(g.report.get("task_coverage") or []),
+        "task_parts_covered": sum(r["status"] == "covered" for r in g.report.get("task_coverage") or []),
+        "task_parts_lost": sum(r["status"] in ("lost", "broken") for r in g.report.get("task_coverage") or []),
+        "task_parts_unplanned": sum(r["status"] == "unplanned" for r in g.report.get("task_coverage") or []),
+        "needs_total": len(g.report.get("need_from_others_coverage") or []),
+        "needs_served": sum(bool(r.get("served")) for r in g.report.get("need_from_others_coverage") or []),
         "goals_total": len(cov),
         "goals_covered": sum(r["status"] == "covered" for r in cov),
         "goals_partial": sum(r["status"] == "partial" for r in cov),

@@ -92,7 +92,10 @@ def main() -> None:
     res = asyncio.run(run_pipeline(cfg, llm, share_offers=not a.no_offer, use_edge_proposal=not a.no_proposal,
                                    use_graph_llm=not a.no_graph_llm, out_dir=out_dir, verbose=not a.quiet))
     print("\n" + res["joint_plan_text"])
-    print(f"\nsaved to {out_dir}/")
+    u = llm.usage()
+    print(f"\n[usage] {u['llm_calls']} calls, {u['prompt_tokens']}+{u['completion_tokens']} tokens "
+         f"(approx ${u['cost_usd']:.4f} / {u['cost_krw']:.0f} KRW, gpt-4o-class pricing assumed)")
+    print(f"saved to {out_dir}/")
 
 
 if __name__ == "__main__":

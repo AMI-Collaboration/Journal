@@ -39,7 +39,7 @@ import re
 
 import networkx as nx
 
-from .core import (ASK_HELP, DURATION_MIN, FROM_STAGE3, HELP, HELP_EDGE, LOCAL, ORDER, PASS, PROVIDER_TYPES, RECEIVE,
+from .core import (MAIN_ROOM_MEANING, ASK_HELP, DURATION_MIN, FROM_STAGE3, HELP, HELP_EDGE, LOCAL, MUTUAL, ORDER, PASS, PROVIDER_TYPES, RECEIVE,
                    REQUEST_TYPES, SEQ, Edge, EventLog, Node, Offer, Plan, TaskConfig, _j, norm)
 from .llm import BaseLLM
 from .stage1_offer import robot_verbs
@@ -58,10 +58,29 @@ THE GRAPH (given as text)
   PASS / HELP steps that other robots offered for it. They appear only there. "needed by" names the step that waits for the request; "if unserved, removed" lists
   every step that disappears if the request gets no link.
 - (!) marks a problem the rules found; such a choice will be rejected.
+- [code draft ...] marks an answer that no robot offered: code drafted it because the robot's body can
+  do it. [source unverified ...] means nobody confirmed where the answer's object comes from. Both
+  are valid choices; prefer a robot's own answer when one is equally good.
 - GRAPH SUMMARY: end time per robot, the longest chain, objects that appear in several steps.
 
-REASON OVER THE WHOLE GRAPH. First write "think" (a few sentences), then decide in this order.
-Whatever you put in "keep" is carried out: the other steps of that group are dropped.
+REASON OVER THE WHOLE GRAPH. First write "think" (a few sentences), then "states", then decide in
+this order. Whatever you put in "keep" is carried out: the other steps of that group are dropped.
+S. COMPLETED STATES (write them first; this is thinking only, nothing is executed): go through the
+   plan in your head in time order and keep track of which robot holds which object after each
+   step and what ends up where. Then list in "states", for EVERY requirement of the TASK (every
+   clause of the task text, none skipped or merged away), the state the finished plan leaves
+   ("<object> on the <place> in the <room>", "<lamp> on", "<objects> put away in the <container>")
+   and the ONE chain of step ids that makes it ("by": the steps doing it, with the request and the
+   answer you link for it). "by": [] if nothing in the plan makes it. In "also_by" list every OTHER
+   step that makes the same state again (a second delivery, a second robot switching the same lamp
+   on, a request for it): they are dropped as duplicates of the chain. Different objects can make
+   the same state (two different drinks when the task needs only one). When two robots can make a
+   state equally, keep the one already in that room, and spread the work: when one robot would make
+   several states and another robot in the same room would make none, give the idle robot one of
+   them (its step in "by", the busy robot's step in "also_by"). Use the states for 0-3:
+   - a step that uses an object its robot never gets (its RECEIVE is not linked or is dropped, and no
+     other step gives it the object) cannot happen: drop it as "constraint";
+   - a step in a "by" chain is kept: do not drop it.
 0. SAME WORK FIRST: robots wrote their plans at the same time, so the same work often appears
    several times in DIFFERENT robots' plans: two robots doing the same thing (two LOCAL steps),
    several robots requesting the same delivery, a robot doing itself what another robot requests,
@@ -73,7 +92,9 @@ Whatever you put in "keep" is carried out: the other steps of that group are dro
    serves one request only, one object can be given only once. Check that the answer really gives
    what the request needs. Each candidate shows when its robot and the whole plan would end if it
    were chosen ("R2 ends 8 min, plan 8 min"): spread answers over robots when that ends the plan
-   earlier, instead of giving every answer to the same robot.
+   earlier, instead of giving every answer to the same robot. These times do not count travel:
+   prefer an answer (or a whole chain) from a robot already in the room where the object is or the
+   work happens ("same room") over one that has to travel there ("travels from ...").
 2. CHAINS: when a request has no good candidate, look at what is lost ("if unserved, removed") and
    at question 3 before giving up.
 3. OVERLAP: if a request, or any step, is already done by ANOTHER robot's step, drop it as a
@@ -83,7 +104,6 @@ Whatever you put in "keep" is carried out: the other steps of that group are dro
    - A request that its robot does not really need (the step after it can be done without it)
      can be dropped as "unneeded": the request goes, the step after it stays.
    - If a needed request has no good answer, choose null for it (then the step after it goes too).
-   - Never drop a request as a "constraint".
    - "constraint" is only for a robot's own step that breaks its own physical limit.
    - Do NOT drop answer steps that you simply did not choose: they are removed automatically.
 4. ORDER: add {"before": id, "after": id} when a step of one robot must wait for a step of ANOTHER
@@ -94,6 +114,7 @@ Every decision needs a short reason that refers to the graph (which steps, which
 
 Return JSON:
 {"think":"<2-4 sentences: which work appears twice, which requests matter most, which robot is idle>",
+ "states":[{"part":"<one requirement of the TASK>","state":"<object, state, place>","by":["<id>", ...],"also_by":["<id>", ...]}],
  "same_work":[{"steps":["<id>","<id>"],"keep":"<id>","what":"..."}],
  "choices":[{"request":"<id>","edge":"<answer id>-><request id>" or null,"reason":"..."}],
  "drops":[{"step":"<id>","reason":"duplicate"|"unneeded"|"constraint","duplicate_of":"<id or null>","why":"..."}],
@@ -101,8 +122,22 @@ Return JSON:
 
 GRAPH_USER = """TASK: {task}
 DEADLINE: {deadline} minutes
+{main_room}
 
 {graph}"""
+
+
+MAIN_ROOM_GRAPH = """MAIN ROOM: {main_room}. Robots in the main room: {there}.
+{meaning}
+Context only, for weighing chains (question 2): objects the task's result needs end there, but
+work in other rooms that the task needs is just as important."""
+
+
+def main_room_graph(cfg: TaskConfig) -> str:
+    if not cfg.main_room:
+        return ""
+    return MAIN_ROOM_GRAPH.format(main_room=cfg.main_room, meaning=MAIN_ROOM_MEANING.format(main_room=cfg.main_room),
+                                  there=", ".join(cfg.robots_in_main_room()) or "none")
 
 
 # ================================================================================================
@@ -119,6 +154,8 @@ class PlanGraph:
         self.cap_flags: dict[str, str] = {}        # node id -> why its own capability conflicts
         self.chosen: dict[str, Edge] = {}          # request id -> chosen collaboration edge
         self.orders: list[Edge] = []
+        self.states: list[dict] = []          # Graph LLM's completed states (part, state, by)
+        self.protected: dict[str, str] = {}   # step id -> the state whose chain it is in
         self.rejected: list[dict] = []             # LLM outputs rejected by the rules
         self.decisions: list[dict] = []            # per request: what happened and why
         self.drops: list[dict] = []
@@ -127,6 +164,8 @@ class PlanGraph:
         self.violations: list[str] = []
         self.choice_rejected: dict[str, str] = {}  # request id -> why the Graph LLM's choice was rejected
         self.ignored: list[dict] = []              # LLM outputs about steps it dropped itself (not errors)
+        self.corrections: list[dict] = []          # LLM outputs read with a fixed-up id (request taken from edge)
+        self.orphaned: list[dict] = []             # active steps whose result no longer goes anywhere
         self.analysis: dict = {}
         self.coverage: list[dict] = []
         self.report: dict = {}
@@ -149,13 +188,19 @@ class PlanGraph:
     # other robots (PASS / HELP) as soon as they are ready, before its own LOCAL work.
 
     def need_of(self, rid: str) -> str | None:
-        """The step that waits for request `rid`: its enables, else the robot's next LOCAL step."""
+        """The step that waits for request `rid`: its enables, else the robot's next LOCAL step that
+        is actually about the same thing (shares an object word) -- an unrelated later step is never
+        forced to wait on a request it has nothing to do with (that can manufacture a cycle: e.g. a
+        RECEIVE with no real following use would otherwise grab the next LOCAL by position alone)."""
         r = self.nodes[rid]
         if r.enables and self.active(r.enables):
             return r.enables
         order = self.plans[r.agent].order
+        words = object_words(f"{r.text} {r.item or ''}")
         return next((i for i in order[order.index(rid) + 1:]
-                     if self.active(i) and self.nodes[i].type == LOCAL), None)
+                     if self.active(i) and self.nodes[i].type == LOCAL
+                     and (not words or words & object_words(f"{self.nodes[i].text} {self.nodes[i].item or ''}"))),
+                    None)
 
     def seq_edges(self) -> list[Edge]:
         """Dependencies inside one robot (see the timing model above)."""
@@ -282,17 +327,62 @@ class PlanGraph:
         return None
 
     def need_coverage(self) -> list[dict]:
-        """How many of each robot's declared Stage 1 need_from_others became an active request, and
-        how many of those were actually linked -- a metric only; never adds or removes a step."""
-        rows = []
+        """Was each Stage 1 need_from_others met ANYWHERE in the final plan? Team-wide: robot A's need
+        "bring drink" is met by robot B's linked request or by any robot's own step. Identical needs
+        of several robots are one row. A metric only; never adds or removes a step.
+            served  : an active step of any robot does it -- a linked request, a PASS / HELP, or a
+                      LOCAL step -- with the same leading verb and a shared object word
+            stepped : some step (active or not, any robot) was ever about it"""
+        groups: dict[str, dict] = {}
         for agent, o in self.offers.items():
             for need in getattr(o, "need_from_others", None) or []:
-                verb, obj = leading_verb(need), object_words(need)
-                matches = [n.id for n in self.nodes.values()
-                          if n.agent == agent and n.type in REQUEST_TYPES and self.active(n.id)
-                          and leading_verb(n.text) == verb and (not obj or obj & object_words(n.text))]
-                rows.append({"robot": agent, "need": need, "stepped": bool(matches),
-                            "served": any(m in self.chosen for m in matches)})
+                key = norm(need)
+                groups.setdefault(key, {"need": need, "robots": []})["robots"].append(agent)
+        rows = []
+        for key, grp in groups.items():
+            verb, obj = leading_verb(grp["need"]), object_words(grp["need"])
+
+            def about(n: Node) -> bool:
+                return bool(obj) and bool(obj & object_words(f"{n.text} {n.item or ''}"))
+
+            ever = [n.id for n in self.nodes.values() if about(n)]
+            served = [n.id for n in self.nodes.values() if self.active(n.id) and about(n)
+                      and (leading_verb(n.text) == verb or n.type in PROVIDER_TYPES)
+                      and (n.type not in REQUEST_TYPES or n.id in self.chosen)]
+            rows.append({"need": grp["need"], "robots": grp["robots"], "stepped": bool(ever),
+                         "served": bool(served), "evidence": served})
+        return rows
+
+    def state_coverage(self) -> list[dict]:
+        """The Graph LLM's completed states re-checked on the FINAL graph (no execution, ids only):
+            covered   : every step of its chain is still active
+            broken    : some step of its chain was dropped / removed afterwards
+            unplanned : the LLM named no step (nothing in the plan makes it)"""
+        rows = []
+        for x in self.states:
+            alive = [i for i in x["by"] if self.active(i)]
+            gone = [i for i in x["by"] if not self.active(i)]
+            status = "unplanned" if not x["by"] else "broken" if gone else "covered"
+            rows.append({"part": x["part"], "state": x["state"], "status": status, "evidence": alive,
+                         "lost_steps": [{"step": i, "why": self.nodes[i].status_reason} for i in gone]})
+        return rows
+
+    def task_coverage(self, llm_parts) -> list[dict]:
+        """The TASK's own requirements (split by the Graph LLM) and whether the FINAL plan still does
+        them: the LLM names the steps before cleanup, so code re-checks them on the final graph.
+            covered   : at least one named step is still active
+            lost      : steps were named but all of them were dropped / removed afterwards
+            unplanned : no step was named (nothing in the plan does it)"""
+        rows = []
+        for x in llm_parts or []:
+            if not isinstance(x, dict) or not str(x.get("part") or "").strip():
+                continue
+            named = [str(i) for i in x.get("steps") or [] if str(i) in self.nodes]
+            alive = [i for i in named if self.active(i)]
+            gone = [i for i in named if not self.active(i)]
+            status = "covered" if alive else "lost" if named else "unplanned"
+            rows.append({"part": str(x["part"]).strip(), "status": status, "evidence": alive,
+                         "lost_steps": [{"step": i, "why": self.nodes[i].status_reason} for i in gone]})
         return rows
 
     def orphan_pickups(self) -> list[str]:
@@ -334,7 +424,7 @@ class PlanGraph:
                 p_end = max((tt[i][1] for i in self.plans[pa].order if i in tt), default=0)
                 plan_end = max((v[1] for v in tt.values()), default=0)
                 cands.append({"edge": e.id, "provider": self.nodes[e.src].brief(), "proposed_by": e.proposed_by,
-                              "provider_robot_ends": p_end, "plan_ends": plan_end,
+                              "kappa": e.kappa, "provider_robot_ends": p_end, "plan_ends": plan_end,
                               "reasons": e.reasons, "body_ok": ok, **({"body_problem": why} if not ok else {}),
                               "creates_cycle": cyc, "provider_ends_at": pe, "request_starts_at": rs,
                               "also_candidate_for": [x for x in provider_wanted.get(e.src, []) if x != r.id]})
@@ -415,11 +505,16 @@ class PlanGraph:
             ans = sum(self.active(i) and self.nodes[i].origin != "plan" for i in p.order)
             lines.append(f"{aid} ({x.profile.room}, {'mobile' if x.profile.mobile else 'FIXED'}) "
                          f"— {own} own steps, answered {ans} requests | {x.profile.embodiment}")
+            st = self.offers[aid].room_state if aid in self.offers else []
+            if st:
+                lines.append("  room state (seen): " + "; ".join(st))
             lines.append("  goals: " + "  ".join(f"[{i}] {g}" for i, g in enumerate(p.goals)))
             for n in p.steps():
                 if not self.active(n.id) or n.origin != "plan":
                     continue                   # answer steps are shown only under their request
                 head = f"  {n.id} {n.type:<8} "
+                if n.type == LOCAL and n.room and n.room != x.profile.room:
+                    head += f"in the {n.room} | "
                 if n.type == RECEIVE:
                     head += f"{n.item} <- {n.target} | "
                 elif n.type == PASS:
@@ -449,9 +544,18 @@ class PlanGraph:
                         lines.append("      answers: none")
                     for c, txt in zip(r["candidates"], cs):
                         an = self.nodes[c["edge"].split("->")[0]]
-                        what = f"{an.item} -> {an.target}: " if an.type == PASS else ""
-                        lines.append(f"      answer {txt.split(' ', 1)[0]} by {an.agent} [{an.type}] {what}{an.text}"
-                                     f"  {txt.split(' ', 1)[1] if ' ' in txt else ''}")
+                        what = (f"{an.item} -> {an.target}" if an.type == PASS
+                                else f"with {an.item}" if an.item else "")
+                        if an.source:
+                            what = f"{what} (from {an.source})".strip()
+                        what = f"{what}: " if what else ""
+                        here = self.cfg.room_of(an.agent)
+                        where = ("same room" if here == self.cfg.room_of(n.agent)
+                                 else f"travels from the {here.replace('_', ' ')}")
+                        lines.append(f"      answer {txt.split(' ', 1)[0]} by {an.agent} [{an.type}] "
+                                     f"({c['kappa']}; {where}) {what}{an.text}"
+                                     + (f"  [{an.note}]" if an.note else "")
+                                     + f"  {txt.split(' ', 1)[1] if ' ' in txt else ''}")
                     goal = f" | serves goal: {r['serves_goal']['robot']}.g{r['serves_goal']['index']} " \
                           f"{r['serves_goal']['text']}" if r.get("serves_goal") else ""
                     lines.append(f"      if unserved, removed: {', '.join(r['if_unserved'])}"
@@ -515,8 +619,40 @@ class PlanGraph:
                                "proposed_by": e.proposed_by, "reason": reason})
         return ""
 
+    def _auto_order(self, sid: str, dup: str, log: EventLog, how: str) -> None:
+        """A request dropped as a duplicate of `dup` may have been what a later step of its own robot
+        was waiting on (need_of). Make that step wait for `dup` instead, so it is not scheduled
+        before the equivalent work is done. Used for both kinds of duplicate drop."""
+        n = self.nodes[sid]
+        if n.type not in REQUEST_TYPES or not self.active(dup):
+            return
+        if n.type == RECEIVE and n.item and self.nodes[dup].agent != n.agent \
+                and self.nodes[dup].type == RECEIVE:
+            # the object goes to the other robot: this robot's later steps using it cannot happen
+            words, order = object_words(n.item), self.plans[n.agent].order
+            for i in order[order.index(sid) + 1:]:
+                s = self.nodes[i]
+                if self.active(i) and s.type == LOCAL and i not in self.protected \
+                        and words & object_words(f"{s.text} {s.item or ''}"):
+                    self._remove(i, f"uses {n.item}, which goes to {self.nodes[dup].agent} ({dup}), not to "
+                                    f"{n.agent} ({sid} was dropped as a duplicate)", log)
+            return
+        need = self.need_of(sid)
+        if not need or not self.active(need) or need == dup or self.nodes[need].agent == self.nodes[dup].agent \
+                and self.plans[self.nodes[dup].agent].order.index(dup) < self.plans[self.nodes[dup].agent].order.index(need):
+            return
+        if any(e.src == dup and e.dst == need for e in self.orders):
+            return
+        e = Edge(dup, need, ORDER, reasons=[f"{sid} ({n.text}) was dropped as a duplicate of {dup} ({how}); "
+                                            f"{need} was waiting on {sid}"], decided_by="rule")
+        if self.times([e]) is None:
+            log.log("graph", "rule", "order_skipped", edge=e.id, why="would create a cycle")
+            return
+        self.orders.append(e)
+        log.log("graph", "rule", "order", edge=e.id, why=f"auto ({how})")
+
     def apply_llm(self, d: dict, log: EventLog) -> set[str]:
-        """Apply the Graph LLM output in the order drops -> choices -> orders. Returns the requests
+        """Apply the Graph LLM output in the order states (also_by) -> same_work -> drops -> choices -> orders. Returns the requests
         the LLM decided (link or null)."""
         decided: set[str] = set()
 
@@ -524,11 +660,85 @@ class PlanGraph:
             self.rejected.append({"kind": kind, "output": item, "why": why})
             log.log("graph", "rule", "rejected", kind=kind, why=why)
 
+        # Completed states (the LLM thought the plan through): a step in a state's chain is kept.
+        self.states, self.protected = [], {}
+        for x in d.get("states") or []:
+            if not isinstance(x, dict):
+                continue
+            part = str(x.get("part") or "").strip()
+            state = str(x.get("state") or "").strip()
+            if not (part or state):
+                continue
+            by = [str(i) for i in x.get("by") or [] if str(i) in self.nodes]
+            also = [str(i) for i in x.get("also_by") or [] if str(i) in self.nodes]
+            self.states.append({"part": part or state, "state": state, "by": by, "also_by": also})
+            for i in by:
+                if self.active(i):
+                    self.protected.setdefault(i, state or part)
+
+        def protected_drop(kind: str, sid: str, item) -> bool:
+            if sid in self.protected:
+                reject(kind, item, f"{sid} is in the chain of the state '{self.protected[sid]}' "
+                                   f"(states win over drops)")
+                return True
+            return False
+
+        # also_by: other steps that make a state again are duplicates of the state's chain
+        for st in self.states:
+            keep = next((i for i in reversed(st["by"]) if self.active(i)), None)
+            for sid in st["also_by"]:
+                if not keep or not self.active(sid) or sid in st["by"]:
+                    continue
+                if protected_drop("also_by", sid, st):
+                    continue
+                if (keep, sid) in self.cand or (sid, keep) in self.cand:
+                    continue
+                n = self.nodes[sid]
+                why = f"duplicate of {keep}: makes the state '{st['state'] or st['part']}' again"
+                n.status, n.status_reason = "dropped", why
+                self.drops.append({"step": sid, "robot": n.agent, "type": n.type, "text": n.text, "why": why})
+                log.log("graph", "llm", "drop", step=sid, by="also_by")
+                self._auto_order(sid, keep, log, "also_by")
+
+        # same_work: carry out the LLM's own "keep" decision. Every other step of a group is dropped
+        # as a duplicate of the kept one, except a request and its own answer (they are a pair,
+        # decided by the choices) and answer steps (decided by the choices too).
+        for grp in d.get("same_work") or []:
+            if not isinstance(grp, dict):
+                continue
+            keep = str(grp.get("keep") or "")
+            ids = [str(i) for i in grp.get("steps") or []]
+            if not keep or keep.lower() in ("none", "null"):
+                self.ignored.append({"output": grp, "why": "same_work without keep: nothing to carry out (see drops)"})
+                continue
+            if keep not in ids or not self.active(keep):
+                if ids:
+                    reject("same_work", grp, f"keep={keep} is not an active step of the group")
+                continue
+            for sid in ids:
+                if sid == keep or not self.active(sid) or self.nodes[sid].origin != "plan":
+                    continue
+                if protected_drop("same_work", sid, grp):
+                    continue
+                if (keep, sid) in self.cand or (sid, keep) in self.cand:
+                    continue
+                n = self.nodes[sid]
+                why = f"duplicate of {keep} (same work, kept by the Graph LLM): {grp.get('what', '')}".strip()
+                n.status, n.status_reason = "dropped", why
+                self.drops.append({"step": sid, "robot": n.agent, "type": n.type, "text": n.text, "why": why})
+                log.log("graph", "llm", "drop", step=sid, by="same_work")
+                self._auto_order(sid, keep, log, "same_work")
+
         for x in d.get("drops") or []:
             x = x if isinstance(x, dict) else {}
             sid, why_kind = str(x.get("step") or ""), str(x.get("reason") or "").lower()
+            if sid in self.nodes and self.nodes[sid].status == "dropped":
+                self.ignored.append({"output": x, "why": f"{sid} was already dropped (also_by / same_work)"})
+                continue
             if not self.active(sid):
                 reject("drop", x, f"{sid} is not an active step")
+                continue
+            if protected_drop("drop", sid, x):
                 continue
             if why_kind == "duplicate":
                 dup = str(x.get("duplicate_of") or "")
@@ -550,8 +760,13 @@ class PlanGraph:
                 text = f"unneeded: {x['why']}"
             elif why_kind == "constraint":
                 if self.nodes[sid].type in REQUEST_TYPES:
-                    reject("drop", x, "a request can be dropped only as a duplicate; "
-                                      "if nobody can serve it, its choice must be null")
+                    # nobody can serve it: that is a null choice, not a drop
+                    if not isinstance(d.get("choices"), list):
+                        d["choices"] = []
+                    d["choices"].append({"request": sid, "edge": None,
+                                         "reason": f"constraint: {x.get('why') or ''}".strip()})
+                    self.corrections.append({"output": x, "fix": f"constraint drop of request {sid} read as choice null"})
+                    log.log("graph", "rule", "corrected", request=sid, to="null")
                     continue
                 if not str(x.get("why") or "").strip():
                     reject("drop", x, "a constraint drop must say which limit is broken")
@@ -564,33 +779,30 @@ class PlanGraph:
             n.status, n.status_reason = "dropped", text
             self.drops.append({"step": sid, "robot": n.agent, "type": n.type, "text": n.text, "why": text})
             log.log("graph", "llm", "drop", step=sid)
-
-        # same_work: carry out the LLM's own "keep" decision. Every other step of a group is dropped
-        # as a duplicate of the kept one, except a request and its own answer (they are a pair,
-        # decided by the choices) and answer steps (decided by the choices too).
-        for grp in d.get("same_work") or []:
-            if not isinstance(grp, dict):
-                continue
-            keep = str(grp.get("keep") or "")
-            ids = [str(i) for i in grp.get("steps") or []]
-            if keep not in ids or not self.active(keep):
-                if ids:
-                    reject("same_work", grp, f"keep={keep or None} is not an active step of the group")
-                continue
-            for sid in ids:
-                if sid == keep or not self.active(sid) or self.nodes[sid].origin != "plan":
-                    continue
-                if (keep, sid) in self.cand or (sid, keep) in self.cand:
-                    continue
-                n = self.nodes[sid]
-                why = f"duplicate of {keep} (same work, kept by the Graph LLM): {grp.get('what', '')}".strip()
-                n.status, n.status_reason = "dropped", why
-                self.drops.append({"step": sid, "robot": n.agent, "type": n.type, "text": n.text, "why": why})
-                log.log("graph", "llm", "drop", step=sid, by="same_work")
+            if why_kind == "duplicate":
+                self._auto_order(sid, dup, log, "duplicate drop")
 
         for x in d.get("choices") or []:
             x = x if isinstance(x, dict) else {}
-            rid, edge, reason = str(x.get("request") or ""), x.get("edge"), str(x.get("reason") or "")
+            rid, edge, reason = str(x.get("request") or "").strip(), x.get("edge"), str(x.get("reason") or "")
+            is_null = edge is None or str(edge).strip().lower() in ("", "null", "none")
+            e = None
+            if not is_null:
+                # The edge names exactly one candidate even when the "request" field is a slip
+                # ("request": "r2_s2" with "edge": "r1_s2->r2_s3"): the edge wins.
+                src, _, dst = str(edge).partition("->")
+                src, dst = src.strip(), dst.strip()
+                if dst and (src, dst) in self.cand:
+                    e = self.cand[(src, dst)]
+                elif (src, rid) in self.cand:
+                    e = self.cand[(src, rid)]
+                elif not dst:
+                    hits = [c for c in self.cand.values() if c.src == src]
+                    e = hits[0] if len(hits) == 1 else None
+                if e is not None and e.dst != rid:
+                    self.corrections.append({"output": x, "fix": f"request {rid or None} -> {e.dst} (taken from the edge)"})
+                    log.log("graph", "rule", "corrected", request=rid, to=e.dst)
+                    rid = e.dst
             if rid in self.nodes and self.nodes[rid].status == "dropped":
                 self.ignored.append({"output": x, "why": f"{rid} was dropped in the same answer"})
                 continue
@@ -600,19 +812,16 @@ class PlanGraph:
             if rid in decided:
                 reject("choice", x, f"{rid} was already decided")
                 continue
-            if edge in (None, "", "null", "none"):
+            if is_null:
                 decided.add(rid)
                 self.unresolved[rid] = f"Graph LLM chose no link: {reason}".strip()
                 self.decisions.append({"request": rid, "edge": None, "decided_by": "graph_llm", "reason": reason})
                 continue
-            edge = str(edge)
-            src = edge.split("->")[0].strip()
-            e = self.cand.get((src, rid))
             if e is None:
                 reject("choice", x, f"{edge} is not a candidate link of {rid}")
                 continue
-            if not self.active(src):
-                reject("choice", x, f"provider step {src} is not active")
+            if not self.active(e.src):
+                reject("choice", x, f"provider step {e.src} is not active")
                 continue
             why = self.try_link(e, "graph_llm", reason)
             if why:
@@ -622,6 +831,8 @@ class PlanGraph:
             decided.add(rid)
             log.log("graph", "llm", "link", edge=e.id)
 
+        self._mixed_chains(log)
+
         for x in d.get("orders") or []:
             x = x if isinstance(x, dict) else {}
             b, a = str(x.get("before") or ""), str(x.get("after") or "")
@@ -629,7 +840,7 @@ class PlanGraph:
                 reject("order", x, "both steps must be active")
                 continue
             if self.nodes[b].agent == self.nodes[a].agent:
-                reject("order", x, "an ORDER links steps of two different robots")
+                reject("order", x, f"both steps are {self.nodes[b].agent}'s: its own step order already sets this")
                 continue
             e = Edge(b, a, ORDER, reasons=[str(x.get("reason") or "")], decided_by="graph_llm")
             if self.times([e]) is None:
@@ -639,21 +850,69 @@ class PlanGraph:
             log.log("graph", "llm", "order", edge=e.id)
         return decided
 
+    def _mixed_chains(self, log: EventLog) -> None:
+        """A state's chain names its own request (linked to an answer outside the chain) and an answer
+        that is linked to ANOTHER request outside the chain: the LLM linked two deliveries of the same
+        state and mixed their ids. Keep the chain's own request (its earlier steps are in the chain);
+        the other request is a duplicate of it, and the chain is read with the right answer."""
+        for st in self.states:
+            chain = set(st["by"])
+            own = [r for r in st["by"] if r in self.chosen and self.active(r)]
+            if not own:
+                continue
+            keep = own[0]
+            right = self.chosen[keep].src
+            for q, e in list(self.chosen.items()):
+                if q == keep or q in chain or e.src not in chain or e.src == right or q in self.protected:
+                    continue
+                n = self.nodes[q]
+                why = f"duplicate of {keep}: a second delivery of the state '{st['state'] or st['part']}'"
+                n.status, n.status_reason = "dropped", why
+                self.drops.append({"step": q, "robot": n.agent, "type": n.type, "text": n.text, "why": why})
+                self.corrections.append({"output": st, "fix": f"state chain named {e.src} (answer of {q}); "
+                                                             f"read as {right} (answer of {keep})"})
+                del self.chosen[q]
+                st["by"] = [right if i == e.src else i for i in st["by"]]
+                self.protected.pop(e.src, None)
+                self.protected.setdefault(right, st["state"] or st["part"])
+                log.log("graph", "rule", "drop", step=q, why="mixed state chain")
+
+    def _fallback(self, r: Node, log: EventLog, reason: str) -> list[str]:
+        """Link `r` to the best candidate that passes the rules: the answer of the robot the request
+        named (mutual) first, then the one with the earliest plan end (from the 4.2 analysis), then
+        robot order. Returns [] when linked, else why each candidate failed."""
+        ends = {c["edge"]: c.get("plan_ends", 0) for q in (self.analysis or {}).get("requests", [])
+                if q["request"]["id"] == r.id for c in q["candidates"]}
+        why_not = []
+        for e in sorted(self.candidates_of(r.id), key=lambda e: (e.kappa != MUTUAL, ends.get(e.id, 1e9), e.src)):
+            why = self.try_link(e, "rule_fallback", reason)
+            if not why:
+                log.log("graph", "rule", "link", edge=e.id, by="rule_fallback")
+                return []
+            why_not.append(f"{e.id}: {why}")
+        return why_not or ["no candidate"]
+
     def apply_default(self, decided: set[str], log: EventLog, llm_used: bool = True) -> None:
         """Requests the Graph LLM did not decide.
-        - with the Graph LLM: they stay unresolved (the LLM must decide every request)
+        - with the Graph LLM: a request it explicitly set to null stays unserved (its decision). One it
+          left out, or whose choice the rules rejected, gets the best candidate that passes the rules
+          (rule_fallback), so an omission or a slip does not delete the work behind the request.
         - rules only (ablation): the first answer, in robot order, that passes the rules is taken"""
         for r in [n for n in self.nodes.values() if self.active(n.id) and n.type in REQUEST_TYPES]:
             if r.id in decided or r.id in self.chosen:
                 continue
             cands = self.candidates_of(r.id)
             if llm_used:
-                if r.id in self.choice_rejected:
-                    cause = f"the Graph LLM's choice was rejected ({self.choice_rejected[r.id]})"
-                elif not cands:
-                    cause = "no robot answered this request, and the Graph LLM did not resolve it"
+                was = (f"the Graph LLM's choice was rejected ({self.choice_rejected[r.id]})"
+                       if r.id in self.choice_rejected else "the Graph LLM did not decide this request")
+                if cands:
+                    why_not = self._fallback(r, log, f"{was}; best valid candidate by rule "
+                                                     f"(mutual first, then earliest plan end)")
+                    if not why_not:
+                        continue
+                    cause = f"{was}, and no candidate passed the rules ({'; '.join(why_not)})"
                 else:
-                    cause = "the Graph LLM did not decide this request"
+                    cause = "no robot answered this request, and the Graph LLM did not resolve it"
             else:
                 why_not = []
                 for e in sorted(cands, key=lambda e: e.src):
@@ -693,9 +952,18 @@ class PlanGraph:
                         self.unresolved[rid] = f"its provider step {e.src} was removed"
                     changed = True
             used = {e.src for e in self.chosen.values()} | set(self.chosen)
+            removed = lambda i: bool(i) and i in self.nodes and self.nodes[i].status == "removed"
             for n in list(self.nodes.values()):
                 if not self.active(n.id):
                     continue
+                if n.type in PROVIDER_TYPES and removed(n.source):
+                    changed |= self._remove(n.id, f"its object came from {n.source}, which was removed", log)
+                    continue
+                if n.type in PROVIDER_TYPES and removed(n.after):
+                    # "after" was only a guessed wait (no stated source): drop the wait, keep the step
+                    log.log("cleanup", "rule", "drop_wait", step=n.id, after=n.after)
+                    n.after = None
+                    changed = True
                 if n.type in PROVIDER_TYPES and n.id not in used:
                     why = ("answer added in Stage 3, not chosen" if n.origin == FROM_STAGE3
                            else "central draft answer, not chosen" if n.origin == "center"
@@ -708,11 +976,48 @@ class PlanGraph:
                         why = "request not served: " + self.unresolved.setdefault(n.id, "no link")
                     if self._remove(n.id, why, log):
                         changed = True
-                        if n.enables and self.active(n.enables):
-                            self._remove(n.enables, f"needs {n.id} ({n.type}), which was not served", log)
+                        self._cascade(n, log)
+        self._find_orphans()
+
+    def _cascade(self, req: Node, log: EventLog) -> None:
+        """An unserved request takes with it what cannot happen without it: the step it enables, and
+        (RECEIVE) every later step of the same robot that uses the object it never gets. Work before
+        the request is kept; a provider whose object came from a removed step goes in the next
+        cleanup round."""
+        if req.enables and self.active(req.enables):
+            self._remove(req.enables, f"needs {req.id} ({req.type}), which was not served", log)
+        if req.type != RECEIVE or not req.item:
+            return
+        words = object_words(req.item)
+        order = self.plans[req.agent].order
+        for i in order[order.index(req.id) + 1:]:
+            s = self.nodes[i]
+            if self.active(i) and s.type == LOCAL and words & object_words(f"{s.text} {s.item or ''}"):
+                self._remove(i, f"uses {req.item}, which {req.id} ({req.type}) would have provided", log)
+
+    def _find_orphans(self) -> None:
+        """Report only (nothing is removed): active steps that some removed answer was built on
+        (its "after" / "source") and that no active answer uses any more -- e.g. "fill the cup" after
+        the delivery of the cup was removed. Kept so that no meaningful work is deleted silently."""
+        refs: dict[str, list[str]] = {}
+        for n in self.nodes.values():
+            if n.type in PROVIDER_TYPES:
+                for r in {n.after, n.source} - {None}:
+                    refs.setdefault(r, []).append(n.id)
+        self.orphaned = []
+        for sid, users in refs.items():
+            if sid in self.nodes and self.active(sid) and self.nodes[sid].type == LOCAL \
+                    and not any(sid in x["by"] for x in self.states) \
+                    and not any(self.active(u) for u in users) \
+                    and any(self.nodes[u].status == "removed" for u in users):
+                n = self.nodes[sid]
+                self.orphaned.append({"step": sid, "robot": n.agent, "text": n.text,
+                                      "was_used_by": users})
 
     # ------------------------------------------------------------ 4.6 schedule
     def schedule(self) -> None:
+        # an ORDER whose step was removed means nothing any more (timing already ignored it)
+        self.orders = [e for e in self.orders if self.active(e.src) and self.active(e.dst)]
         t = self.times()
         if t is None:                                  # should not happen: every link was cycle-checked
             self.violations.append("cycle at scheduling time: links and orders ignored for timing")
@@ -760,10 +1065,10 @@ class PlanGraph:
         from dataclasses import asdict
         return {"nodes": {k: asdict(v) for k, v in self.nodes.items()},
                 "order": {a: p.order for a, p in self.plans.items()},
-                "candidates": [{"edge": e.id, "kind": e.kind, "proposed_by": e.proposed_by, "reasons": e.reasons}
-                               for e in self.cand.values()],
-                "links": [{"edge": e.id, "kind": e.kind, "proposed_by": e.proposed_by, "decided_by": e.decided_by}
-                          for e in self.links()],
+                "candidates": [{"edge": e.id, "kind": e.kind, "proposed_by": e.proposed_by, "kappa": e.kappa,
+                               "reasons": e.reasons} for e in self.cand.values()],
+                "links": [{"edge": e.id, "kind": e.kind, "proposed_by": e.proposed_by, "kappa": e.kappa,
+                          "decided_by": e.decided_by} for e in self.links()],
                 "orders": [{"edge": e.id, "reason": e.reasons} for e in self.orders]}
 
 
@@ -773,7 +1078,7 @@ class PlanGraph:
 async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tuple[str, str], Edge],
                           offers: dict[str, Offer], llm: BaseLLM | None, log: EventLog) -> PlanGraph:
     g = PlanGraph(cfg, plans, cand, offers)
-    g.vocab = {x for o in offers.values() for x in o.has_items}
+    g.vocab = {x for o in offers.values() for x in o.room_items()}
     a = g.analyse()                                                    # 4.1 + 4.2
     log.log("graph", "rule", "analysed", requests=len(a["requests"]), candidates=len(cand),
             no_candidate=sum(not r["candidates"] for r in a["requests"]))
@@ -784,7 +1089,7 @@ async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tu
     llm_out: dict = {}
     graph_text = g.graph_text()
     if llm is not None:                                                # 4.3
-        user = GRAPH_USER.format(task=cfg.task, deadline=cfg.deadline_min, graph=graph_text)
+        user = GRAPH_USER.format(task=cfg.task, main_room=main_room_graph(cfg), deadline=cfg.deadline_min, graph=graph_text)
         llm_out = await llm.complete(GRAPH_SYSTEM, user, key="graph")
         decided = g.apply_llm(llm_out, log)                            # 4.4 (LLM part)
     g.apply_default(decided, log, llm is not None)                     # 4.4 (undecided requests)
@@ -819,6 +1124,8 @@ async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tu
     n_unneeded = sum(d["why"].startswith("unneeded:") for d in g.drops)
     n_constraint = sum(d["why"].startswith("constraint:") for d in g.drops)
     need_cov = g.need_coverage()
+    task_cov = g.state_coverage() if g.states else \
+        g.task_coverage(llm_out.get("task_parts") if isinstance(llm_out, dict) else None)
     collaboration_stats = {
         "n_requests": len(a["requests"]),
         "n_candidates_total": len(cand),
@@ -830,6 +1137,10 @@ async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tu
         "n_orphan_pickups": len(g.orphan_pickups()),
         "n_needs_total": len(need_cov), "n_needs_stepped": sum(r["stepped"] for r in need_cov),
         "n_needs_served": sum(r["served"] for r in need_cov),
+        "task_parts_total": len(task_cov),
+        "task_parts_covered": sum(r["status"] == "covered" for r in task_cov),
+        "task_parts_lost": sum(r["status"] in ("lost", "broken") for r in task_cov),
+        "task_parts_unplanned": sum(r["status"] == "unplanned" for r in task_cov),
         "goal_coverage_before": _cov_counts(coverage_before), "goal_coverage_after": _cov_counts(g.coverage),
         "makespan_before_min": makespan_before, "makespan_after_min": g.makespan_min(),
     }
@@ -850,12 +1161,15 @@ async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tu
         "same_work_still_active": open_overlaps,
         "duplicate_without_order": dup_no_order,
         "ignored_llm_outputs": g.ignored,
+        "corrected_llm_outputs": g.corrections,
+        "orphaned_steps": g.orphaned,
         "graph_llm_output": llm_out,
         "analysis": a,
         "capability_flags": [{"step": nid, "robot": g.nodes[nid].agent, "text": g.nodes[nid].text, "why": why}
                              for nid, why in g.cap_flags.items()],
         "orphan_pickups": g.orphan_pickups(),
         "need_from_others_coverage": need_cov,
+        "task_coverage": task_cov,
         "collaboration_stats": collaboration_stats,
     }
     log.log("graph", "rule", "done", links=len(g.links()), unresolved=len(g.unresolved),

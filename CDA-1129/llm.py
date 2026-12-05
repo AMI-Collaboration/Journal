@@ -13,6 +13,13 @@ import re
 from pathlib import Path
 
 
+# Rough cost estimate only (gpt-4o-class pricing); a different model will be off. Same numbers as
+# experiment/loader.py's log_usage_from_metrics, kept in sync by convention, not by import.
+USD_PER_1M_INPUT = 2.5
+USD_PER_1M_OUTPUT = 10.0
+KRW_PER_USD = 1400
+
+
 def parse_json(text: str) -> dict:
     text = re.sub(r"```(?:json)?", "", text).strip()
     try:
@@ -40,6 +47,7 @@ class BaseLLM:
         for attempt in range(retries + 1):
             prompt = user if attempt == 0 else (user + f"\n\nYour previous output was not valid JSON "
                                                 f"({last_err}). Return ONLY one JSON object.")
+            before_p, before_c = self.prompt_tokens, self.completion_tokens
             for k in range(api_retries + 1):
                 try:
                     raw = await self._raw(system, prompt, key=key, images=images or [])
@@ -50,7 +58,9 @@ class BaseLLM:
                     await asyncio.sleep(2 ** k * 2)
             self.calls += 1
             entry = {"key": key, "attempt": attempt, "system": system, "user": prompt,
-                     "n_images": len(images or []), "raw": raw}
+                     "n_images": len(images or []), "raw": raw,
+                     "prompt_tokens": self.prompt_tokens - before_p,
+                     "completion_tokens": self.completion_tokens - before_c}
             try:
                 result = parse_json(raw)
                 entry["output"] = result
@@ -72,8 +82,11 @@ class BaseLLM:
         self.io_log = []
 
     def usage(self) -> dict:
+        cost_usd = (self.prompt_tokens / 1_000_000 * USD_PER_1M_INPUT
+                   + self.completion_tokens / 1_000_000 * USD_PER_1M_OUTPUT)
         return {"llm_calls": self.calls, "prompt_tokens": self.prompt_tokens,
-                "completion_tokens": self.completion_tokens}
+                "completion_tokens": self.completion_tokens,
+                "cost_usd": round(cost_usd, 4), "cost_krw": round(cost_usd * KRW_PER_USD, 1)}
 
 
 def _image_part(path: str, detail: str = "low") -> dict | None:

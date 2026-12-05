@@ -5,7 +5,11 @@
                 can_help  - work I can do for other robots ("bring food"; fixed: usually none)
                 need_from_others - what the task needs that I cannot do or get myself ("bring lettuce"),
                             by object or action only, never by robot
-                has_items - movable task-related objects in my room (no furniture / appliances)
+                has_items - FIXED robot: objects within reach of its spot; MOBILE robot: always empty
+                see_items - FIXED robot: objects it sees but cannot reach; MOBILE robot: every object it sees
+                room_state - short observations from the images that matter for the task
+    from code : hidden objects (loader's hidden info) -> see_items (a fixed robot cannot reach them; a
+                mobile robot can open the container and take them)
                 reasoning - short, private
 Every list entry is a plain string "verb object" (optionally "... to place"). The verb comes from the
 robots' capability lists (CAPABILITY_VERBS): can_do / can_help use the robot's own verbs, need_from_others
@@ -18,31 +22,41 @@ from __future__ import annotations
 
 import re
 
-from .core import AgentInput, EventLog, Offer, TaskConfig, as_list
+from .core import MAIN_ROOM_MEANING, AgentInput, EventLog, Offer, TaskConfig, as_list
 from .llm import BaseLLM
 
 # Limits live here so that other values can be tried later without touching the prompt.
 CAN_DO_MAX = 10
 CAN_HELP_MAX = 2
 NEED_MAX = 5
+ITEMS_MAX = 15        # per list: has_items, see_items
+STATE_MAX = 3
 
 # The verbs a robot may write come from ITS OWN capability list (robot.json "robot_can"), not from one
 # global list: each capability name maps to the verbs it allows. "can_navigate" (= mobile) allows "bring".
 # A verb that no capability maps to (open, turn_on, cook, clean, ...) is therefore never offered.
 CAPABILITY_VERBS = {
-    "PickupLightObject": ("pick_up", "put_down"),
-    "PickupHeavyObject": ("pick_up", "put_down"),
+    "PickupLightObject": ("pick_up", "put_down", "tidy"),     # tidy = put objects in order: needs a grasp
+    "PickupHeavyObject": ("pick_up", "put_down", "tidy"),
     "PushFurniture": ("push",),
     "SliceObject": ("slice",),
     "PourObject": ("pour", "fill"),
     "PassReceiveObject": ("pass",),
     "OpenCloseObject": ("open", "close"),
     "ToggleObject": ("turn_on", "turn_off"),
-    "CleanObject": ("clean",),
+    "CleanObject": ("clean",),                                # clean = wash a dirty object
     "CookObject": ("cook",),
     "can_navigate": ("bring",),
 }
 BASE_VERBS: tuple[str, ...] = ()   # verbs every robot may use whatever its capabilities (none for now)
+ALL_VERBS: set[str] = {v for vs in CAPABILITY_VERBS.values() for v in vs} | set(BASE_VERBS)
+
+# Shown in the Stage 1 and Stage 2 prompts, so both stages read the same meaning of these verbs.
+VERB_NOTES = """MEANING OF THE ORDERING / CLEANING VERBS (two different kinds of work):
+- tidy <object or area>: put objects in order (pick up, straighten, put away). Needs a pickup
+  capability (PickupLightObject / PickupHeavyObject); mobile robots and grippers both can.
+  A FIXED robot tidies only what is within reach of its own spot.
+- clean <object>: wash a dirty object (CleanObject only)."""
 
 
 def robot_verbs(embodiment: str, mobile: bool) -> list[str]:
@@ -83,10 +97,11 @@ YOUR BODY (fixed facts, do not change them):
 WHAT YOU KNOW ABOUT OBJECTS: only two sources.
  1) Your images: name only objects you actually see in them. Never guess or infer an object.
  2) "ABOUT AREAS YOU CANNOT SEE" (in the task message below): objects that exist in your room but are
-    hidden from your view (for example inside a closed cabinet or drawer). You may count on them as
-    objects you can reach, and name them like the ones you see.
-There is no other list of objects. If you neither see an object nor were told about it, leave it out
-of has_items.
+    hidden from your view (for example inside a closed cabinet or drawer). {hidden_access}
+There is no other list of objects. If you neither see an object nor were told about it, do not name
+it anywhere.
+
+{verb_notes}
 
 FORMAT OF EVERY ENTRY in can_do, can_help and need_from_others: one short plain string,
     "<verb> <object>"   or   "<verb> <object> to <place>"
@@ -111,15 +126,26 @@ Fill these fields (all related to the task):
   an object that must come from elsewhere. Name the object or the action ONLY. Never name a robot and
   never say who should do it. Several entries are welcome when the task really needs them; empty list
   if you need nothing. Do not ask for something that no verb of the team covers.
-- has_items: objects in your room that you can pick up and that may matter for the task. Names
-  only, no furniture or appliances (no fridge, sink, table, sofa, microwave).
+- has_items and see_items: your room's object inventory for the whole team, split by YOUR reach.
+  {items_rule}
+  List the objects robots can act on: movable objects, and furniture / appliances that can be operated
+  or that the task needs (for example a desk, lamp, curtains, cabinet, fridge), and the surfaces and
+  containers objects can be put on or in (later steps name them as the place where an object ends);
+  not walls, floors or ceilings. Up to {items_max} per list, the ones the task may use first, but do not leave an object out
+  because it seems unimportant: later stages treat an object as available only if it is listed. Names
+  only (a short noun). Never name an object you only infer (for example "trash" because you see a
+  garbage can). Objects from "ABOUT AREAS YOU CANNOT SEE" are added for you; do not repeat them.
+- room_state: up to {state_max} short sentences on what your images show that matters for the TASK: the
+  state of the room or of objects the task is about (for example "the lights are off", "dirty dishes
+  are piled in the sink"). Only what the images show, no guesses; [] if nothing matters.
 - reasoning: one sentence, for yourself only.
 
 Return JSON:
-{{"reasoning":"...","can_do":[...],"can_help":[...],"need_from_others":[...],"has_items":[...]}}"""
+{{"reasoning":"...","can_do":[...],"can_help":[...],"need_from_others":[...],"has_items":[...],"see_items":[...],"room_state":[...]}}"""
 
 OFFER_USER = """TASK: {task}
 DEADLINE: {deadline} minutes
+{main_room}
 
 ABOUT AREAS YOU CANNOT SEE:
 {instruction}
@@ -127,9 +153,50 @@ ABOUT AREAS YOU CANNOT SEE:
 Images of your room attached ({n_img} image(s))."""
 
 
+MAIN_ROOM_OFFER = """MAIN ROOM: {main_room}. {where}
+{meaning}
+This is context, not a filter: the task decides what matters. Work in other rooms counts just as
+much when the task needs it."""
+
+
+def main_room_offer(cfg: TaskConfig, a: AgentInput) -> str:
+    if not cfg.main_room:
+        return ""
+    where = ("You are IN the main room." if a.profile.room == cfg.main_room
+             else f"You are NOT in the main room (you are in the {a.profile.room}).")
+    return MAIN_ROOM_OFFER.format(main_room=cfg.main_room, where=where,
+                                  meaning=MAIN_ROOM_MEANING.format(main_room=cfg.main_room))
+
+
 def mobility_text(mobile: bool) -> str:
     return ("mobile: you can move to other rooms" if mobile
             else "FIXED: you cannot move; you act only where you stand in your own room")
+
+
+ITEMS_RULE_MOBILE = ("You are MOBILE: you reach everything in your room by moving, so has_items is ALWAYS "
+                     "empty ([]) and see_items lists EVERY object you see in your room.")
+ITEMS_RULE_FIXED = ("You are FIXED: has_items lists the objects you see WITHIN REACH of your spot (you can act "
+                    "on them without moving); see_items lists the objects you see in your room that are OUT "
+                    "of your reach (a mobile robot can come for them).")
+
+
+def hidden_access_text(mobile: bool) -> str:
+    """A FIXED robot cannot reach a hidden object (e.g. inside a closed cabinet) from its one spot:
+    only a mobile robot may count a hidden object as something it can reach."""
+    return ("You can open what hides them and take them." if mobile else
+            "You are FIXED IN PLACE and cannot reach them. If the task needs one of them, put the object "
+            "in need_from_others, for another robot to fetch.")
+
+
+def hidden_objects(instruction: str) -> list[str]:
+    """Object names from the hidden-info lines the loader writes ("Egg (in Fridge)"). Plain parsing of
+    that line format; no object list."""
+    out = []
+    for line in (instruction or "").splitlines():
+        name = line.split("(")[0].strip()
+        if name and name.lower() not in ("none", "(none)") and name not in out:
+            out.append(name)
+    return out
 
 
 # ================================================================================================
@@ -137,12 +204,14 @@ def mobility_text(mobile: bool) -> str:
 # ================================================================================================
 async def make_offer(cfg: TaskConfig, a: AgentInput, llm: BaseLLM, log: EventLog) -> Offer:
     p = a.profile
-    system = OFFER_SYSTEM.format(agent=a.id, room=p.room, mobility=mobility_text(p.mobile),
-                                 capability=p.embodiment,
+    system = OFFER_SYSTEM.format(agent=a.id, room=p.room, mobility=mobility_text(p.mobile), verb_notes=VERB_NOTES,
+                                 capability=p.embodiment, hidden_access=hidden_access_text(p.mobile),
                                  my_verbs=", ".join(robot_verbs(p.embodiment, p.mobile)) or "(none)",
                                  team_verbs=", ".join(team_verbs(cfg)) or "(none)",
-                                 can_do_max=CAN_DO_MAX, can_help_max=CAN_HELP_MAX, need_max=NEED_MAX)
-    user = OFFER_USER.format(task=cfg.task, deadline=cfg.deadline_min, instruction=a.instruction or "(none)",
+                                 can_do_max=CAN_DO_MAX, can_help_max=CAN_HELP_MAX, need_max=NEED_MAX,
+                                 items_max=ITEMS_MAX, state_max=STATE_MAX,
+                                 items_rule=ITEMS_RULE_MOBILE if p.mobile else ITEMS_RULE_FIXED)
+    user = OFFER_USER.format(task=cfg.task, main_room=main_room_offer(cfg, a), deadline=cfg.deadline_min, instruction=a.instruction or "(none)",
                              n_img=len(a.images))
     d = await llm.complete(system, user, key=f"offer:{a.id}", images=a.images)
     names = lambda k: [x.split("(")[0].strip() for x in as_list(d.get(k))]
@@ -150,7 +219,25 @@ async def make_offer(cfg: TaskConfig, a: AgentInput, llm: BaseLLM, log: EventLog
                   can_do=as_list(d.get("can_do"))[:CAN_DO_MAX],
                   can_help=as_list(d.get("can_help"))[:CAN_HELP_MAX],
                   need_from_others=as_list(d.get("need_from_others"))[:NEED_MAX],
-                  has_items=names("has_items"), reasoning=str(d.get("reasoning", "")))
+                  has_items=names("has_items")[:ITEMS_MAX], see_items=names("see_items")[:ITEMS_MAX],
+                  room_state=as_list(d.get("room_state"))[:STATE_MAX], reasoning=str(d.get("reasoning", "")))
+
+    def add(lst: list[str], obj: str) -> None:
+        if obj.lower() not in {x.lower() for x in lst}:
+            lst.append(obj)
+
+    # The reach split is a rule of the body, so code enforces it:
+    #   MOBILE robot: has_items always empty -> anything the LLM put there moves to see_items
+    if p.mobile:
+        for obj in offer.has_items:
+            add(offer.see_items, obj)
+        offer.has_items = []
+    # Hidden objects are facts of the task data, so code places them: see_items for both bodies
+    # (a fixed robot cannot reach them; a mobile robot can open the container and take them).
+    for obj in hidden_objects(a.instruction):
+        offer.has_items = [x for x in offer.has_items if x.lower() != obj.lower()]
+        add(offer.see_items, obj)
     log.log("offer", a.id, "broadcast", can_do=len(offer.can_do),
-            can_help=len(offer.can_help), needs=len(offer.need_from_others), items=len(offer.has_items))
+            can_help=len(offer.can_help), needs=len(offer.need_from_others), has=len(offer.has_items),
+            see=len(offer.see_items), state=len(offer.room_state))
     return offer

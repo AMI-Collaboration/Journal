@@ -7,6 +7,7 @@ import base64
 import io
 import json
 import os
+import re
 import sys
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +22,7 @@ EXPERIMENT_DIR = BASE
 # read-merge-write that preserves whichever half it isn't touching.
 METHOD_FILE_NAME = {
     "cda": "ours_cda.json",
+    "cda_retry": "ours_cda_retry.json",          # CDA-retry (experimental Graph LLM retry)
     "central": "baseline_central.json",
     "independent": "baseline_independent.json",
     "lamma_p": "baseline_lamma_p.json",
@@ -28,10 +30,22 @@ METHOD_FILE_NAME = {
 }
 
 
-def final_task_dir(task_n: str, n_robots: int = 4, run: int = 1) -> str:
+def next_run_n() -> int:
+    """Next sequential run number under results/final/ (run1, run2, ...): max existing + 1, or 1 if
+    there is none yet. Does not count the "testing" folder."""
+    base = os.path.join(EXPERIMENT_DIR, "results", "final")
+    nums = [int(m.group(1)) for name in (os.listdir(base) if os.path.isdir(base) else [])
+            for m in [re.fullmatch(r"run(\d+)", name)] if m]
+    return max(nums, default=0) + 1
+
+
+def final_task_dir(task_n: str, n_robots: int = 4, run: "int | str" = 1) -> str:
+    """run="testing": a separate results/final/testing/ tree for throwaway test runs, never counted
+    by next_run_n() and never mixed with the numbered run{N} results."""
     task_type = "simple" if "simple" in task_n else "abstract"
     task_num = task_n.split("_")[0].replace("task", "")
-    out_dir = os.path.join(EXPERIMENT_DIR, "results", "final", f"run{run}",
+    run_dir = "testing" if run == "testing" else f"run{run}"
+    out_dir = os.path.join(EXPERIMENT_DIR, "results", "final", run_dir,
                             f"{n_robots}robot", task_type, f"task{task_num}")
     os.makedirs(out_dir, exist_ok=True)
     return out_dir
@@ -146,7 +160,8 @@ def fp_to_room_type(fp: str) -> str:
         return "kitchen"
 
 
-def get_image_paths(task_n: str, robot_label: str, fp: str, mode: str = "multi_room", n_robots: int = 4):
+def get_image_paths(task_n: str, robot_label: str, fp: str, mode: str = "multi_room", n_robots: int = 4,
+                    robot_name=None):
     parts = task_n.split("_")
     task_num = parts[0].replace("task", "")
     task_type = parts[1]
@@ -160,11 +175,43 @@ def get_image_paths(task_n: str, robot_label: str, fp: str, mode: str = "multi_r
     else:
         folder = os.path.join(image_root, task_type, f"task{task_num}", folder_n)
     prefix = f"task{task_num}_{task_type}_{fp}_{robot_label}"
+    expected = [os.path.join(folder, f"{prefix}_1.png"), os.path.join(folder, f"{prefix}_2.png")]
+    if all(os.path.exists(p) for p in expected):
+        return expected
 
-    return [
-        os.path.join(folder, f"{prefix}_1.png"),
-        os.path.join(folder, f"{prefix}_2.png"),
-    ]
+    # The images are photos of a ROOM (floorplan), but the R-label in a file name is the label the
+    # robot had when the photo was taken, which often differs from its label in task.json's config
+    # (e.g. n_4 task3: FP316 is R4 in the config, the file says R2). So match by floorplan:
+    #   task{N}_{type}[_{type}]_{fp}_R{k}_{i}.png   (a doubled "_simple_simple" also occurs)
+    # If several robots' photos of this floorplan exist, prefer the one whose positions.json
+    # robot_type matches this robot (same camera height), else the lowest R-label.
+    if not os.path.isdir(folder):
+        return expected
+    pat = re.compile(rf"^task{task_num}_(?:{task_type}_)+{re.escape(fp)}_(R\d+)_(\d+)\.png$")
+    sets: dict[str, list[tuple[int, str]]] = {}
+    for name in os.listdir(folder):
+        m = pat.match(name)
+        if m:
+            sets.setdefault(m.group(1), []).append((int(m.group(2)), os.path.join(folder, name)))
+    if not sets:
+        return expected
+    if robot_label in sets:
+        label = robot_label
+    else:
+        label = None
+        if robot_name:
+            pos_path = os.path.join(folder, f"task{task_num}_{task_type}_{fp}_positions.json")
+            try:
+                with open(pos_path, encoding="utf-8") as f:
+                    pos = json.load(f)
+                same = sorted({v.get("robot_label") for v in pos.values()
+                               if isinstance(v, dict) and v.get("robot_type") == robot_name} & set(sets),
+                              key=lambda s: int(s[1:]))
+                label = same[0] if same else None
+            except (OSError, ValueError):
+                pass
+        label = label or min(sets, key=lambda s: int(s[1:]))
+    return [p for _, p in sorted(sets[label])]
 
 
 def build_cda_task_config(task_n: str, data: dict, mode: str = "multi_room",
@@ -207,6 +254,8 @@ def build_cda_task_config(task_n: str, data: dict, mode: str = "multi_room",
         "task": task["task"],
         "deadline_min": deadline_min,
         "agents": agents,
+        # the main room: the task text says "the room" / "my desk" / "me" without naming it
+        "main_room": fp_to_room_type(main_fp),
     }
 
 
@@ -258,7 +307,8 @@ def _build_agent(task_n, task, robot_label, robot_type, fp, fp_for_image, data, 
                              for oid in data["rooms"].get(fp, {}).get("object_n", [])
                              if oid in data["objects"]})
 
-    images = get_image_paths(task_n, robot_label, fp_for_image, mode=mode, n_robots=n_robots)
+    images = get_image_paths(task_n, robot_label, fp_for_image, mode=mode, n_robots=n_robots,
+                             robot_name=robot_name)
 
     return {
         "room": fp_to_room_type(fp),

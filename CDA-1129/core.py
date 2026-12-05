@@ -43,7 +43,18 @@ SEQ, TRANSFER, HELP_EDGE, ORDER = "SEQ", "TRANSFER", "HELP", "ORDER"
 EDGE_KIND = {PASS: TRANSFER, HELP: HELP_EDGE}       # provider type -> collaboration edge kind
 
 # who proposed a collaboration edge
+# What "main room" means, shared by the main-room line of every stage. The team is robots only:
+# the task's "me" / "my" / "the room" point to the main room, and every object ends at a PLACE there.
+MAIN_ROOM_MEANING = ("The task's results go to the main room: words in the task such as 'me', 'my' or "
+                     "'the room' point to it. Every object ends at a PLACE: a delivery is finished by "
+                     'putting the object on or in something in the main room ("put the <object> on the '
+                     '<place> in the {main_room}"), never by handing it to anyone.')
+
 BY_PROVIDER, BY_REQUESTER, BY_BOTH, BY_CENTER = "provider", "requester", "both", "center"
+
+# kappa: was the provider the one the request actually named (mutual), or did it volunteer on its
+# own (provider-only)? Set once in Stage 3, from the request's own `target` field, not re-judged later.
+MUTUAL, PROVIDER_ONLY = "mutual", "provider-only"
 
 # step origin
 FROM_PLAN, FROM_STAGE3 = "plan", "stage3"
@@ -84,6 +95,7 @@ class TaskConfig:
     task: str
     deadline_min: int
     agents: list[AgentInput]
+    main_room: str = ""        # task.json rooms[fp].main_room == true, as a room name; "" if unknown
 
     @classmethod
     def load(cls, path: str | Path) -> "TaskConfig":
@@ -94,11 +106,11 @@ class TaskConfig:
             imgs = [str((path.parent / p).resolve()) if not Path(p).is_absolute() else p
                     for p in a.get("images", [])]
             agents.append(AgentInput(a["id"], Profile(**a["profile"]), imgs, a.get("instruction", "")))
-        return cls(d["task_id"], d["task"], d["deadline_min"], agents)
+        return cls(d["task_id"], d["task"], d["deadline_min"], agents, d.get("main_room", ""))
 
     @classmethod
     def from_notebook(cls, task: str, agents: list[dict], deadline_min: int = 20,
-                      task_id: str = "task") -> "TaskConfig":
+                      task_id: str = "task", main_room: str = "") -> "TaskConfig":
         """agents: [{"room", "mobile", "capability", "images", "hidden_info", "payload_kg"?}, ...].
         Robots are named R1..Rn in the given order. A robot learns about objects only from its images
         and from "hidden_info" (objects it cannot see); there is no full object list of the room."""
@@ -110,7 +122,7 @@ class TaskConfig:
                                                    payload_kg=(float(a["payload_kg"]) if a.get("payload_kg") else None),
                                                    embodiment=a["capability"]),
                                   list(a.get("images", [])), hid))
-        return cls(task_id, task, deadline_min, out)
+        return cls(task_id, task, deadline_min, out, main_room)
 
     def agent(self, aid: str) -> AgentInput:
         return next(a for a in self.agents if a.id == aid)
@@ -122,6 +134,9 @@ class TaskConfig:
     @property
     def rooms(self) -> list[str]:
         return list(dict.fromkeys(a.profile.room for a in self.agents))
+
+    def robots_in_main_room(self) -> list[str]:
+        return [a.id for a in self.agents if a.profile.room == self.main_room] if self.main_room else []
 
     def room_of(self, aid: str) -> str:
         return self.agent(aid).profile.room
@@ -150,7 +165,14 @@ class Offer:
         can_help   : work I can do for other robots (e.g. "bring food"; usually empty for a fixed robot)
         need_from_others : what the task needs that I cannot do or get myself, "verb object" strings by object or
                      action only (never a robot), verbs from the whole team's capability lists
-        has_items  : movable objects in my room that matter for the task (no furniture / appliances)"""
+    Object inventory of my room, split by REACH (together: everything known to be in my room):
+        has_items  : FIXED robot: objects within reach of its spot. MOBILE robot: always empty (it reaches
+                     everything in its room by moving, so its objects are all in see_items)
+        see_items  : FIXED robot: objects in its room that it cannot reach (seen out of reach, or hidden).
+                     MOBILE robot: every object in its room (seen, or hidden but told about)
+        room_state : short observations from the images that matter for the task ("the lights are off")
+    A mobile robot may fetch anything in any room's has_items + see_items; a fixed robot uses only its
+    own has_items. Hidden objects (loader's hidden info) are placed by code, not by the LLM."""
     agent: str
     room: str
     mobile: bool
@@ -159,7 +181,18 @@ class Offer:
     can_help: list[str]
     need_from_others: list[str]
     has_items: list[str]
+    see_items: list[str] = field(default_factory=list)
+    room_state: list[str] = field(default_factory=list)
     reasoning: str = ""                # private
+
+    def room_items(self) -> list[str]:
+        """Everything known to be in this robot's room (what a MOBILE robot can come and fetch)."""
+        return self.has_items + [x for x in self.see_items if x not in self.has_items]
+
+    def own_reach(self) -> list[str]:
+        """What this robot itself can act on in its own room: a FIXED robot only its has_items, a
+        MOBILE robot everything in its room."""
+        return self.room_items() if self.mobile else list(self.has_items)
 
     def public(self) -> dict:
         d = asdict(self)
@@ -183,6 +216,8 @@ class Node:
     condition: str | None = None       # ASK_HELP: who could help, in words (no robot named)
     enables: str | None = None         # RECEIVE / ASK_HELP: id of my own later step that needs it
     after: str | None = None           # PASS: my own step that must be done before I can give (e.g. make it)
+    source: str | None = None          # PASS / HELP: where its object comes from (robot id or step id)
+    note: str = ""                     # PASS / HELP: warning for Stage 4 (code draft, source unverified)
     serves: int | None = None          # index into the robot's own goals
     origin: str = FROM_PLAN            # plan | stage3
     status: str = "active"             # active | dropped (Graph LLM) | removed (cleanup)
@@ -196,9 +231,13 @@ class Node:
 
     def brief(self) -> dict:
         d = {"id": self.id, "robot": self.agent, "type": self.type, "text": self.text}
-        for k in ("item", "target", "condition", "enables", "after"):
+        if self.room:
+            d["room"] = self.room          # where the step happens (a mobile robot may work in another room)
+        for k in ("item", "target", "condition", "enables", "after", "source"):
             if getattr(self, k):
                 d[k] = getattr(self, k)
+        if self.note:
+            d["note"] = self.note
         if self.origin != FROM_PLAN:
             d["origin"] = "added in Stage 3"
         return d
@@ -210,6 +249,7 @@ class Edge:
     dst: str
     kind: str                          # SEQ | TRANSFER | HELP | ORDER
     proposed_by: str | None = None     # provider | requester | both | center (collaboration edges)
+    kappa: str = ""                    # mutual | provider-only (collaboration edges, Stage 3)
     reasons: list[str] = field(default_factory=list)
     decided_by: str = ""               # Stage 4: graph_llm | both_proposed (rule)
 
@@ -277,7 +317,11 @@ def as_list(x) -> list[str]:
     out = []
     for v in x or []:
         if isinstance(v, dict):
-            v = next((v[k] for k in ("text", "name", "goal", "item") if v.get(k)), "")
+            # known text keys first; otherwise the first non-empty string value of the dict (an LLM
+            # writes goals as {"description": ...}, {"type": "prepare", "outcome": ...}, ...)
+            keys = ("text", "goal", "description", "outcome", "name", "item", "task", "value")
+            v = next((v[k] for k in keys if isinstance(v.get(k), str) and v[k].strip()),
+                     next((x for k, x in v.items() if k != "type" and isinstance(x, str) and x.strip()), ""))
         if str(v).strip():
             out.append(str(v).strip())
     return out
