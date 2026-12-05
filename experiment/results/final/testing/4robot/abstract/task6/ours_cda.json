@@ -1,0 +1,2263 @@
+{
+  "method": "cda",
+  "task_n": "task6_abstract",
+  "raw_result": {
+    "task_n": "task6_abstract",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "I am doing a home workout in 10 minutes. Clear the space and set out what I will need for exercising. Have something to drink ready, and get the bathroom ready for a shower afterwards.",
+    "joint_plan_text": "### Joint Plan — task6_abstract  (about 3 min / deadline 10 min: OK)\n### Robots: R1:kitchen(fixed), R2:living_room(mobile), R3:bathroom(mobile), R4:bedroom(mobile)\n\n[t=0]\n- R1 [LOCAL] Clean the cup in the sink.\n- R2 [LOCAL] Tidy the living room by organizing the chair, lamp, dog bed, table, and books.\n- R3 [ASK_HELP] Ask for help to bring a towel to the bathroom.\n- R4 [HELP] Go to the bathroom and bring a towel to the bathroom for R3.\n\n[t=1]\n- R1 [LOCAL] Pour water into the cup.\n- R2 [LOCAL] Turn off the lamp in the living room.\n\n[t=2]\n- R1 [ASK_HELP] Ask for help to bring the cup with water to the living room.\n- R3 [HELP] Go to the kitchen and bring the cup with water to the table in the living room for R1.\n\n### Provenance\n\nSteps (id, start-end min):\n- r1_s1 R1 [LOCAL] 0-1: clean the cup in the sink\n- r2_s1 R2 [LOCAL] 0-1: tidy the living_room by organizing the chair, lamp, dog_bed, table, and books\n- r3_s1 R3 [ASK_HELP] 0-0: bring a towel to the bathroom\n- r4_s6 R4 [HELP] 0-1: bring a towel to the bathroom\n- r1_s2 R1 [LOCAL] 1-2: pour water into the cup\n- r2_s2 R2 [LOCAL] 1-2: turn_off the lamp in the living_room\n- r1_s3 R1 [ASK_HELP] 2-2: bring the cup with water to the living_room\n- r3_s2 R3 [HELP] 2-3: bring the cup with water to the table in the living_room\n\nLinks:\n- r3_s2 -> r1_s3 (HELP; proposed by provider; decided by graph_llm)\n- r4_s6 -> r3_s1 (HELP; proposed by provider; decided by graph_llm)\n\n### Report: task coverage (completed states of the TASK, re-checked on the final plan)\n- Clear the space for workout -> living_room is tidy: covered [r2_s1]\n- Have something to drink ready -> Cup with water on the table in the living_room: covered [r1_s1, r1_s2, r3_s2]\n- Get the bathroom ready for a shower -> Towel in the bathroom: covered [r3_s1, r4_s6]\n\n### Report: robot goal coverage (each robot's self-declared goals; rule: an active step serves the goal)\n- R1.g0 Water is ready for drinking during the workout.: covered [r1_s1, r1_s2, r1_s3]\n- R2.g0 Clear the living room for workout space.: covered [r2_s1]\n- R2.g1 Prepare the living room environment for a workout.: covered [r2_s2]\n- R3.g0 Prepare the bathroom for a shower.: covered [r3_s1]\n- R4.g0 Transport water from the kitchen to the living room.: uncovered — no active step serves this goal\n- R4.g1 Assist in setting up the bathroom for a shower.: uncovered — no active step serves this goal\n\n### Team needs never served (no active step of any robot does these)\n- \"bring exercise_mat\" (needed by R1) — no robot ever planned it\n- \"bring water_bottle\" (needed by R1, R3) — planned once, but no longer in the final plan\n- \"bring shampoo\" (needed by R1) — no robot ever planned it\n- \"bring soap\" (needed by R1) — no robot ever planned it\n- \"clean bathroom\" (needed by R2, R4) — no robot ever planned it\n- \"fill water_bottle\" (needed by R2) — planned once, but no longer in the final plan\n- \"pick_up heavy object\" (needed by R4) — no robot ever planned it\n- \"pour drink\" (needed by R4) — no robot ever planned it\n\n### Unresolved requests\n- R2 r2_s4 [ASK_HELP] clean the bathroom to prepare it for a shower — Graph LLM chose no link: R3 cannot clean the bathroom, and no other valid answers are available.\n\n### Dropped by the Graph LLM\n- R4 r4_s2 [RECEIVE] receive the cup of water from R1 — duplicate of r3_s2: makes the state 'Cup with water on the table in the living_room' again\n- R4 r4_s3 [LOCAL] put the cup of water on the table in the living_room — duplicate of r3_s2: makes the state 'Cup with water on the table in the living_room' again\n- R4 r4_s1 [ASK_HELP] pour water into a cup — duplicate of r1_s2 (same work, kept by the Graph LLM): pour water into a cup\n- R2 r2_s3 [ASK_HELP] fill the water_bottle and bring it to the living_room — unneeded: R1 and R3 already handle the drink preparation and delivery.\n- R4 r4_s4 [ASK_HELP] bring a towel to the bathroom — duplicate of r3_s1: R3's request for a towel is already served by R4.\n\n### Removed in cleanup\n- R1 r1_s4 [PASS] pass the cup of water to R4 — answer added in Stage 3, not chosen\n- R2 r2_s4 [ASK_HELP] clean the bathroom to prepare it for a shower — request not served: Graph LLM chose no link: R3 cannot clean the bathroom, and no other valid answers are available.\n- R2 r2_s5 [HELP] bring the cup with water to the living_room — answer added in Stage 3, not chosen\n- R2 r2_s6 [HELP] bring a towel to the bathroom — answer added in Stage 3, not chosen\n- R2 r2_s7 [HELP] bring a towel to the bathroom — answer added in Stage 3, not chosen\n- R3 r3_s3 [HELP] bring a towel to the bathroom — answer added in Stage 3, not chosen\n- R3 r3_s4 [HELP] clean the bathroom to prepare it for a shower — answer added in Stage 3, not chosen\n- R4 r4_s5 [HELP] bring the cup with water to the living_room — answer added in Stage 3, not chosen\n\n### Steps whose result is no longer used (kept, report only)\n- R2 r2_s2 turn_off the lamp in the living_room — was for r2_s5, all removed",
+    "offers": {
+      "R1": {
+        "agent": "R1",
+        "room": "kitchen",
+        "mobile": false,
+        "capability": "Gripper. CAN: PickupLightObject, SliceObject, PourObject, PassReceiveObject, OpenCloseObject, ToggleObject, CleanObject, CookObject. CANNOT: PickupHeavyObject, PushFurniture. This robot is FIXED IN PLACE and can never move to another room. To pass an item to another robot, that other robot must come to this robot's own room first.",
+        "can_do": [
+          "clean cup",
+          "clean knife",
+          "clean plate",
+          "slice apple",
+          "pour water",
+          "pass apple",
+          "pass water"
+        ],
+        "can_help": [],
+        "need_from_others": [
+          "bring exercise_mat",
+          "bring towel",
+          "bring water_bottle",
+          "bring shampoo",
+          "bring soap"
+        ],
+        "has_items": [
+          "sink",
+          "apple",
+          "soap_dispenser",
+          "microwave"
+        ],
+        "see_items": [
+          "fridge",
+          "stove",
+          "cutting_board",
+          "plant",
+          "Egg",
+          "Lettuce",
+          "Cup",
+          "Knife",
+          "Plate"
+        ],
+        "room_state": [
+          "Knife and cup are in the sink."
+        ],
+        "reasoning": "I can prepare a drink and pass it to another robot to deliver to the living room, and I can also clean items needed for the task."
+      },
+      "R2": {
+        "agent": "R2",
+        "room": "living_room",
+        "mobile": true,
+        "capability": "Mobile_Heavy. CAN: PickupLightObject, PickupHeavyObject, PushFurniture, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: SliceObject, PourObject.",
+        "can_do": [
+          "pick_up chair",
+          "push chair",
+          "pick_up lamp",
+          "push lamp",
+          "tidy living_room",
+          "open window",
+          "close window",
+          "turn_on lamp",
+          "turn_off lamp",
+          "bring water_bottle"
+        ],
+        "can_help": [
+          "tidy living_room",
+          "bring water_bottle"
+        ],
+        "need_from_others": [
+          "clean bathroom",
+          "bring towel",
+          "fill water_bottle"
+        ],
+        "has_items": [],
+        "see_items": [
+          "chair",
+          "lamp",
+          "dog_bed",
+          "painting",
+          "table",
+          "vase",
+          "sofa",
+          "rug",
+          "fireplace",
+          "window",
+          "trash_can",
+          "books",
+          "stool"
+        ],
+        "room_state": [
+          "The room is cluttered with furniture.",
+          "The lights are on."
+        ],
+        "reasoning": "I need to clear space for exercise, set out items for a workout, prepare a drink, and ensure the bathroom is ready for a shower."
+      },
+      "R3": {
+        "agent": "R3",
+        "room": "bathroom",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "pick_up soap_bar",
+          "pick_up spray_bottle",
+          "pick_up toilet_paper",
+          "open cabinet",
+          "close cabinet",
+          "turn_on faucet",
+          "turn_off faucet"
+        ],
+        "can_help": [
+          "pass soap_bar",
+          "pass spray_bottle"
+        ],
+        "need_from_others": [
+          "tidy living_room",
+          "bring water_bottle",
+          "bring towel"
+        ],
+        "has_items": [],
+        "see_items": [
+          "shower",
+          "toilet",
+          "sink",
+          "mirror",
+          "trash_can",
+          "cabinet",
+          "Candle",
+          "SoapBar",
+          "SprayBottle",
+          "ToiletPaper",
+          "Faucet"
+        ],
+        "room_state": [
+          "the shower is empty",
+          "the sink area is tidy"
+        ],
+        "reasoning": "I can prepare the bathroom for a shower and provide a drink by using the available items."
+      },
+      "R4": {
+        "agent": "R4",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "pick_up dumbbell",
+          "pass dumbbell",
+          "pick_up tennis racket",
+          "pass tennis racket",
+          "pick_up book",
+          "pass book",
+          "open curtains",
+          "close curtains",
+          "turn_on lamp",
+          "turn_off lamp"
+        ],
+        "can_help": [
+          "pass dumbbell",
+          "pass tennis racket"
+        ],
+        "need_from_others": [
+          "pick_up heavy object",
+          "pour drink",
+          "fill water bottle",
+          "tidy living_room",
+          "clean bathroom"
+        ],
+        "has_items": [],
+        "see_items": [
+          "bed",
+          "desk",
+          "chair",
+          "laptop",
+          "lamp",
+          "dumbbell",
+          "tennis racket",
+          "book",
+          "trash can",
+          "ironing board",
+          "curtains"
+        ],
+        "room_state": [
+          "The bed is unmade."
+        ],
+        "reasoning": "I can help with setting up exercise equipment and preparing a drink, but I need assistance with heavy objects and bathroom tasks."
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "goals": [
+          "Water is ready for drinking during the workout."
+        ],
+        "steps": [
+          {
+            "id": "r1_s1",
+            "agent": "R1",
+            "type": "LOCAL",
+            "text": "clean the cup in the sink",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r1_s2",
+            "agent": "R1",
+            "type": "LOCAL",
+            "text": "pour water into the cup",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r1_s3",
+            "agent": "R1",
+            "type": "ASK_HELP",
+            "text": "bring the cup with water to the living_room",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": "mobile robot able to carry light objects",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R2": {
+        "goals": [
+          "Clear the living room for workout space.",
+          "Prepare the living room environment for a workout."
+        ],
+        "steps": [
+          {
+            "id": "r2_s1",
+            "agent": "R2",
+            "type": "LOCAL",
+            "text": "tidy the living_room by organizing the chair, lamp, dog_bed, table, and books",
+            "room": "living_room",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r2_s2",
+            "agent": "R2",
+            "type": "LOCAL",
+            "text": "turn_off the lamp in the living_room",
+            "room": "living_room",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r2_s3",
+            "agent": "R2",
+            "type": "ASK_HELP",
+            "text": "fill the water_bottle and bring it to the living_room",
+            "room": "living_room",
+            "item": null,
+            "target": null,
+            "condition": "pour water into the water_bottle",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r2_s4",
+            "agent": "R2",
+            "type": "ASK_HELP",
+            "text": "clean the bathroom to prepare it for a shower",
+            "room": "living_room",
+            "item": null,
+            "target": null,
+            "condition": "clean bathroom",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R3": {
+        "goals": [
+          "Prepare the bathroom for a shower."
+        ],
+        "steps": [
+          {
+            "id": "r3_s1",
+            "agent": "R3",
+            "type": "ASK_HELP",
+            "text": "bring a towel to the bathroom",
+            "room": "bathroom",
+            "item": null,
+            "target": null,
+            "condition": "any robot able to bring a towel",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R4": {
+        "goals": [
+          "Transport water from the kitchen to the living room.",
+          "Assist in setting up the bathroom for a shower."
+        ],
+        "steps": [
+          {
+            "id": "r4_s1",
+            "agent": "R4",
+            "type": "ASK_HELP",
+            "text": "pour water into a cup",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": "fixed robot in the kitchen able to pour water",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r4_s2",
+            "agent": "R4",
+            "type": "RECEIVE",
+            "text": "receive the cup of water from R1",
+            "room": "bedroom",
+            "item": "Cup",
+            "target": "R1",
+            "condition": null,
+            "enables": "r4_s3",
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r4_s3",
+            "agent": "R4",
+            "type": "LOCAL",
+            "text": "put the cup of water on the table in the living_room",
+            "room": "living_room",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r4_s4",
+            "agent": "R4",
+            "type": "ASK_HELP",
+            "text": "bring a towel to the bathroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": "mobile robot able to carry a towel",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "answers": {
+        "R1": {
+          "answers": [
+            {
+              "request": "r4_s2",
+              "step": {
+                "type": "PASS",
+                "text": "pass the cup of water to R4",
+                "item": "Cup"
+              },
+              "source": "r1_s2",
+              "after": "r1_s2",
+              "reason": "I can pass the cup of water to R4 because I am in the kitchen where the cup is prepared."
+            }
+          ]
+        },
+        "R2": {
+          "answers": [
+            {
+              "request": "r1_s3",
+              "step": {
+                "type": "HELP",
+                "text": "bring the cup with water to the living_room",
+                "item": "Cup"
+              },
+              "source": "R1",
+              "after": null,
+              "reason": "I am a mobile robot capable of carrying light objects from the kitchen to the living room."
+            },
+            {
+              "request": "r3_s1",
+              "step": {
+                "type": "HELP",
+                "text": "bring a towel to the bathroom",
+                "item": null
+              },
+              "source": null,
+              "after": null,
+              "reason": "I am a mobile robot capable of bringing a towel to the bathroom."
+            },
+            {
+              "request": "r4_s4",
+              "step": {
+                "type": "HELP",
+                "text": "bring a towel to the bathroom",
+                "item": null
+              },
+              "source": null,
+              "after": null,
+              "reason": "I am a mobile robot able to carry a towel to the bathroom."
+            }
+          ]
+        },
+        "R3": {
+          "answers": [
+            {
+              "request": "r1_s3",
+              "step": {
+                "type": "PASS",
+                "text": "bring the cup with water to the table in the living_room",
+                "item": "Cup"
+              },
+              "source": "R1",
+              "after": null,
+              "reason": "I am mobile and can carry light objects from the kitchen to the living room."
+            },
+            {
+              "request": "r4_s4",
+              "step": {
+                "type": "HELP",
+                "text": "bring a towel to the bathroom",
+                "item": null
+              },
+              "source": null,
+              "after": null,
+              "reason": "I am mobile and can assist in bringing a towel to the bathroom."
+            },
+            {
+              "request": "r2_s4",
+              "step": {
+                "type": "HELP",
+                "text": "clean the bathroom to prepare it for a shower",
+                "item": null
+              },
+              "source": null,
+              "after": null,
+              "reason": "I am in the bathroom and can clean it to prepare for a shower."
+            }
+          ]
+        },
+        "R4": {
+          "answers": [
+            {
+              "request": "r1_s3",
+              "step": {
+                "type": "PASS",
+                "text": "bring the cup with water to the living_room",
+                "item": "Cup"
+              },
+              "source": "r1_s2",
+              "after": null,
+              "reason": "I am mobile and can carry light objects from the kitchen to the living room."
+            },
+            {
+              "request": "r3_s1",
+              "step": {
+                "type": "HELP",
+                "text": "bring a towel to the bathroom",
+                "item": null
+              },
+              "source": null,
+              "after": null,
+              "reason": "I am mobile and can bring a towel to the bathroom."
+            }
+          ]
+        }
+      },
+      "rejected": [],
+      "added_steps": [
+        {
+          "by": "R1",
+          "step": "r1_s4",
+          "type": "PASS",
+          "text": "pass the cup of water to R4",
+          "for": "r4_s2",
+          "kappa": "mutual",
+          "item": "Cup",
+          "source": "r1_s2"
+        },
+        {
+          "by": "R2",
+          "step": "r2_s5",
+          "type": "HELP",
+          "text": "bring the cup with water to the living_room",
+          "for": "r1_s3",
+          "kappa": "provider-only",
+          "item": "Cup",
+          "source": "R1"
+        },
+        {
+          "by": "R2",
+          "step": "r2_s6",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "for": "r3_s1",
+          "kappa": "provider-only",
+          "item": null,
+          "source": null
+        },
+        {
+          "by": "R2",
+          "step": "r2_s7",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "for": "r4_s4",
+          "kappa": "provider-only",
+          "item": null,
+          "source": null
+        },
+        {
+          "by": "R3",
+          "step": "r3_s2",
+          "type": "HELP",
+          "text": "bring the cup with water to the table in the living_room",
+          "for": "r1_s3",
+          "kappa": "provider-only",
+          "item": "Cup",
+          "source": "R1"
+        },
+        {
+          "by": "R3",
+          "step": "r3_s3",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "for": "r4_s4",
+          "kappa": "provider-only",
+          "item": null,
+          "source": null
+        },
+        {
+          "by": "R3",
+          "step": "r3_s4",
+          "type": "HELP",
+          "text": "clean the bathroom to prepare it for a shower",
+          "for": "r2_s4",
+          "kappa": "provider-only",
+          "item": null,
+          "source": null
+        },
+        {
+          "by": "R4",
+          "step": "r4_s5",
+          "type": "HELP",
+          "text": "bring the cup with water to the living_room",
+          "for": "r1_s3",
+          "kappa": "provider-only",
+          "item": "Cup",
+          "source": "r1_s2"
+        },
+        {
+          "by": "R4",
+          "step": "r4_s6",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "for": "r3_s1",
+          "kappa": "provider-only",
+          "item": null,
+          "source": null
+        }
+      ],
+      "no_proposal": [
+        {
+          "request": "r2_s3",
+          "robot": "R2",
+          "type": "ASK_HELP",
+          "text": "fill the water_bottle and bring it to the living_room"
+        },
+        {
+          "request": "r4_s1",
+          "robot": "R4",
+          "type": "ASK_HELP",
+          "text": "pour water into a cup"
+        }
+      ],
+      "code_drafts": [],
+      "candidates_considered": {
+        "r1_s3": [
+          "R2",
+          "R3",
+          "R4"
+        ],
+        "r2_s3": [],
+        "r2_s4": [],
+        "r3_s1": [
+          "R2",
+          "R4"
+        ],
+        "r4_s1": [],
+        "r4_s2": [
+          "R1"
+        ],
+        "r4_s4": [
+          "R2",
+          "R3"
+        ]
+      }
+    },
+    "graph": {
+      "nodes": {
+        "r1_s1": {
+          "id": "r1_s1",
+          "agent": "R1",
+          "type": "LOCAL",
+          "text": "clean the cup in the sink",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 0.0,
+          "t_end": 1.0
+        },
+        "r1_s2": {
+          "id": "r1_s2",
+          "agent": "R1",
+          "type": "LOCAL",
+          "text": "pour water into the cup",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 1.0,
+          "t_end": 2.0
+        },
+        "r1_s3": {
+          "id": "r1_s3",
+          "agent": "R1",
+          "type": "ASK_HELP",
+          "text": "bring the cup with water to the living_room",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": "mobile robot able to carry light objects",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 2.0,
+          "t_end": 2.0
+        },
+        "r1_s4": {
+          "id": "r1_s4",
+          "agent": "R1",
+          "type": "PASS",
+          "text": "pass the cup of water to R4",
+          "room": "kitchen",
+          "item": "Cup",
+          "target": "R4",
+          "condition": null,
+          "enables": null,
+          "after": "r1_s2",
+          "source": "r1_s2",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s1": {
+          "id": "r2_s1",
+          "agent": "R2",
+          "type": "LOCAL",
+          "text": "tidy the living_room by organizing the chair, lamp, dog_bed, table, and books",
+          "room": "living_room",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 0.0,
+          "t_end": 1.0
+        },
+        "r2_s2": {
+          "id": "r2_s2",
+          "agent": "R2",
+          "type": "LOCAL",
+          "text": "turn_off the lamp in the living_room",
+          "room": "living_room",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 1.0,
+          "t_end": 2.0
+        },
+        "r2_s3": {
+          "id": "r2_s3",
+          "agent": "R2",
+          "type": "ASK_HELP",
+          "text": "fill the water_bottle and bring it to the living_room",
+          "room": "living_room",
+          "item": null,
+          "target": null,
+          "condition": "pour water into the water_bottle",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "unneeded: R1 and R3 already handle the drink preparation and delivery.",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s4": {
+          "id": "r2_s4",
+          "agent": "R2",
+          "type": "ASK_HELP",
+          "text": "clean the bathroom to prepare it for a shower",
+          "room": "living_room",
+          "item": null,
+          "target": null,
+          "condition": "clean bathroom",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "removed",
+          "status_reason": "request not served: Graph LLM chose no link: R3 cannot clean the bathroom, and no other valid answers are available.",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s5": {
+          "id": "r2_s5",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring the cup with water to the living_room",
+          "room": "kitchen",
+          "item": "Cup",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": "r2_s2",
+          "source": "R1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s6": {
+          "id": "r2_s6",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "room": "bathroom",
+          "item": null,
+          "target": "R3",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s7": {
+          "id": "r2_s7",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "room": "bedroom",
+          "item": null,
+          "target": "R4",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r3_s1": {
+          "id": "r3_s1",
+          "agent": "R3",
+          "type": "ASK_HELP",
+          "text": "bring a towel to the bathroom",
+          "room": "bathroom",
+          "item": null,
+          "target": null,
+          "condition": "any robot able to bring a towel",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 0.0,
+          "t_end": 0.0
+        },
+        "r3_s2": {
+          "id": "r3_s2",
+          "agent": "R3",
+          "type": "HELP",
+          "text": "bring the cup with water to the table in the living_room",
+          "room": "kitchen",
+          "item": "Cup",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "R1",
+          "note": "type PASS read as HELP",
+          "serves": null,
+          "origin": "stage3",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 2.0,
+          "t_end": 3.0
+        },
+        "r3_s3": {
+          "id": "r3_s3",
+          "agent": "R3",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "room": "bedroom",
+          "item": null,
+          "target": "R4",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r3_s4": {
+          "id": "r3_s4",
+          "agent": "R3",
+          "type": "HELP",
+          "text": "clean the bathroom to prepare it for a shower",
+          "room": "living_room",
+          "item": null,
+          "target": "R2",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s1": {
+          "id": "r4_s1",
+          "agent": "R4",
+          "type": "ASK_HELP",
+          "text": "pour water into a cup",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": "fixed robot in the kitchen able to pour water",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r1_s2 (same work, kept by the Graph LLM): pour water into a cup",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s2": {
+          "id": "r4_s2",
+          "agent": "R4",
+          "type": "RECEIVE",
+          "text": "receive the cup of water from R1",
+          "room": "bedroom",
+          "item": "Cup",
+          "target": "R1",
+          "condition": null,
+          "enables": "r4_s3",
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r3_s2: makes the state 'Cup with water on the table in the living_room' again",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s3": {
+          "id": "r4_s3",
+          "agent": "R4",
+          "type": "LOCAL",
+          "text": "put the cup of water on the table in the living_room",
+          "room": "living_room",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r3_s2: makes the state 'Cup with water on the table in the living_room' again",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s4": {
+          "id": "r4_s4",
+          "agent": "R4",
+          "type": "ASK_HELP",
+          "text": "bring a towel to the bathroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": "mobile robot able to carry a towel",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r3_s1: R3's request for a towel is already served by R4.",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s5": {
+          "id": "r4_s5",
+          "agent": "R4",
+          "type": "HELP",
+          "text": "bring the cup with water to the living_room",
+          "room": "kitchen",
+          "item": "Cup",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": "r4_s3",
+          "source": "r1_s2",
+          "note": "type PASS read as HELP",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s6": {
+          "id": "r4_s6",
+          "agent": "R4",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "room": "bathroom",
+          "item": null,
+          "target": "R3",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 0.0,
+          "t_end": 1.0
+        }
+      },
+      "order": {
+        "R1": [
+          "r1_s1",
+          "r1_s2",
+          "r1_s3",
+          "r1_s4"
+        ],
+        "R2": [
+          "r2_s1",
+          "r2_s2",
+          "r2_s3",
+          "r2_s4",
+          "r2_s5",
+          "r2_s6",
+          "r2_s7"
+        ],
+        "R3": [
+          "r3_s1",
+          "r3_s2",
+          "r3_s3",
+          "r3_s4"
+        ],
+        "R4": [
+          "r4_s1",
+          "r4_s2",
+          "r4_s3",
+          "r4_s4",
+          "r4_s5",
+          "r4_s6"
+        ]
+      },
+      "candidates": [
+        {
+          "edge": "r1_s4->r4_s2",
+          "kind": "TRANSFER",
+          "proposed_by": "provider",
+          "kappa": "mutual",
+          "reasons": [
+            "R1: I can pass the cup of water to R4 because I am in the kitchen where the cup is prepared."
+          ]
+        },
+        {
+          "edge": "r2_s5->r1_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am a mobile robot capable of carrying light objects from the kitchen to the living room."
+          ]
+        },
+        {
+          "edge": "r2_s6->r3_s1",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am a mobile robot capable of bringing a towel to the bathroom."
+          ]
+        },
+        {
+          "edge": "r2_s7->r4_s4",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am a mobile robot able to carry a towel to the bathroom."
+          ]
+        },
+        {
+          "edge": "r3_s2->r1_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R3: I am mobile and can carry light objects from the kitchen to the living room."
+          ]
+        },
+        {
+          "edge": "r3_s3->r4_s4",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R3: I am mobile and can assist in bringing a towel to the bathroom."
+          ]
+        },
+        {
+          "edge": "r3_s4->r2_s4",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R3: I am in the bathroom and can clean it to prepare for a shower."
+          ]
+        },
+        {
+          "edge": "r4_s5->r1_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R4: I am mobile and can carry light objects from the kitchen to the living room."
+          ]
+        },
+        {
+          "edge": "r4_s6->r3_s1",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R4: I am mobile and can bring a towel to the bathroom."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "edge": "r3_s2->r1_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "decided_by": "graph_llm"
+        },
+        {
+          "edge": "r4_s6->r3_s1",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "decided_by": "graph_llm"
+        }
+      ],
+      "orders": []
+    },
+    "report": {
+      "decisions": [
+        {
+          "request": "r1_s3",
+          "edge": "r3_s2->r1_s3",
+          "decided_by": "graph_llm",
+          "proposed_by": "provider",
+          "reason": "R3 ends earlier and travels from a nearby room, optimizing the plan time."
+        },
+        {
+          "request": "r2_s4",
+          "edge": null,
+          "decided_by": "graph_llm",
+          "reason": "R3 cannot clean the bathroom, and no other valid answers are available."
+        },
+        {
+          "request": "r3_s1",
+          "edge": "r4_s6->r3_s1",
+          "decided_by": "graph_llm",
+          "proposed_by": "provider",
+          "reason": "R4 ends earlier and travels from a nearby room, optimizing the plan time."
+        }
+      ],
+      "unresolved_requests": [
+        {
+          "request": "r2_s4",
+          "robot": "R2",
+          "type": "ASK_HELP",
+          "text": "clean the bathroom to prepare it for a shower",
+          "why": "Graph LLM chose no link: R3 cannot clean the bathroom, and no other valid answers are available."
+        }
+      ],
+      "rejected_llm_outputs": [],
+      "dropped": [
+        {
+          "step": "r4_s2",
+          "robot": "R4",
+          "type": "RECEIVE",
+          "text": "receive the cup of water from R1",
+          "why": "duplicate of r3_s2: makes the state 'Cup with water on the table in the living_room' again"
+        },
+        {
+          "step": "r4_s3",
+          "robot": "R4",
+          "type": "LOCAL",
+          "text": "put the cup of water on the table in the living_room",
+          "why": "duplicate of r3_s2: makes the state 'Cup with water on the table in the living_room' again"
+        },
+        {
+          "step": "r4_s1",
+          "robot": "R4",
+          "type": "ASK_HELP",
+          "text": "pour water into a cup",
+          "why": "duplicate of r1_s2 (same work, kept by the Graph LLM): pour water into a cup"
+        },
+        {
+          "step": "r2_s3",
+          "robot": "R2",
+          "type": "ASK_HELP",
+          "text": "fill the water_bottle and bring it to the living_room",
+          "why": "unneeded: R1 and R3 already handle the drink preparation and delivery."
+        },
+        {
+          "step": "r4_s4",
+          "robot": "R4",
+          "type": "ASK_HELP",
+          "text": "bring a towel to the bathroom",
+          "why": "duplicate of r3_s1: R3's request for a towel is already served by R4."
+        }
+      ],
+      "orders": [],
+      "removed": [
+        {
+          "step": "r1_s4",
+          "robot": "R1",
+          "type": "PASS",
+          "text": "pass the cup of water to R4",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r2_s4",
+          "robot": "R2",
+          "type": "ASK_HELP",
+          "text": "clean the bathroom to prepare it for a shower",
+          "why": "request not served: Graph LLM chose no link: R3 cannot clean the bathroom, and no other valid answers are available."
+        },
+        {
+          "step": "r2_s5",
+          "robot": "R2",
+          "type": "HELP",
+          "text": "bring the cup with water to the living_room",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r2_s6",
+          "robot": "R2",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r2_s7",
+          "robot": "R2",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r3_s3",
+          "robot": "R3",
+          "type": "HELP",
+          "text": "bring a towel to the bathroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r3_s4",
+          "robot": "R3",
+          "type": "HELP",
+          "text": "clean the bathroom to prepare it for a shower",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r4_s5",
+          "robot": "R4",
+          "type": "HELP",
+          "text": "bring the cup with water to the living_room",
+          "why": "answer added in Stage 3, not chosen"
+        }
+      ],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "Water is ready for drinking during the workout.",
+          "status": "covered",
+          "evidence": [
+            "r1_s1",
+            "r1_s2",
+            "r1_s3"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "Clear the living room for workout space.",
+          "status": "covered",
+          "evidence": [
+            "r2_s1"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R2",
+          "goal": 1,
+          "text": "Prepare the living room environment for a workout.",
+          "status": "covered",
+          "evidence": [
+            "r2_s2"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R3",
+          "goal": 0,
+          "text": "Prepare the bathroom for a shower.",
+          "status": "covered",
+          "evidence": [
+            "r3_s1"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R4",
+          "goal": 0,
+          "text": "Transport water from the kitchen to the living room.",
+          "status": "uncovered",
+          "evidence": [],
+          "cause": "no active step serves this goal",
+          "by": "rule"
+        },
+        {
+          "robot": "R4",
+          "goal": 1,
+          "text": "Assist in setting up the bathroom for a shower.",
+          "status": "uncovered",
+          "evidence": [],
+          "cause": "no active step serves this goal",
+          "by": "rule"
+        }
+      ],
+      "violations": [],
+      "makespan_min": 3.0,
+      "deadline_min": 10,
+      "graph_input": "ROBOTS AND STEPS\nR1 (kitchen, FIXED) — 3 own steps, answered 1 requests | Gripper. CAN: PickupLightObject, SliceObject, PourObject, PassReceiveObject, OpenCloseObject, ToggleObject, CleanObject, CookObject. CANNOT: PickupHeavyObject, PushFurniture. This robot is FIXED IN PLACE and can never move to another room. To pass an item to another robot, that other robot must come to this robot's own room first.\n  room state (seen): Knife and cup are in the sink.\n  goals: [0] Water is ready for drinking during the workout.\n  r1_s1 LOCAL    clean the cup in the sink\n  r1_s2 LOCAL    pour water into the cup\n  r1_s3 ASK_HELP bring the cup with water to the living_room  (helper must: mobile robot able to carry light objects)\n      answer r2_s5 by R2 [HELP] (provider-only; travels from the living room) with Cup (from R1): bring the cup with water to the living_room  (R2 ends 5 min, plan 5 min)\n      answer r3_s2 by R3 [HELP] (provider-only; travels from the bathroom) with Cup (from R1): bring the cup with water to the table in the living_room  [type PASS read as HELP]  (R3 ends 3 min, plan 5 min)\n      answer r4_s5 by R4 [HELP] (provider-only; travels from the bedroom) with Cup (from r1_s2): bring the cup with water to the living_room  [type PASS read as HELP]  (R4 ends 4 min, plan 5 min)\n      if unserved, removed: r1_s3 | serves goal: R1.g0 Water is ready for drinking during the workout.\nR2 (living_room, mobile) — 4 own steps, answered 3 requests | Mobile_Heavy. CAN: PickupLightObject, PickupHeavyObject, PushFurniture, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: SliceObject, PourObject.\n  room state (seen): The room is cluttered with furniture.; The lights are on.\n  goals: [0] Clear the living room for workout space.  [1] Prepare the living room environment for a workout.\n  r2_s1 LOCAL    tidy the living_room by organizing the chair, lamp, dog_bed, table, and books\n  r2_s2 LOCAL    turn_off the lamp in the living_room\n  r2_s3 ASK_HELP fill the water_bottle and bring it to the living_room  (helper must: pour water into the water_bottle)\n      answers: none\n      if unserved, removed: r2_s3 | serves goal: R2.g1 Prepare the living room environment for a workout.\n  r2_s4 ASK_HELP clean the bathroom to prepare it for a shower  (helper must: clean bathroom)\n      answer r3_s4 by R3 [HELP] (provider-only; travels from the bathroom) clean the bathroom to prepare it for a shower  (!) 'clean' is not among R3's own capability verbs (pick_up, put_down, tidy, pass, turn_on, turn_off, open, close, bring)\n      if unserved, removed: r2_s4 | serves goal: R2.g1 Prepare the living room environment for a workout.\nR3 (bathroom, mobile) — 1 own steps, answered 3 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): the shower is empty; the sink area is tidy\n  goals: [0] Prepare the bathroom for a shower.\n  r3_s1 ASK_HELP bring a towel to the bathroom  (helper must: any robot able to bring a towel)\n      answer r2_s6 by R2 [HELP] (provider-only; travels from the living room) bring a towel to the bathroom  (R2 ends 5 min, plan 5 min)\n      answer r4_s6 by R4 [HELP] (provider-only; travels from the bedroom) bring a towel to the bathroom  (R4 ends 4 min, plan 5 min)\n      if unserved, removed: r3_s1 | serves goal: R3.g0 Prepare the bathroom for a shower.\nR4 (bedroom, mobile) — 4 own steps, answered 2 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): The bed is unmade.\n  goals: [0] Transport water from the kitchen to the living room.  [1] Assist in setting up the bathroom for a shower.\n  r4_s1 ASK_HELP pour water into a cup  (helper must: fixed robot in the kitchen able to pour water)\n      answers: none\n      if unserved, removed: r4_s1 | later steps that wait for it: r2_s7, r3_s3, r4_s3, r4_s4, r4_s5 | serves goal: R4.g0 Transport water from the kitchen to the living room.\n  r4_s2 RECEIVE  Cup <- R1 | receive the cup of water from R1\n      answer r1_s4 by R1 [PASS] (mutual; travels from the kitchen) Cup -> R4 (from r1_s2): pass the cup of water to R4  (R1 ends 3 min, plan 6 min)\n      if unserved, removed: r4_s2, r4_s3 | later steps that wait for it: r2_s7, r3_s3, r4_s4, r4_s5 | serves goal: R4.g0 Transport water from the kitchen to the living room.\n  r4_s3 LOCAL    in the living_room | put the cup of water on the table in the living_room\n  r4_s4 ASK_HELP bring a towel to the bathroom  (helper must: mobile robot able to carry a towel)\n      answer r2_s7 by R2 [HELP] (provider-only; travels from the living room) bring a towel to the bathroom  (R2 ends 5 min, plan 5 min)\n      answer r3_s3 by R3 [HELP] (provider-only; travels from the bathroom) bring a towel to the bathroom  (R3 ends 4 min, plan 5 min)\n      if unserved, removed: r4_s4 | serves goal: R4.g1 Assist in setting up the bathroom for a shower.\n\nGRAPH SUMMARY (if every valid candidate were used)\n  ends at: R1 3 min, R2 6 min, R3 6 min, R4 6 min | makespan 6 / deadline 10 min\n  longest chain: r1_s1 -> r1_s2 -> r1_s4 -> r4_s2 -> r4_s3 -> r4_s5\n  objects in several steps: none\n  POSSIBLY THE SAME WORK (the same object in steps of different robots; check them for question 0): pour cup: r1_s2, r4_s1",
+      "same_work": [
+        {
+          "steps": [
+            "r1_s2",
+            "r4_s1"
+          ],
+          "keep": "r1_s2",
+          "what": "pour water into a cup"
+        }
+      ],
+      "same_work_still_active": [],
+      "duplicate_without_order": [],
+      "ignored_llm_outputs": [
+        {
+          "output": {
+            "step": "r4_s2",
+            "reason": "unneeded",
+            "duplicate_of": null,
+            "why": "R4's receive step is not needed as R3 is already delivering the cup to the living room."
+          },
+          "why": "r4_s2 was already dropped (also_by / same_work)"
+        },
+        {
+          "output": {
+            "request": "r4_s2",
+            "edge": null,
+            "reason": "R1 cannot pass the cup directly to R4 as R4's receive step is not needed."
+          },
+          "why": "r4_s2 was dropped in the same answer"
+        }
+      ],
+      "corrected_llm_outputs": [],
+      "orphaned_steps": [
+        {
+          "step": "r2_s2",
+          "robot": "R2",
+          "text": "turn_off the lamp in the living_room",
+          "was_used_by": [
+            "r2_s5"
+          ]
+        }
+      ],
+      "graph_llm_output": {
+        "think": "The main tasks involve organizing the living room, preparing a drink, and setting up the bathroom. R2 can handle organizing the living room, while R1 can prepare the drink. R3 and R4 are available to help with the bathroom setup. R4 can assist with delivering the drink to the living room, and R3 can bring a towel to the bathroom. We need to handle R2's unserved requests carefully since they impact the living room environment preparation.",
+        "states": [
+          {
+            "part": "Clear the space for workout",
+            "state": "living_room is tidy",
+            "by": [
+              "r2_s1"
+            ],
+            "also_by": []
+          },
+          {
+            "part": "Have something to drink ready",
+            "state": "Cup with water on the table in the living_room",
+            "by": [
+              "r1_s1",
+              "r1_s2",
+              "r3_s2"
+            ],
+            "also_by": [
+              "r1_s1",
+              "r1_s2",
+              "r4_s2",
+              "r4_s3"
+            ]
+          },
+          {
+            "part": "Get the bathroom ready for a shower",
+            "state": "Towel in the bathroom",
+            "by": [
+              "r3_s1",
+              "r4_s6"
+            ],
+            "also_by": []
+          }
+        ],
+        "same_work": [
+          {
+            "steps": [
+              "r1_s2",
+              "r4_s1"
+            ],
+            "keep": "r1_s2",
+            "what": "pour water into a cup"
+          }
+        ],
+        "choices": [
+          {
+            "request": "r1_s3",
+            "edge": "r3_s2->r1_s3",
+            "reason": "R3 ends earlier and travels from a nearby room, optimizing the plan time."
+          },
+          {
+            "request": "r2_s4",
+            "edge": null,
+            "reason": "R3 cannot clean the bathroom, and no other valid answers are available."
+          },
+          {
+            "request": "r3_s1",
+            "edge": "r4_s6->r3_s1",
+            "reason": "R4 ends earlier and travels from a nearby room, optimizing the plan time."
+          },
+          {
+            "request": "r4_s2",
+            "edge": null,
+            "reason": "R1 cannot pass the cup directly to R4 as R4's receive step is not needed."
+          }
+        ],
+        "drops": [
+          {
+            "step": "r4_s2",
+            "reason": "unneeded",
+            "duplicate_of": null,
+            "why": "R4's receive step is not needed as R3 is already delivering the cup to the living room."
+          },
+          {
+            "step": "r2_s3",
+            "reason": "unneeded",
+            "duplicate_of": null,
+            "why": "R1 and R3 already handle the drink preparation and delivery."
+          },
+          {
+            "step": "r4_s4",
+            "reason": "duplicate",
+            "duplicate_of": "r3_s1",
+            "why": "R3's request for a towel is already served by R4."
+          }
+        ],
+        "orders": []
+      },
+      "analysis": {
+        "requests": [
+          {
+            "request": {
+              "id": "r1_s3",
+              "robot": "R1",
+              "type": "ASK_HELP",
+              "text": "bring the cup with water to the living_room",
+              "room": "kitchen",
+              "condition": "mobile robot able to carry light objects"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s5->r1_s3",
+                "provider": {
+                  "id": "r2_s5",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring the cup with water to the living_room",
+                  "room": "kitchen",
+                  "item": "Cup",
+                  "target": "R1",
+                  "after": "r2_s2",
+                  "source": "R1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R2: I am a mobile robot capable of carrying light objects from the kitchen to the living room."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 5.0,
+                "request_starts_at": 5.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r3_s2->r1_s3",
+                "provider": {
+                  "id": "r3_s2",
+                  "robot": "R3",
+                  "type": "HELP",
+                  "text": "bring the cup with water to the table in the living_room",
+                  "room": "kitchen",
+                  "item": "Cup",
+                  "target": "R1",
+                  "source": "R1",
+                  "note": "type PASS read as HELP",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 3.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R3: I am mobile and can carry light objects from the kitchen to the living room."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 2.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r4_s5->r1_s3",
+                "provider": {
+                  "id": "r4_s5",
+                  "robot": "R4",
+                  "type": "HELP",
+                  "text": "bring the cup with water to the living_room",
+                  "room": "kitchen",
+                  "item": "Cup",
+                  "target": "R1",
+                  "after": "r4_s3",
+                  "source": "r1_s2",
+                  "note": "type PASS read as HELP",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 4.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R4: I am mobile and can carry light objects from the kitchen to the living room."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 4.0,
+                "request_starts_at": 4.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r1_s3"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R1",
+              "index": 0,
+              "text": "Water is ready for drinking during the workout."
+            }
+          },
+          {
+            "request": {
+              "id": "r2_s3",
+              "robot": "R2",
+              "type": "ASK_HELP",
+              "text": "fill the water_bottle and bring it to the living_room",
+              "room": "living_room",
+              "condition": "pour water into the water_bottle"
+            },
+            "candidates": [],
+            "if_unserved": [
+              "r2_s3"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R2",
+              "index": 1,
+              "text": "Prepare the living room environment for a workout."
+            }
+          },
+          {
+            "request": {
+              "id": "r2_s4",
+              "robot": "R2",
+              "type": "ASK_HELP",
+              "text": "clean the bathroom to prepare it for a shower",
+              "room": "living_room",
+              "condition": "clean bathroom"
+            },
+            "candidates": [
+              {
+                "edge": "r3_s4->r2_s4",
+                "provider": {
+                  "id": "r3_s4",
+                  "robot": "R3",
+                  "type": "HELP",
+                  "text": "clean the bathroom to prepare it for a shower",
+                  "room": "living_room",
+                  "target": "R2",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R3: I am in the bathroom and can clean it to prepare for a shower."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 3.0,
+                "request_starts_at": 4.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r2_s4"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R2",
+              "index": 1,
+              "text": "Prepare the living room environment for a workout."
+            }
+          },
+          {
+            "request": {
+              "id": "r3_s1",
+              "robot": "R3",
+              "type": "ASK_HELP",
+              "text": "bring a towel to the bathroom",
+              "room": "bathroom",
+              "condition": "any robot able to bring a towel"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s6->r3_s1",
+                "provider": {
+                  "id": "r2_s6",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring a towel to the bathroom",
+                  "room": "bathroom",
+                  "target": "R3",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R2: I am a mobile robot capable of bringing a towel to the bathroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 1.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r4_s6->r3_s1",
+                "provider": {
+                  "id": "r4_s6",
+                  "robot": "R4",
+                  "type": "HELP",
+                  "text": "bring a towel to the bathroom",
+                  "room": "bathroom",
+                  "target": "R3",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 4.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R4: I am mobile and can bring a towel to the bathroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 1.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r3_s1"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R3",
+              "index": 0,
+              "text": "Prepare the bathroom for a shower."
+            }
+          },
+          {
+            "request": {
+              "id": "r4_s1",
+              "robot": "R4",
+              "type": "ASK_HELP",
+              "text": "pour water into a cup",
+              "room": "bedroom",
+              "condition": "fixed robot in the kitchen able to pour water"
+            },
+            "candidates": [],
+            "if_unserved": [
+              "r4_s1"
+            ],
+            "affected": [
+              "r2_s7",
+              "r3_s3",
+              "r4_s3",
+              "r4_s4",
+              "r4_s5"
+            ],
+            "serves_goal": {
+              "robot": "R4",
+              "index": 0,
+              "text": "Transport water from the kitchen to the living room."
+            }
+          },
+          {
+            "request": {
+              "id": "r4_s2",
+              "robot": "R4",
+              "type": "RECEIVE",
+              "text": "receive the cup of water from R1",
+              "room": "bedroom",
+              "item": "Cup",
+              "target": "R1",
+              "enables": "r4_s3"
+            },
+            "candidates": [
+              {
+                "edge": "r1_s4->r4_s2",
+                "provider": {
+                  "id": "r1_s4",
+                  "robot": "R1",
+                  "type": "PASS",
+                  "text": "pass the cup of water to R4",
+                  "room": "kitchen",
+                  "item": "Cup",
+                  "target": "R4",
+                  "after": "r1_s2",
+                  "source": "r1_s2",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "mutual",
+                "provider_robot_ends": 3.0,
+                "plan_ends": 6.0,
+                "reasons": [
+                  "R1: I can pass the cup of water to R4 because I am in the kitchen where the cup is prepared."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 3.0,
+                "request_starts_at": 3.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r4_s2",
+              "r4_s3"
+            ],
+            "affected": [
+              "r2_s7",
+              "r3_s3",
+              "r4_s4",
+              "r4_s5"
+            ],
+            "serves_goal": {
+              "robot": "R4",
+              "index": 0,
+              "text": "Transport water from the kitchen to the living room."
+            }
+          },
+          {
+            "request": {
+              "id": "r4_s4",
+              "robot": "R4",
+              "type": "ASK_HELP",
+              "text": "bring a towel to the bathroom",
+              "room": "bedroom",
+              "condition": "mobile robot able to carry a towel"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s7->r4_s4",
+                "provider": {
+                  "id": "r2_s7",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring a towel to the bathroom",
+                  "room": "bedroom",
+                  "target": "R4",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R2: I am a mobile robot able to carry a towel to the bathroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 2.0,
+                "request_starts_at": 3.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r3_s3->r4_s4",
+                "provider": {
+                  "id": "r3_s3",
+                  "robot": "R3",
+                  "type": "HELP",
+                  "text": "bring a towel to the bathroom",
+                  "room": "bedroom",
+                  "target": "R4",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 4.0,
+                "plan_ends": 5.0,
+                "reasons": [
+                  "R3: I am mobile and can assist in bringing a towel to the bathroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 2.0,
+                "request_starts_at": 3.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r4_s4"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R4",
+              "index": 1,
+              "text": "Assist in setting up the bathroom for a shower."
+            }
+          }
+        ],
+        "unlinked_offers": [],
+        "conflicts": [],
+        "load": {
+          "R1": {
+            "steps": 4,
+            "candidate_links_as_provider": 1,
+            "ends_at_without_links": 3.0
+          },
+          "R2": {
+            "steps": 7,
+            "candidate_links_as_provider": 3,
+            "ends_at_without_links": 5.0
+          },
+          "R3": {
+            "steps": 4,
+            "candidate_links_as_provider": 3,
+            "ends_at_without_links": 3.0
+          },
+          "R4": {
+            "steps": 6,
+            "candidate_links_as_provider": 2,
+            "ends_at_without_links": 4.0
+          }
+        }
+      },
+      "capability_flags": [
+        {
+          "step": "r3_s4",
+          "robot": "R3",
+          "text": "clean the bathroom to prepare it for a shower",
+          "why": "'clean' is not among R3's own capability verbs (pick_up, put_down, tidy, pass, turn_on, turn_off, open, close, bring)"
+        }
+      ],
+      "orphan_pickups": [],
+      "need_from_others_coverage": [
+        {
+          "need": "bring exercise_mat",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring towel",
+          "robots": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r3_s1",
+            "r4_s6"
+          ]
+        },
+        {
+          "need": "bring water_bottle",
+          "robots": [
+            "R1",
+            "R3"
+          ],
+          "stepped": true,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring shampoo",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring soap",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "clean bathroom",
+          "robots": [
+            "R2",
+            "R4"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "fill water_bottle",
+          "robots": [
+            "R2"
+          ],
+          "stepped": true,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "tidy living_room",
+          "robots": [
+            "R3",
+            "R4"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r2_s1",
+            "r3_s2"
+          ]
+        },
+        {
+          "need": "pick_up heavy object",
+          "robots": [
+            "R4"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "pour drink",
+          "robots": [
+            "R4"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "fill water bottle",
+          "robots": [
+            "R4"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r3_s2"
+          ]
+        }
+      ],
+      "task_coverage": [
+        {
+          "part": "Clear the space for workout",
+          "state": "living_room is tidy",
+          "status": "covered",
+          "evidence": [
+            "r2_s1"
+          ],
+          "lost_steps": []
+        },
+        {
+          "part": "Have something to drink ready",
+          "state": "Cup with water on the table in the living_room",
+          "status": "covered",
+          "evidence": [
+            "r1_s1",
+            "r1_s2",
+            "r3_s2"
+          ],
+          "lost_steps": []
+        },
+        {
+          "part": "Get the bathroom ready for a shower",
+          "state": "Towel in the bathroom",
+          "status": "covered",
+          "evidence": [
+            "r3_s1",
+            "r4_s6"
+          ],
+          "lost_steps": []
+        }
+      ],
+      "collaboration_stats": {
+        "n_requests": 7,
+        "n_candidates_total": 9,
+        "n_candidates_by_request": {
+          "r1_s3": 3,
+          "r2_s3": 0,
+          "r2_s4": 1,
+          "r3_s1": 2,
+          "r4_s1": 0,
+          "r4_s2": 1,
+          "r4_s4": 2
+        },
+        "n_duplicate_candidate_groups": 1,
+        "n_dropped_duplicate": 4,
+        "n_dropped_unneeded": 1,
+        "n_dropped_constraint": 0,
+        "n_capability_flags": 1,
+        "n_orphan_pickups": 0,
+        "n_needs_total": 11,
+        "n_needs_stepped": 5,
+        "n_needs_served": 3,
+        "task_parts_total": 3,
+        "task_parts_covered": 3,
+        "task_parts_lost": 0,
+        "task_parts_unplanned": 0,
+        "goal_coverage_before": {
+          "covered": 6,
+          "partial": 0,
+          "uncovered": 0
+        },
+        "goal_coverage_after": {
+          "covered": 4,
+          "partial": 0,
+          "uncovered": 2
+        },
+        "makespan_before_min": 5.0,
+        "makespan_after_min": 3.0
+      }
+    },
+    "metrics": {
+      "task_id": "task6_abstract",
+      "n_steps_stage2": 12,
+      "n_answer_steps": 9,
+      "n_requests_with_several_answers": 3,
+      "n_steps_final": 8,
+      "n_tidy_notes_stage2": 2,
+      "n_requests_stage2": 7,
+      "n_candidates": 9,
+      "n_proposals_rejected": 0,
+      "n_requests_no_proposal": 2,
+      "n_links_final": 2,
+      "n_transfer_links": 0,
+      "n_help_links": 2,
+      "links_by_graph_llm": 2,
+      "links_by_rule": 0,
+      "links_by_rule_fallback": 0,
+      "links_to_code_drafts": 0,
+      "n_code_drafts": 0,
+      "n_corrected_llm_outputs": 0,
+      "n_orphaned_steps": 1,
+      "n_orders": 0,
+      "n_unresolved_requests": 1,
+      "n_dropped_by_graph": 5,
+      "n_removed_cleanup": 8,
+      "n_rejected_llm_outputs": 0,
+      "n_violations": 0,
+      "task_parts_total": 3,
+      "task_parts_covered": 3,
+      "task_parts_lost": 0,
+      "task_parts_unplanned": 0,
+      "needs_total": 11,
+      "needs_served": 3,
+      "goals_total": 6,
+      "goals_covered": 4,
+      "goals_partial": 0,
+      "goals_uncovered": 2,
+      "makespan_min": 3.0,
+      "deadline": 10,
+      "deadline_ok": true,
+      "llm_calls": 13,
+      "prompt_tokens": 34926,
+      "completion_tokens": 2601,
+      "cost_usd": 0.1133,
+      "cost_krw": 158.7,
+      "config": {
+        "share_offers": true,
+        "use_edge_proposal": true,
+        "use_graph_llm": true
+      }
+    }
+  },
+  "llm_judge": null
+}

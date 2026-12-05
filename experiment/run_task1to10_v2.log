@@ -1,0 +1,1291 @@
+=== task1_abstract ===
+📋 Task: task1_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  4.54s] offer    R2   broadcast can_do=2 items=4 needs=1 intends=1
+[  4.55s] offer    R4   broadcast can_do=4 items=4 needs=1 intends=2
+[  5.56s] offer    R3   broadcast can_do=4 items=4 needs=1 intends=1
+[  5.62s] offer    R1   broadcast can_do=4 items=10 needs=2 intends=2
+[  8.48s] plan     R3   self_fix errors=1
+[  8.57s] plan     R4   self_fix errors=7
+[ 10.54s] plan     R2   self_fix errors=6
+[ 11.35s] plan     R1   self_fix errors=8
+[ 11.46s] plan     R4   step_excluded step=0 errors=1
+[ 11.46s] plan     R4   step_excluded step=1 errors=2
+[ 11.46s] plan     R4   step_excluded step=2 errors=1
+[ 11.46s] plan     R4   step_excluded step=3 errors=2
+[ 11.46s] plan     R4   step_excluded step=5 errors=2
+[ 11.46s] plan     R4   broadcast steps=1 requests=1 offers=0 excluded=5
+[ 11.55s] plan     R3   step_excluded step=4 errors=1
+[ 11.55s] plan     R3   broadcast steps=4 requests=0 offers=0 excluded=1
+[ 14.40s] plan     R2   step_excluded step=2 errors=1
+[ 14.40s] plan     R2   step_excluded step=3 errors=1
+[ 14.40s] plan     R2   step_excluded step=4 errors=1
+[ 14.40s] plan     R2   step_excluded step=5 errors=1
+[ 14.40s] plan     R2   step_excluded step=6 errors=1
+[ 14.40s] plan     R2   step_excluded step=7 errors=1
+[ 14.40s] plan     R2   broadcast steps=2 requests=0 offers=0 excluded=6
+[ 17.84s] plan     R1   step_excluded step=9 errors=1
+[ 17.84s] plan     R1   step_excluded step=10 errors=1
+[ 17.84s] plan     R1   step_excluded step=11 errors=1
+[ 17.84s] plan     R1   broadcast steps=9 requests=0 offers=0 excluded=3
+[ 17.85s] propose  R4   skip_nothing_to_answer
+[ 18.81s] propose  R1   answered n=1 yes=1
+[ 18.91s] propose  R3   answered n=1 yes=0
+[ 19.12s] propose  R2   answered n=1 yes=1
+[ 19.12s] propose  R1   yes_rejected_by_format_check request=r4_s1
+[ 19.12s] propose  R2   yes_existing request=r4_s1 provider=r2_s2 kappa=mutual
+[ 19.12s] graph    -    built nodes=16 candidates=1 open_offers=0 in_cycle=0 auto_order=3 duplicate_candidates=0
+[ 21.35s] graph    llm  edit_SELECT ok=True
+[ 21.35s] graph    llm  edit_DROP ok=True
+[ 21.35s] graph    llm  edit_DROP ok=True
+[ 21.35s] graph    llm  edit_DROP ok=True
+[ 21.35s] graph    -    edges_confirmed n=1 unresolved=0 violations=0
+[ 21.35s] graph    -    closure removed=0
+[ 21.36s] graph    -    scheduled makespan_min=10 deadline=10 goals_covered=3 goals=6
+
+✅ 완료
+```plaintext
+### Joint Plan — task1_abstract  (about 10 min / deadline 10 min: OK)
+### Robots: R1:Gripper(kitchen), R2:Mobile_Light(kitchen), R3:Gripper(living_room), R4:Mobile_Heavy(living_room)
+
+[0-5 min]
+- R1 [LOCAL] pick up the loaf of bread from the kitchen counter  (r1_s1)
+- R2 [LOCAL] pick up the green apple from the kitchen counter  (r2_s1)
+- R3 [LOCAL] pick up the laptop from the living room sofa  (r3_s1)
+- R4 [ASK_HELP] wait for R2 to: pass the snack from the kitchen to the living room  (r4_s1)
+- R1 [LOCAL] slice the loaf of bread  (r1_s2)
+- R2 [LOCAL] move the green apple from R2 to the living room coffee table (also serves R4's request)  (r2_s2)
+- R3 [LOCAL] put down the laptop on the living room coffee table  (r3_s2)
+- R1 [LOCAL] pick up the tomato from the kitchen counter  (r1_s4)
+- R3 [LOCAL] pick up the newspaper from the living room sofa  (r3_s3)
+- R1 [LOCAL] slice the tomato  (r1_s5)
+- R3 [LOCAL] put down the newspaper on the living room coffee table  (r3_s4)
+- R1 [LOCAL] pick up the lettuce from the kitchen counter  (r1_s7)
+
+[5-10 min]
+- R1 [LOCAL] slice the lettuce  (r1_s8)
+
+### Provenance (collaboration edges)
+- r4_s1 (R4 ASK_HELP) <- r2_s2 (R2 LOCAL)  κ=mutual, decided by SELECT
+
+### Graph LLM edits (applied)
+- SELECT provider=r2_s2 request=r4_s1 — R2 is mobile and can transport the snack to the living room, fulfilling R4's request.
+- DROP node=r1_s3 — R1's step to put down the sliced bread is unnecessary as it should be passed to R2 for transport.
+- DROP node=r1_s6 — R1's step to put down the sliced tomato is unnecessary as it should be passed to R2 for transport.
+- DROP node=r1_s9 — R1's step to put down the sliced lettuce is unnecessary as it should be passed to R2 for transport.
+
+### Report: goal coverage
+- R1.g0 pack bread for a quick meal: partial — Left unresolved [r1_s1, r1_s2]
+- R1.g1 prepare tomato and lettuce to accompany the bread: partial — Left unresolved [r1_s4, r1_s5, r1_s7, r1_s8]
+- R2.g0 quick snack ready in the living room: covered [r2_s1, r2_s2]
+- R3.g0 laptop and newspaper ready for work in the living room: covered [r3_s1, r3_s2, r3_s3, r3_s4]
+- R4.g0 place work essentials in the living room: uncovered — Left unresolved (not judged by the Graph LLM)
+- R4.g1 ensure snack is available in the living room: covered [r4_s1, r2_s2]
+
+### Dropped by the Graph LLM
+- R1 [LOCAL] put down the loaf of bread on the kitchen counter (r1_s3) — R1's step to put down the sliced bread is unnecessary as it should be passed to R2 for transport.
+- R1 [LOCAL] put down the tomato on the kitchen counter (r1_s6) — R1's step to put down the sliced tomato is unnecessary as it should be passed to R2 for transport.
+- R1 [LOCAL] put down the lettuce on the kitchen counter (r1_s9) — R1's step to put down the sliced lettuce is unnecessary as it should be passed to R2 for transport.
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task1\ours_cda_io_log.json
+  [usage] 이번 실행: 16회 호출, 75676 tokens (약 351.1원)
+  [usage] 누적 총합: 24490018 tokens (약 107719.4원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task1\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4445 tokens  |  누적 총합: 25603475 tokens
+task1_abstract cda (run999, 4robot): TF=3 GF=2 SC=2 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task1\ours_cda.json
+=== task2_abstract ===
+📋 Task: task2_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  5.22s] offer    R4   broadcast can_do=4 items=7 needs=1 intends=2
+[  5.56s] offer    R3   broadcast can_do=4 items=5 needs=1 intends=1
+[  5.70s] offer    R1   broadcast can_do=4 items=9 needs=2 intends=1
+[  6.27s] offer    R2   broadcast can_do=2 items=12 needs=1 intends=1
+[  8.03s] plan     R1   broadcast steps=1 requests=0 offers=1 excluded=0
+[  8.43s] plan     R3   broadcast steps=2 requests=0 offers=0 excluded=0
+[  8.61s] plan     R4   broadcast steps=3 requests=1 offers=0 excluded=0
+[  8.92s] plan     R2   self_fix errors=4
+[ 10.54s] plan     R2   step_excluded step=0 errors=1
+[ 10.54s] plan     R2   broadcast steps=0 requests=0 offers=0 excluded=1
+[ 10.55s] propose  R4   skip_nothing_to_answer
+[ 11.43s] propose  R3   answered n=1 yes=0
+[ 11.60s] propose  R1   answered n=1 yes=0
+[ 11.60s] propose  R2   answered n=2 yes=0
+[ 11.60s] graph    -    built nodes=6 candidates=0 open_offers=1 in_cycle=0 auto_order=0 duplicate_candidates=0
+[ 13.66s] graph    llm  edit_DROP ok=True
+[ 13.66s] graph    llm  edit_DROP ok=True
+[ 13.67s] graph    -    edges_confirmed n=0 unresolved=0 violations=0
+[ 13.67s] graph    -    closure removed=1
+[ 13.67s] graph    -    scheduled makespan_min=5 deadline=5 goals_covered=1 goals=5
+
+✅ 완료
+```plaintext
+### Joint Plan — task2_abstract  (about 5 min / deadline 5 min: OK)
+### Robots: R1:Gripper(bedroom), R2:Mobile_Light(bedroom), R3:Gripper(bathroom), R4:Mobile_Heavy(bathroom)
+
+[0-5 min]
+- R1 [LOCAL] put down the mug from R1 to the bedroom  (r1_s2)
+- R3 [LOCAL] pick up the towel from the bathroom towel rack to R3  (r3_s1)
+- R4 [LOCAL] put down the towel from R4 to the bathtub side  (r4_s3)
+- R3 [LOCAL] put down the towel from R3 to the bathroom sink  (r3_s2)
+
+### Provenance (collaboration edges)
+
+### Graph LLM edits (applied)
+- DROP node=r1_s1 — R2 does not need a mug for its task, making this offer unnecessary.
+- DROP node=r4_s1 — No robot is capable of filling the bathtub, making this request infeasible.
+
+### Report: goal coverage
+- R1.g0 provide a clean mug for any small item needs: uncovered — No volunteer
+- R2.g0 towel available in the bathroom: uncovered — No volunteer
+- R3.g0 towel accessible for drying: covered [r3_s1, r3_s2]
+- R4.g0 bathtub ready with warm water: uncovered — No volunteer
+- R4.g1 towel placed near the bathtub: partial — Infeasible [r4_s2, r4_s3] (evidence gone: r4_s2)
+
+### Dropped by the Graph LLM
+- R1 [PASS] pass mug (desk, image 2) to R2 (r1_s1) — R2 does not need a mug for its task, making this offer unnecessary.
+- R4 [ASK_HELP] fill the bathtub to warm water (r4_s1) — No robot is capable of filling the bathtub, making this request infeasible.
+
+### Removed by dependency closure
+- R4 [LOCAL] pick up the towel from the bathroom shelf to R4 (r4_s2) — needs r4_s1, which will not happen
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task2\ours_cda_io_log.json
+  [usage] 이번 실행: 13회 호출, 55222 tokens (약 233.9원)
+  [usage] 누적 총합: 24548004 tokens (약 107965.8원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task2\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 3552 tokens  |  누적 총합: 25662249 tokens
+task2_abstract cda (run999, 4robot): TF=0 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task2\ours_cda.json
+=== task3_abstract ===
+📋 Task: task3_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  5.79s] offer    R3   broadcast can_do=2 items=6 needs=0 intends=2
+[  5.79s] offer    R4   broadcast can_do=4 items=6 needs=0 intends=3
+[  6.29s] offer    R1   broadcast can_do=3 items=6 needs=1 intends=2
+[  6.35s] offer    R2   broadcast can_do=3 items=5 needs=1 intends=2
+[  8.59s] plan     R1   broadcast steps=3 requests=0 offers=0 excluded=0
+[  9.74s] plan     R3   broadcast steps=5 requests=0 offers=0 excluded=0
+[  9.75s] plan     R4   self_fix errors=8
+[ 10.07s] plan     R2   self_fix errors=1
+[ 12.71s] plan     R4   step_excluded step=0 errors=1
+[ 12.71s] plan     R4   step_excluded step=1 errors=1
+[ 12.71s] plan     R4   step_excluded step=2 errors=1
+[ 12.71s] plan     R4   step_excluded step=3 errors=2
+[ 12.71s] plan     R4   step_excluded step=4 errors=1
+[ 12.71s] plan     R4   step_excluded step=5 errors=2
+[ 12.71s] plan     R4   broadcast steps=0 requests=0 offers=0 excluded=6
+[ 13.66s] plan     R2   step_excluded step=5 errors=1
+[ 13.66s] plan     R2   broadcast steps=5 requests=0 offers=0 excluded=1
+[ 13.66s] propose  R1   skip_nothing_to_answer
+[ 13.66s] propose  R2   skip_nothing_to_answer
+[ 13.66s] propose  R3   skip_nothing_to_answer
+[ 13.66s] propose  R4   skip_nothing_to_answer
+[ 13.67s] graph    -    built nodes=13 candidates=0 open_offers=0 in_cycle=0 auto_order=0 duplicate_candidates=1
+[ 15.88s] graph    llm  edit_DROP ok=True
+[ 15.88s] graph    -    edges_confirmed n=0 unresolved=0 violations=0
+[ 15.88s] graph    -    closure removed=0
+[ 15.88s] graph    -    scheduled makespan_min=5 deadline=10 goals_covered=6 goals=9
+
+✅ 완료
+```plaintext
+### Joint Plan — task3_abstract  (about 5 min / deadline 10 min: OK)
+### Robots: R1:Gripper(living_room), R2:Mobile_Light(living_room), R3:Gripper(bedroom), R4:Mobile_Heavy(bedroom)
+
+[0-5 min]
+- R1 [LOCAL] turn on the floor lamp from the living room table  (r1_s1)
+- R2 [LOCAL] pick up the laptop from the living room sofa to R2  (r2_s2)
+- R3 [LOCAL] turn on the desk lamp from the bedroom desk to the bedroom desk  (r3_s1)
+- R1 [LOCAL] pick up the pillow from the living room sofa to R1  (r1_s2)
+- R2 [LOCAL] put down the laptop from R2 to the living room table  (r2_s3)
+- R3 [LOCAL] pick up the book from the bedroom desk to R3  (r3_s2)
+- R1 [LOCAL] put down the pillow from R1 to the living room sofa  (r1_s3)
+- R2 [LOCAL] pick up the remote control from the living room sofa to R2  (r2_s4)
+- R3 [LOCAL] put down the book from R3 to the shelf  (r3_s3)
+- R2 [LOCAL] put down the remote control from R2 to the living room table  (r2_s5)
+- R3 [LOCAL] pick up the pen from the bedroom desk to R3  (r3_s4)
+- R3 [LOCAL] put down the pen from R3 to the shelf  (r3_s5)
+
+### Provenance (collaboration edges)
+
+### Graph LLM edits (applied)
+- DROP node=r2_s1 — Duplicate step to turn on the floor lamp already planned by R1.
+
+### Report: goal coverage
+- R1.g0 floor lamp on for better lighting: covered [r1_s1]
+- R1.g1 pillow arranged neatly on the sofa: covered [r1_s2, r1_s3]
+- R2.g0 turn on the floor lamp for better lighting: covered [r1_s1]
+- R2.g1 arrange the sofa area to look presentable: covered [r2_s2, r2_s3, r2_s4, r2_s5]
+- R3.g0 desk lamp on for clear visibility: covered [r3_s1]
+- R3.g1 desk area organized for presentation: covered [r3_s2, r3_s3, r3_s4, r3_s5]
+- R4.g0 ensure desk area is tidy: uncovered — No volunteer
+- R4.g1 turn on desk lamp for clear visibility: uncovered — No volunteer
+- R4.g2 turn on floor lamp for additional lighting: uncovered — No volunteer
+
+### Dropped by the Graph LLM
+- R2 [LOCAL] turn on the floor lamp from the living room floor to the living room floor (r2_s1) — Duplicate step to turn on the floor lamp already planned by R1.
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task3\ours_cda_io_log.json
+  [usage] 이번 실행: 11회 호출, 52362 tokens (약 239.3원)
+  [usage] 누적 총합: 24602817 tokens (약 108216.3원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task3\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5468 tokens  |  누적 총합: 25720079 tokens
+task3_abstract cda (run999, 4robot): TF=2 GF=2 SC=4 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task3\ours_cda.json
+=== task4_abstract ===
+📋 Task: task4_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  4.39s] offer    R4   broadcast can_do=2 items=4 needs=1 intends=1
+[  4.39s] offer    R2   broadcast can_do=4 items=3 needs=1 intends=2
+[  5.05s] offer    R3   broadcast can_do=2 items=3 needs=1 intends=1
+[  5.17s] offer    R1   broadcast can_do=3 items=8 needs=1 intends=2
+[  7.43s] plan     R4   broadcast steps=2 requests=0 offers=0 excluded=0
+[  7.63s] plan     R3   broadcast steps=3 requests=0 offers=0 excluded=0
+[  9.23s] plan     R2   self_fix errors=4
+[ 12.38s] plan     R1   self_fix errors=2
+[ 12.75s] plan     R2   broadcast steps=4 requests=0 offers=0 excluded=0
+[ 18.53s] plan     R1   broadcast steps=9 requests=1 offers=0 excluded=0
+[ 18.54s] propose  R1   skip_nothing_to_answer
+[ 19.33s] propose  R2   answered n=1 yes=0
+[ 19.35s] propose  R4   answered n=1 yes=0
+[ 19.51s] propose  R3   answered n=1 yes=0
+[ 19.51s] graph    -    built nodes=18 candidates=0 open_offers=0 in_cycle=0 auto_order=0 duplicate_candidates=0
+[ 21.79s] graph    llm  edit_DROP ok=True
+[ 21.79s] graph    llm  edit_DROP ok=True
+[ 21.79s] graph    llm  edit_DROP ok=True
+[ 21.80s] graph    -    edges_confirmed n=0 unresolved=0 violations=0
+[ 21.80s] graph    -    closure removed=0
+[ 21.80s] graph    -    scheduled makespan_min=10 deadline=15 goals_covered=4 goals=6
+
+✅ 완료
+```plaintext
+### Joint Plan — task4_abstract  (about 10 min / deadline 15 min: OK)
+### Robots: R1:Mobile_Light(kitchen), R2:Mobile_Heavy(living_room), R3:Mobile_Light(bedroom), R4:Mobile_Light(bathroom)
+
+[0-5 min]
+- R1 [LOCAL] pick up the mug from the kitchen counter to R1  (r1_s1)
+- R2 [LOCAL] pick up the brown box from the coffee table to R2  (r2_s1)
+- R3 [LOCAL] pick up the laptop from the bedroom dresser to R3  (r3_s1)
+- R4 [LOCAL] pick up the plunger from the bathroom floor to R4  (r4_s1)
+- R1 [LOCAL] put down the mug from R1 to the kitchen sink  (r1_s2)
+- R2 [LOCAL] put down the brown box from R2 to the side table  (r2_s2)
+- R3 [LOCAL] put down the laptop from R3 to the bedroom bed  (r3_s2)
+- R4 [LOCAL] put down the plunger from R4 to the bathroom counter  (r4_s2)
+- R1 [LOCAL] pick up the plate from the kitchen counter to R1  (r1_s3)
+- R2 [LOCAL] pick up the yellow statue from the coffee table to R2  (r2_s3)
+- R3 [LOCAL] move the garbage can from the bedroom floor to the bedroom corner  (r3_s3)
+- R1 [LOCAL] put down the plate from R1 to the kitchen sink  (r1_s4)
+- R2 [LOCAL] put down the yellow statue from R2 to the side table  (r2_s4)
+- R1 [LOCAL] pick up the lettuce from the kitchen counter to R1  (r1_s5)
+
+[5-10 min]
+- R1 [LOCAL] put down the lettuce from R1 to the kitchen table  (r1_s6)
+
+### Provenance (collaboration edges)
+
+### Graph LLM edits (applied)
+- DROP node=r1_s7 — No robot can slice the tomato, and R1 cannot do it itself. This step is infeasible.
+- DROP node=r1_s8 — This step depends on the sliced tomato, which cannot be achieved.
+- DROP node=r1_s9 — This step depends on the sliced tomato, which cannot be achieved.
+
+### Report: goal coverage
+- R1.g0 clean mug available for serving: covered [r1_s1, r1_s2]
+- R1.g1 lettuce and tomato ready to offer: partial — Capability gap [r1_s3, r1_s4, r1_s5, r1_s6]
+- R2.g0 seating arranged for comfort: uncovered — No volunteer
+- R2.g1 living room tidy and welcoming: covered [r2_s1, r2_s2, r2_s3, r2_s4]
+- R3.g0 ensure bedroom is tidy for a welcoming atmosphere: covered [r3_s1, r3_s2, r3_s3]
+- R4.g0 ensure the bathroom is tidy and welcoming: covered [r4_s1, r4_s2]
+
+### Dropped by the Graph LLM
+- R1 [ASK_HELP] slice the tomato from kitchen_counter to kitchen_table (r1_s7) — No robot can slice the tomato, and R1 cannot do it itself. This step is infeasible.
+- R1 [LOCAL] pick up the tomato from the kitchen table to R1 (r1_s8) — This step depends on the sliced tomato, which cannot be achieved.
+- R1 [LOCAL] put down the tomato from R1 to the kitchen table (r1_s9) — This step depends on the sliced tomato, which cannot be achieved.
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task4\ours_cda_io_log.json
+  [usage] 이번 실행: 14회 호출, 54120 tokens (약 245.7원)
+  [usage] 누적 총합: 24659682 tokens (약 108474.9원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task4\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4184 tokens  |  누적 총합: 25778383 tokens
+task4_abstract cda (run999, 4robot): TF=1 GF=2 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task4\ours_cda.json
+=== task5_abstract ===
+📋 Task: task5_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+  [warn] image not found, skipped: C:\Users\shin\Desktop\AAMAS\experiment\image\abstract\task5\n_4\task5_abstract_FP418_R3_1.png
+  [warn] image not found, skipped: C:\Users\shin\Desktop\AAMAS\experiment\image\abstract\task5\n_4\task5_abstract_FP418_R3_2.png
+  [warn] image not found, skipped: C:\Users\shin\Desktop\AAMAS\experiment\image\abstract\task5\n_4\task5_abstract_FP307_R4_1.png
+  [warn] image not found, skipped: C:\Users\shin\Desktop\AAMAS\experiment\image\abstract\task5\n_4\task5_abstract_FP307_R4_2.png
+[  3.69s] offer    R3   broadcast can_do=2 items=4 needs=2 intends=1
+[  4.73s] offer    R2   broadcast can_do=5 items=6 needs=1 intends=3
+[  5.16s] offer    R1   broadcast can_do=4 items=10 needs=2 intends=2
+[  8.66s] offer    R4   broadcast can_do=2 items=26 needs=2 intends=1
+[ 11.02s] plan     R2   self_fix errors=3
+[ 11.13s] plan     R4   self_fix errors=2
+[ 11.16s] plan     R3   broadcast steps=3 requests=1 offers=0 excluded=0
+[ 11.61s] plan     R1   self_fix errors=2
+[ 13.69s] plan     R4   step_excluded step=2 errors=1
+[ 13.69s] plan     R4   step_excluded step=3 errors=1
+[ 13.69s] plan     R4   broadcast steps=2 requests=0 offers=1 excluded=2
+[ 13.97s] plan     R2   step_excluded step=1 errors=1
+[ 13.97s] plan     R2   broadcast steps=4 requests=2 offers=0 excluded=1
+[ 15.61s] plan     R1   broadcast steps=7 requests=0 offers=2 excluded=0
+[ 16.80s] propose  R4   answered n=3 yes=0
+[ 16.87s] propose  R2   answered n=3 yes=2
+[ 16.95s] propose  R3   answered n=2 yes=0
+[ 17.10s] propose  R1   answered n=4 yes=3
+[ 17.10s] propose  R1   yes_existing request=r2_s3 provider=r1_s6 kappa=mutual
+[ 17.10s] propose  R1   yes_existing request=r2_s4 provider=r1_s7 kappa=mutual
+[ 17.10s] propose  R1   offer_taken offer=r4_s2 receive=r1_s8
+[ 17.10s] propose  R2   offer_taken offer=r1_s6 receive=r2_s5
+[ 17.10s] propose  R2   offer_taken offer=r1_s7 receive=r2_s6
+[ 17.10s] graph    -    built nodes=20 candidates=5 open_offers=0 in_cycle=0 auto_order=3 duplicate_candidates=0
+[ 19.17s] graph    llm  edit_DROP ok=True
+[ 19.17s] graph    llm  edit_DROP ok=True
+[ 19.17s] graph    -    edges_confirmed n=3 unresolved=1 violations=0
+[ 19.17s] graph    -    closure removed=2
+[ 19.17s] graph    -    scheduled makespan_min=15 deadline=30 goals_covered=5 goals=7
+
+✅ 완료
+```plaintext
+### Joint Plan — task5_abstract  (about 15 min / deadline 30 min: OK)
+### Robots: R1:Gripper(kitchen), R2:Mobile_Heavy(living_room), R3:Mobile_Light(bathroom), R4:Mobile_Light(bedroom)
+
+[0-5 min]
+- R1 [LOCAL] pick up the brown bread from the kitchen counter  (r1_s1)
+- R3 [LOCAL] pick up the blue towel from the bathroom rack  (r3_s1)
+- R4 [LOCAL] pick up the bowl from the bedroom shelf  (r4_s1)
+- R1 [LOCAL] slice the brown bread  (r1_s2)
+- R4 [PASS] pass bowl to R1 (offered) (brings it to the kitchen)  (r4_s2)
+- R1 [LOCAL] put down the brown bread on the kitchen counter [after r1_s1]  (r1_s3)
+- R1 [LOCAL] pick up the green lettuce from the kitchen sink  (r1_s4)
+- R1 [LOCAL] slice the green lettuce  (r1_s5)
+
+[5-10 min]
+- R1 [RECEIVE] receive bowl from R4  (r1_s8)
+- R1 [LOCAL] put down the bowl on the counter  (r1_s9)
+- R1 [PASS] pass brown bread to R2 (offered) (hands it over; R2 collects it) [after r1_s3]  (r1_s6)
+- R1 [PASS] pass green lettuce to R2 (offered) (hands it over; R2 collects it) [after r1_s4]  (r1_s7)
+
+[10-15 min]
+- R2 [RECEIVE] receive green lettuce from R1 (collects it from the kitchen)  (r2_s6)
+- R2 [RECEIVE] receive brown bread from R1 (collects it from the kitchen)  (r2_s5)
+- R2 [LOCAL] turn on the Television_1  (r2_s1)
+- R2 [LOCAL] push the Sofa_1 from the living room center to living room near sofa  (r2_s2)
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task5\ours_cda_io_log.json
+  [usage] 이번 실행: 16회 호출, 86386 tokens (약 370.9원)
+  [usage] 누적 총합: 24748974 tokens (약 108858.1원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task5\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5115 tokens  |  누적 총합: 25869884 tokens
+task5_abstract cda (run999, 4robot): TF=2 GF=2 SC=2 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task5\ours_cda.json
+=== task6_abstract ===
+📋 Task: task6_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  4.59s] offer    R4   broadcast can_do=2 items=4 needs=2 intends=1
+[  5.04s] offer    R2   broadcast can_do=4 items=5 needs=1 intends=3
+[  5.35s] offer    R1   broadcast can_do=2 items=7 needs=3 intends=2
+[  6.12s] offer    R3   broadcast can_do=2 items=12 needs=2 intends=2
+[  9.00s] plan     R4   broadcast steps=4 requests=0 offers=0 excluded=0
+[  9.26s] plan     R2   self_fix errors=1
+[  9.65s] plan     R1   broadcast steps=6 requests=0 offers=1 excluded=0
+[ 10.06s] plan     R3   broadcast steps=7 requests=1 offers=0 excluded=0
+[ 13.43s] plan     R2   step_excluded step=5 errors=1
+[ 13.43s] plan     R2   broadcast steps=6 requests=0 offers=0 excluded=1
+[ 13.43s] propose  R3   skip_nothing_to_answer
+[ 14.32s] propose  R1   answered n=1 yes=0
+[ 14.32s] propose  R4   answered n=1 yes=0
+[ 14.53s] propose  R2   answered n=2 yes=1
+[ 14.53s] propose  R2   offer_taken offer=r1_s6 receive=r2_s7
+[ 14.54s] graph    -    built nodes=25 candidates=1 open_offers=0 in_cycle=0 auto_order=1 duplicate_candidates=0
+[ 17.12s] graph    llm  edit_DROP ok=True
+[ 17.12s] graph    -    edges_confirmed n=1 unresolved=0 violations=0
+[ 17.12s] graph    -    closure removed=1
+[ 17.12s] graph    -    scheduled makespan_min=10 deadline=20 goals_covered=5 goals=8
+
+✅ 완료
+```plaintext
+### Joint Plan — task6_abstract  (about 10 min / deadline 20 min: OK)
+### Robots: R1:Mobile_Light(kitchen), R2:Mobile_Heavy(living_room), R3:Mobile_Light(bedroom), R4:Mobile_Light(bathroom)
+
+[0-5 min]
+- R1 [LOCAL] pick up the soap bottle from the kitchen counter  (r1_s1)
+- R2 [LOCAL] move the laptop from the living room desk to the shelf  (r2_s1)
+- R3 [LOCAL] pick up the basketball from the bedroom floor  (r3_s1)
+- R4 [LOCAL] pick up the soap bottle from the bathroom sink  (r4_s1)
+- R1 [LOCAL] put down the soap bottle in the kitchen sink  (r1_s2)
+- R2 [LOCAL] move the keychain from the living room desk to the shelf  (r2_s2)
+- R3 [LOCAL] put down the basketball on the bedroom desk  (r3_s2)
+- R4 [LOCAL] put down the soap bottle on the bathroom rack  (r4_s2)
+- R1 [LOCAL] pick up the butter knife from the kitchen counter  (r1_s3)
+- R2 [LOCAL] move the credit card from the living room desk to the shelf  (r2_s3)
+- R3 [LOCAL] pick up the dumbbell from the bedroom desk  (r3_s4)
+- R4 [LOCAL] pick up the hand towel from the bathroom sink  (r4_s3)
+- R1 [LOCAL] put down the butter knife in the kitchen drawer  (r1_s4)
+- R2 [LOCAL] move the pillow from the living room sofa to the shelf  (r2_s4)
+- R3 [LOCAL] pick up the tennis racket from the bedroom floor  (r3_s6)
+- R4 [LOCAL] put down the hand towel on the bathroom rack  (r4_s4)
+- R1 [LOCAL] pick up the apple from the kitchen counter  (r1_s5)
+- R2 [LOCAL] move the vase from the living room coffee table to the shelf  (r2_s5)
+- R3 [LOCAL] put down the tennis racket on the bedroom floor  (r3_s7)
+
+[5-10 min]
+- R1 [PASS] pass apple to R2 (offered) (brings it to the living_room)  (r1_s6)
+- R2 [RECEIVE] receive apple from R1  (r2_s7)
+- R2 [LOCAL] put down the apple on the coffee table  (r2_s8)
+- R2 [LOCAL] push the coffee table from the center to the corner [after r2_s5]  (r2_s6)
+
+### Provenance (collaboration edges)
+- r2_s7 (R2 RECEIVE) <- r1_s6 (R1 PASS)  κ=mutual, decided by default
+
+### Graph LLM edits (applied)
+- DROP node=r3_s3 — No volunteer available to push the garbage can, and it is not essential for the task.
+
+### Report: goal coverage
+- R1.g0 clear small items from the counter: covered [r1_s1, r1_s2, r1_s3, r1_s4]
+- R1.g1 provide an apple as a snack: covered [r1_s5, r1_s6]
+- R2.g0 clear floor space for exercise: covered [r2_s1, r2_s2, r2_s3, r2_s4, r2_s5, r2_s6]
+- R2.g1 provide a drink for hydration: covered [r2_s7, r2_s8]
+- R2.g2 set out exercise items: uncovered — Left unresolved (not judged by the Graph LLM)
+- R3.g0 clear floor space for exercise: partial — No volunteer [r3_s1, r3_s2]
+- R3.g1 place dumbbells and tennis racket for workout: partial — Infeasible [r3_s4, r3_s5, r3_s6, r3_s7] (evidence gone: r3_s5)
+- R4.g0 bathroom ready for a shower: covered [r4_s1, r4_s2, r4_s3, r4_s4]
+
+### Dropped by the Graph LLM
+- R3 [ASK_HELP] push the garbage can from bedroom_floor to corner (r3_s3) — No volunteer available to push the garbage can, and it is not essential for the task.
+
+### Removed by dependency closure
+- R3 [LOCAL] put down the dumbbell on the bedroom floor (r3_s5) — needs r3_s3, which will not happen
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task6\ours_cda_io_log.json
+  [usage] 이번 실행: 13회 호출, 54249 tokens (약 247.3원)
+  [usage] 누적 총합: 24806226 tokens (약 109118.6원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task6\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4451 tokens  |  누적 총합: 25928584 tokens
+task6_abstract cda (run999, 4robot): TF=2 GF=2 SC=3 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task6\ours_cda.json
+=== task7_abstract ===
+📋 Task: task7_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  6.03s] offer    R4   broadcast can_do=2 items=5 needs=1 intends=1
+[  6.87s] offer    R1   broadcast can_do=4 items=9 needs=1 intends=1
+[  7.07s] offer    R3   broadcast can_do=2 items=11 needs=2 intends=2
+[ 12.43s] offer    R2   broadcast can_do=2 items=17 needs=1 intends=1
+[ 16.10s] plan     R2   broadcast steps=8 requests=0 offers=0 excluded=0
+[ 18.03s] plan     R4   self_fix errors=1
+[ 19.29s] plan     R1   self_fix errors=3
+[ 19.60s] plan     R3   self_fix errors=12
+[ 24.34s] plan     R4   step_excluded step=10 errors=1
+[ 24.34s] plan     R4   broadcast steps=10 requests=0 offers=0 excluded=1
+[ 26.43s] plan     R3   broadcast steps=14 requests=0 offers=0 excluded=0
+[ 27.74s] plan     R1   step_excluded step=17 errors=1
+[ 27.74s] plan     R1   step_excluded step=18 errors=1
+[ 27.74s] plan     R1   step_excluded step=19 errors=1
+[ 27.74s] plan     R1   broadcast steps=17 requests=3 offers=0 excluded=3
+[ 27.75s] propose  R1   skip_nothing_to_answer
+[ 29.01s] propose  R2   answered n=3 yes=0
+[ 29.15s] propose  R4   answered n=3 yes=0
+[ 29.51s] propose  R3   answered n=3 yes=0
+[ 29.52s] graph    -    built nodes=49 candidates=0 open_offers=0 in_cycle=0 auto_order=0 duplicate_candidates=0
+[ 32.64s] graph    llm  edit_DROP ok=True
+[ 32.64s] graph    llm  edit_DROP ok=True
+[ 32.64s] graph    llm  edit_DROP ok=True
+[ 32.64s] graph    -    edges_confirmed n=0 unresolved=0 violations=0
+[ 32.64s] graph    -    closure removed=0
+[ 32.64s] graph    -    scheduled makespan_min=15 deadline=10 goals_covered=4 goals=5
+
+✅ 완료
+```plaintext
+### Joint Plan — task7_abstract  (about 15 min / deadline 10 min: EXCEEDED)
+### Robots: R1:Gripper(kitchen), R2:Mobile_Light(kitchen), R3:Gripper(living_room), R4:Mobile_Light(living_room)
+
+[0-5 min]
+- R1 [LOCAL] pick up the green apple from the kitchen counter to R1  (r1_s1)
+- R2 [LOCAL] pick up the apple from the kitchen island to R2  (r2_s1)
+- R3 [LOCAL] pick up the black laptop from the living room dining table to R3  (r3_s1)
+- R4 [LOCAL] pick up the pillow from the living room sofa to R4  (r4_s1)
+- R1 [LOCAL] put down the green apple from R1 to the kitchen drawer  (r1_s2)
+- R2 [LOCAL] put down the apple from R2 to the kitchen shelving unit  (r2_s2)
+- R3 [LOCAL] put down the black laptop from R3 to the living room corner  (r3_s2)
+- R4 [LOCAL] put down the pillow from R4 to the living room shelf  (r4_s2)
+- R1 [LOCAL] pick up the white mug from the kitchen counter to R1  (r1_s3)
+- R2 [LOCAL] pick up the bowl from the kitchen island to R2  (r2_s3)
+- R3 [LOCAL] pick up the red remote control from the living room dining table to R3  (r3_s3)
+- R4 [LOCAL] pick up the laptop from the living room dining table to R4  (r4_s3)
+- R1 [LOCAL] put down the white mug from R1 to the kitchen cabinet  (r1_s4)
+- R2 [LOCAL] put down the bowl from R2 to the kitchen shelving unit  (r2_s4)
+- R3 [LOCAL] put down the red remote control from R3 to the living room corner  (r3_s4)
+- R4 [LOCAL] put down the laptop from R4 to the living room shelf  (r4_s4)
+- R1 [LOCAL] pick up the soap bottle from the kitchen counter to R1  (r1_s5)
+- R2 [LOCAL] pick up the mug from the kitchen island to R2  (r2_s5)
+- R3 [LOCAL] pick up the white plate from the living room dining table to R3  (r3_s5)
+- R4 [LOCAL] pick up the vase from the living room dining table to R4  (r4_s5)
+
+[5-10 min]
+- R1 [LOCAL] put down the soap bottle from R1 to the kitchen cabinet  (r1_s6)
+- R2 [LOCAL] put down the mug from R2 to the kitchen shelving unit  (r2_s6)
+- R3 [LOCAL] put down the white plate from R3 to the living room corner  (r3_s6)
+- R4 [LOCAL] put down the vase from R4 to the living room shelf  (r4_s6)
+- R1 [LOCAL] pick up the bread from the kitchen island to R1  (r1_s7)
+- R2 [LOCAL] pick up the paper towel roll from the kitchen island to R2  (r2_s7)
+- R3 [LOCAL] pick up the pencil from the living room dining table to R3  (r3_s7)
+- R4 [LOCAL] pick up the bowl from the living room coffee table to R4  (r4_s7)
+- R1 [LOCAL] put down the bread from R1 to the kitchen drawer  (r1_s8)
+- R2 [LOCAL] put down the paper towel roll from R2 to the kitchen shelving unit  (r2_s8)
+- R3 [LOCAL] put down the pencil from R3 to the living room corner  (r3_s8)
+- R4 [LOCAL] put down the bowl from R4 to the living room shelf  (r4_s8)
+- R1 [LOCAL] pick up the butter knife from the kitchen island to R1  (r1_s9)
+- R3 [LOCAL] pick up the pen from the living room dining table to R3  (r3_s9)
+- R4 [LOCAL] pick up the remote control from the living room coffee table to R4  (r4_s9)
+- R1 [LOCAL] put down the butter knife from R1 to the kitchen drawer  (r1_s10)
+- R3 [LOCAL] put down the pen from R3 to the living room corner  (r3_s10)
+- R4 [LOCAL] put down the remote control from R4 to the living room shelf  (r4_s10)
+
+[10-15 min]
+- R1 [LOCAL] pick up the tomato from the kitchen island to R1  (r1_s11)
+- R3 [LOCAL] pick up the tissue box from the living room coffee table to R3  (r3_s11)
+- R1 [LOCAL] put down the tomato from R1 to the kitchen drawer  (r1_s12)
+- R3 [LOCAL] put down the tissue box from R3 to the living room corner  (r3_s12)
+- R1 [LOCAL] pick up the red apple from the kitchen island to R1  (r1_s13)
+- R3 [LOCAL] pick up the vase from the living room coffee table to R3  (r3_s13)
+- R1 [LOCAL] put down the red apple from R1 to the kitchen drawer  (r1_s14)
+- R3 [LOCAL] put down the vase from R3 to the living room corner  (r3_s14)
+
+### Provenance (collaboration edges)
+
+### Graph LLM edits (applied)
+- DROP node=r1_s15 — No robot can fulfill the request to close the kitchen window.
+- DROP node=r1_s16 — No robot can secure the lettuce as it is inaccessible.
+- DROP node=r1_s17 — No robot can secure the statue as it is not on the island.
+
+### Report: goal coverage
+- R1.g0 secure loose items on the counter and island: covered [r1_s1, r1_s2, r1_s3, r1_s4, r1_s5, r1_s6, r1_s7, r1_s8, r1_s9, r1_s10, r1_s11, r1_s12, r1_s13, r1_s14] (after the deadline: r1_s11, r1_s12, r1_s13, r1_s14)
+- R2.g0 secure loose kitchen items: covered [r2_s1, r2_s2, r2_s3, r2_s4, r2_s5, r2_s6, r2_s7, r2_s8]
+- R3.g0 secure loose items on the dining table: covered [r3_s1, r3_s2, r3_s3, r3_s4, r3_s5, r3_s6, r3_s7, r3_s8, r3_s9, r3_s10, r3_s11, r3_s12, r3_s13, r3_s14] (after the deadline: r3_s11, r3_s12, r3_s13, r3_s14)
+- R3.g1 secure loose items on the coffee table: uncovered — Left unresolved (not judged by the Graph LLM)
+- R4.g0 secure loose items in the living room: covered [r4_s1, r4_s2, r4_s3, r4_s4, r4_s5, r4_s6, r4_s7, r4_s8, r4_s9, r4_s10]
+
+### Dropped by the Graph LLM
+- R1 [ASK_HELP] close the kitchen window from open to closed (r1_s15) — No robot can fulfill the request to close the kitchen window.
+- R1 [ASK_HELP] secure the lettuce from counter to safe location (r1_s16) — No robot can secure the lettuce as it is inaccessible.
+- R1 [ASK_HELP] secure the statue from island to safe location (r1_s17) — No robot can secure the statue as it is not on the island.
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task7\ours_cda_io_log.json
+  [usage] 이번 실행: 15회 호출, 94201 tokens (약 455.7원)
+  [usage] 누적 총합: 24903559 tokens (약 109588.1원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task7\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5708 tokens  |  누적 총합: 26028493 tokens
+task7_abstract cda (run999, 4robot): TF=2 GF=1 SC=2 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task7\ours_cda.json
+=== task8_abstract ===
+📋 Task: task8_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  4.66s] offer    R4   broadcast can_do=2 items=4 needs=1 intends=1
+[  5.08s] offer    R3   broadcast can_do=2 items=9 needs=1 intends=2
+[  5.35s] offer    R2   broadcast can_do=2 items=7 needs=1 intends=2
+[  6.11s] offer    R1   broadcast can_do=4 items=8 needs=1 intends=2
+[  9.65s] plan     R4   self_fix errors=1
+[  9.87s] plan     R1   self_fix errors=4
+[ 11.10s] plan     R3   broadcast steps=11 requests=0 offers=0 excluded=0
+[ 11.63s] plan     R2   self_fix errors=1
+[ 12.60s] plan     R4   step_excluded step=4 errors=1
+[ 12.60s] plan     R4   broadcast steps=4 requests=0 offers=0 excluded=1
+[ 13.66s] plan     R1   step_excluded step=8 errors=1
+[ 13.66s] plan     R1   broadcast steps=8 requests=1 offers=1 excluded=1
+[ 15.67s] plan     R2   broadcast steps=7 requests=1 offers=0 excluded=0
+[ 16.83s] propose  R4   answered n=2 yes=0
+[ 16.87s] propose  R1   answered n=1 yes=1
+[ 16.96s] propose  R2   answered n=2 yes=1
+[ 16.96s] propose  R3   answered n=2 yes=0
+[ 16.96s] propose  R1   yes_rejected_by_format_check request=r2_s5
+[ 16.96s] propose  R2   offer_taken offer=r1_s8 receive=r2_s8
+[ 16.97s] graph    -    built nodes=32 candidates=1 open_offers=0 in_cycle=0 auto_order=2 duplicate_candidates=0
+[ 19.78s] graph    llm  edit_SELECT ok=True
+[ 19.78s] graph    llm  edit_DROP ok=True
+[ 19.78s] graph    llm  edit_DROP ok=True
+[ 19.78s] graph    -    edges_confirmed n=1 unresolved=0 violations=0
+[ 19.78s] graph    -    closure removed=2
+[ 19.79s] graph    -    scheduled makespan_min=15 deadline=20 goals_covered=4 goals=7
+
+✅ 완료
+```plaintext
+### Joint Plan — task8_abstract  (about 15 min / deadline 20 min: OK)
+### Robots: R1:Gripper(kitchen), R2:Mobile_Light(living_room), R3:Mobile_Light(bedroom), R4:Mobile_Light(bathroom)
+
+[0-5 min]
+- R1 [LOCAL] pick up the kettle from the kitchen counter  (r1_s1)
+- R2 [LOCAL] pick up the pillow from the living room sofa  (r2_s1)
+- R3 [LOCAL] pick up the dumbbell from the bedroom floor  (r3_s1)
+- R4 [LOCAL] pick up the brown hand towel from the bathroom wall  (r4_s1)
+- R1 [LOCAL] turn on the kettle  (r1_s2)
+- R2 [LOCAL] put down the pillow on the living room sofa  (r2_s2)
+- R3 [LOCAL] put down the dumbbell on the bedroom side table  (r3_s2)
+- R4 [LOCAL] put down the brown hand towel on the bathroom counter  (r4_s2)
+- R1 [LOCAL] put down the kettle on the kitchen counter [after r1_s1]  (r1_s3)
+- R2 [LOCAL] pick up the remote control from the living room sofa  (r2_s3)
+- R3 [LOCAL] pick up the box from the bedroom floor  (r3_s3)
+- R4 [LOCAL] pick up the white toilet paper from the bathroom wall  (r4_s3)
+- R1 [LOCAL] pick up the green apple from the kitchen counter  (r1_s4)
+- R2 [LOCAL] put down the remote control on the living room sofa  (r2_s4)
+- R3 [LOCAL] put down the box on the bedroom desk  (r3_s4)
+- R4 [LOCAL] put down the white toilet paper on the bathroom counter  (r4_s4)
+- R1 [LOCAL] slice the green apple  (r1_s5)
+- R3 [LOCAL] pick up the tennis racket from the bedroom floor  (r3_s5)
+
+[5-10 min]
+- R1 [PASS] pass green apple to R2 (offered) (hands it over; R2 collects it)  (r1_s8)
+- R3 [LOCAL] put down the tennis racket on the bedroom desk  (r3_s6)
+- R2 [RECEIVE] receive green apple from R1 (collects it from the kitchen)  (r2_s8)
+- R3 [LOCAL] pick up the cloth from the bedroom floor  (r3_s7)
+- R3 [LOCAL] put down the cloth on the bedroom desk  (r3_s8)
+- R2 [LOCAL] put down the green apple on the coffee table  (r2_s9)
+- R3 [LOCAL] pick up the garbage bag from the bedroom floor  (r3_s9)
+- R2 [LOCAL] pick up the tissue box from the living room coffee table  (r2_s6)
+- R3 [LOCAL] put down the garbage bag on the bedroom desk  (r3_s10)
+
+[10-15 min]
+- R3 [LOCAL] turn on the desk lamp  (r3_s11)
+
+### Provenance (collaboration edges)
+- r2_s8 (R2 RECEIVE) <- r1_s8 (R1 PASS)  κ=mutual, decided by SELECT
+
+### Graph LLM edits (applied)
+- SELECT provider=r1_s8 request=r2_s8 — R1 has offered the green apple to R2, and R2 has a RECEIVE step for it.
+- DROP node=r1_s6 — No mobile robot can assist R1 in picking up the green cup from the kitchen shelf.
+- DROP node=r2_s5 — No mobile robot can assist R2 in passing the water and snacks from the kitchen to the living room.
+
+### Report: goal coverage
+- R1.g0 water ready for the person: partial — Left unresolved [r1_s1, r1_s2, r1_s3]
+- R1.g1 snack available for the person: covered [r1_s4, r1_s5, r1_s8]
+- R2.g0 sofa area comfortable with pillow and remote control: partial — Left unresolved [r2_s1, r2_s2, r2_s3, r2_s4]
+- R2.g1 tissues accessible on coffee table: partial — Infeasible [r2_s6, r2_s7, r2_s8, r2_s9] (evidence gone: r2_s7)
+- R3.g0 floor clear for safe movement: covered [r3_s1, r3_s2, r3_s3, r3_s4, r3_s5, r3_s6, r3_s7, r3_s8, r3_s9, r3_s10]
+- R3.g1 bed ready for resting: covered [r3_s11]
+- R4.g0 ensure bathroom is clean and stocked with essentials: covered [r4_s1, r4_s2, r4_s3, r4_s4]
+
+### Dropped by the Graph LLM
+- R1 [ASK_HELP] pick up the green cup from the kitchen shelf  (r1_s6) — No mobile robot can assist R1 in picking up the green cup from the kitchen shelf.
+- R2 [ASK_HELP] pass the water and snacks from the kitchen to the living room  (r2_s5) — No mobile robot can assist R2 in passing the water and snacks from the kitchen to the living room.
+
+### Removed by dependency closure
+- R2 [LOCAL] put down the tissue box on the living room coffee table  (r2_s7) — needs r2_s5, which will not happen
+- R1 [LOCAL] pour the kettle into the green cup  (r1_s7) — needs r1_s6, which will not happen
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task8\ours_cda_io_log.json
+  [usage] 이번 실행: 16회 호출, 78173 tokens (약 355.3원)
+  [usage] 누적 총합: 24985613 tokens (약 109959.8원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task8\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5093 tokens  |  누적 총합: 26111759 tokens
+task8_abstract cda (run999, 4robot): TF=1 GF=4 SC=5 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task8\ours_cda.json
+=== task9_abstract ===
+📋 Task: task9_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+[  4.19s] offer    R4   broadcast can_do=2 items=4 needs=2 intends=2
+[  4.58s] offer    R2   broadcast can_do=3 items=4 needs=1 intends=4
+[  5.09s] offer    R1   broadcast can_do=2 items=8 needs=2 intends=2
+[  5.51s] offer    R3   broadcast can_do=4 items=10 needs=0 intends=4
+[  8.71s] plan     R4   self_fix errors=1
+[  9.75s] plan     R2   self_fix errors=5
+[ 10.87s] plan     R1   broadcast steps=9 requests=0 offers=0 excluded=0
+[ 11.73s] plan     R3   broadcast steps=11 requests=0 offers=0 excluded=0
+[ 12.12s] plan     R4   step_excluded step=4 errors=1
+[ 12.12s] plan     R4   broadcast steps=4 requests=0 offers=0 excluded=1
+[ 13.45s] plan     R2   step_excluded step=0 errors=1
+[ 13.45s] plan     R2   step_excluded step=1 errors=1
+[ 13.45s] plan     R2   step_excluded step=6 errors=1
+[ 13.45s] plan     R2   broadcast steps=4 requests=0 offers=0 excluded=3
+[ 13.45s] propose  R1   skip_nothing_to_answer
+[ 13.45s] propose  R2   skip_nothing_to_answer
+[ 13.45s] propose  R3   skip_nothing_to_answer
+[ 13.45s] propose  R4   skip_nothing_to_answer
+[ 13.45s] graph    -    built nodes=28 candidates=0 open_offers=0 in_cycle=0 auto_order=0 duplicate_candidates=0
+[ 15.62s] graph    -    edges_confirmed n=0 unresolved=0 violations=0
+[ 15.62s] graph    -    closure removed=0
+[ 15.62s] graph    -    scheduled makespan_min=15 deadline=15 goals_covered=8 goals=12
+
+✅ 완료
+```plaintext
+### Joint Plan — task9_abstract  (about 15 min / deadline 15 min: OK)
+### Robots: R1:Mobile_Light(kitchen), R2:Mobile_Light(living_room), R3:Mobile_Heavy(bedroom), R4:Mobile_Light(bathroom)
+
+[0-5 min]
+- R1 [LOCAL] pick up the mug from the kitchen counter to R1  (r1_s1)
+- R2 [LOCAL] pick up the remote control from the living room sofa to R2  (r2_s1)
+- R3 [LOCAL] turn off the desk lamp from the bedroom desk  (r3_s1)
+- R4 [LOCAL] pick up the red soap bar from the bathroom bathtub to R4  (r4_s1)
+- R1 [LOCAL] put down the mug from R1 to the kitchen shelf  (r1_s2)
+- R2 [LOCAL] put down the remote control from R2 to the living room coffee table  (r2_s2)
+- R3 [LOCAL] pick up the laptop from the bedroom desk to R3  (r3_s2)
+- R4 [LOCAL] put down the red soap bar from R4 to the bathroom cabinet  (r4_s2)
+- R1 [LOCAL] pick up the house plant from the kitchen counter to R1  (r1_s3)
+- R2 [LOCAL] pick up the laptop from the living room dining table to R2  (r2_s3)
+- R3 [LOCAL] put down the laptop from R3 to the bedroom desk  (r3_s3)
+- R4 [LOCAL] pick up the pink soap bar from the bathroom sink basin to R4  (r4_s3)
+- R1 [LOCAL] put down the house plant from R1 to the kitchen shelf  (r1_s4)
+- R2 [LOCAL] put down the laptop from R2 to the living room coffee table  (r2_s4)
+- R3 [LOCAL] pick up the cell phone from the bedroom desk to R3  (r3_s4)
+- R4 [LOCAL] put down the pink soap bar from R4 to the bathroom cabinet  (r4_s4)
+- R1 [LOCAL] pick up the butter knife from the kitchen counter to R1  (r1_s5)
+- R3 [LOCAL] put down the cell phone from R3 to the bedroom desk  (r3_s5)
+
+[5-10 min]
+- R1 [LOCAL] put down the butter knife from R1 to the kitchen shelf  (r1_s6)
+- R3 [LOCAL] pick up the pencil from the bedroom desk to R3  (r3_s6)
+- R1 [LOCAL] pick up the tomato from the kitchen counter to R1  (r1_s7)
+- R3 [LOCAL] put down the pencil from R3 to the bedroom desk  (r3_s7)
+- R1 [LOCAL] put down the tomato from R1 to the kitchen shelf  (r1_s8)
+- R3 [LOCAL] pick up the basketball from the bedroom floor to R3  (r3_s8)
+- R1 [LOCAL] turn off the coffee machine from the kitchen counter to null  (r1_s9)
+- R3 [LOCAL] put down the basketball from R3 to the bedroom wall  (r3_s9)
+- R3 [LOCAL] pick up the box from the bedroom floor to R3  (r3_s10)
+
+[10-15 min]
+- R3 [LOCAL] put down the box from R3 to the bedroom wall  (r3_s11)
+
+### Provenance (collaboration edges)
+
+### Report: goal coverage
+- R1.g0 ensure kitchen items are put away: covered [r1_s1, r1_s2, r1_s3, r1_s4, r1_s5, r1_s6, r1_s7, r1_s8]
+- R1.g1 turn off kitchen lights: covered [r1_s9]
+- R2.g0 living room lights turned off: uncovered — Left unresolved (not judged by the Graph LLM)
+- R2.g1 TV turned off: uncovered — Left unresolved (not judged by the Graph LLM)
+- R2.g2 remote control put away: covered [r2_s1, r2_s2]
+- R2.g3 laptop closed and put away: covered [r2_s3, r2_s4]
+- R3.g0 desk lamp turned off: covered [r3_s1]
+- R3.g1 items on desk organized: covered [r3_s2, r3_s3, r3_s4, r3_s5, r3_s6, r3_s7]
+- R3.g2 basketball and box placed properly: covered [r3_s8, r3_s9, r3_s10, r3_s11]
+- R3.g3 bedroom ready for sleep: uncovered — Left unresolved (not judged by the Graph LLM)
+- R4.g0 put away soap bars in the cabinet: covered [r4_s1, r4_s2, r4_s3, r4_s4]
+- R4.g1 turn off bathroom light: uncovered — Left unresolved (not judged by the Graph LLM)
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task9\ours_cda_io_log.json
+  [usage] 이번 실행: 11회 호출, 55865 tokens (약 266.6원)
+  [usage] 누적 총합: 25044723 tokens (약 110240.2원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task9\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4817 tokens  |  누적 총합: 26172441 tokens
+task9_abstract cda (run999, 4robot): TF=2 GF=2 SC=2 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task9\ours_cda.json
+=== task10_abstract ===
+📋 Task: task10_abstract  (robots: 4, mode: multi_room, model: gpt-4o)
+
+🚀 C-DA 파이프라인 실행 중...
+  [warn] image not found, skipped: C:\Users\shin\Desktop\AAMAS\experiment\image\abstract\task10\n_4\task10_abstract_FP27_R1_1.png
+[  4.05s] offer    R4   broadcast can_do=2 items=4 needs=2 intends=2
+[  4.73s] offer    R2   broadcast can_do=3 items=6 needs=0 intends=3
+[  4.83s] offer    R3   broadcast can_do=4 items=7 needs=1 intends=4
+[  5.04s] offer    R1   broadcast can_do=2 items=9 needs=2 intends=2
+[  8.23s] plan     R2   broadcast steps=5 requests=0 offers=0 excluded=0
+[  9.90s] plan     R4   self_fix errors=7
+[  9.90s] plan     R1   self_fix errors=2
+[ 12.82s] plan     R3   self_fix errors=18
+[ 14.21s] plan     R4   step_excluded step=2 errors=1
+[ 14.21s] plan     R4   step_excluded step=3 errors=2
+[ 14.21s] plan     R4   step_excluded step=4 errors=1
+[ 14.21s] plan     R4   step_excluded step=5 errors=2
+[ 14.21s] plan     R4   step_excluded step=8 errors=1
+[ 14.21s] plan     R4   broadcast steps=4 requests=0 offers=0 excluded=5
+[ 14.24s] plan     R1   step_excluded step=6 errors=1
+[ 14.24s] plan     R1   step_excluded step=8 errors=1
+[ 14.24s] plan     R1   broadcast steps=7 requests=0 offers=0 excluded=2
+[ 20.24s] plan     R3   broadcast steps=12 requests=0 offers=0 excluded=0
+[ 20.24s] propose  R1   skip_nothing_to_answer
+[ 20.24s] propose  R2   skip_nothing_to_answer
+[ 20.24s] propose  R3   skip_nothing_to_answer
+[ 20.24s] propose  R4   skip_nothing_to_answer
+[ 20.25s] graph    -    built nodes=28 candidates=0 open_offers=0 in_cycle=0 auto_order=0 duplicate_candidates=0
+[ 22.73s] graph    -    edges_confirmed n=0 unresolved=0 violations=0
+[ 22.74s] graph    -    closure removed=0
+[ 22.74s] graph    -    scheduled makespan_min=15 deadline=15 goals_covered=8 goals=11
+
+✅ 완료
+```plaintext
+### Joint Plan — task10_abstract  (about 15 min / deadline 15 min: OK)
+### Robots: R1:Mobile_Light(kitchen), R2:Mobile_Light(living_room), R3:Mobile_Heavy(bedroom), R4:Mobile_Light(bathroom)
+
+[0-5 min]
+- R1 [LOCAL] pick up the wine bottle from the kitchen dining table  (r1_s1)
+- R2 [LOCAL] turn on the floor lamp  (r2_s1)
+- R3 [LOCAL] pick up the gold keychain from the bedroom dresser  (r3_s1)
+- R4 [LOCAL] pick up the Plunger_1 from the bathroom floor  (r4_s1)
+- R1 [LOCAL] put down the wine bottle into the kitchen cabinet  (r1_s2)
+- R2 [LOCAL] pick up the box from the living room coffee table  (r2_s2)
+- R3 [LOCAL] put down the gold keychain into the bedroom drawer  (r3_s2)
+- R4 [LOCAL] put down the Plunger_1 into the bathroom cabinet  (r4_s2)
+- R1 [LOCAL] pick up the apple from the kitchen counter  (r1_s3)
+- R2 [LOCAL] put down the box into the living room cabinet  (r2_s3)
+- R3 [LOCAL] pick up the red book from the bedroom shelving unit  (r3_s3)
+- R4 [LOCAL] pick up the Towel_1 from the bathroom rack  (r4_s3)
+- R1 [LOCAL] put down the apple into the kitchen fruit basket  (r1_s4)
+- R2 [LOCAL] pick up the pillow from the living room sofa  (r2_s4)
+- R3 [LOCAL] put down the red book into the bedroom drawer  (r3_s4)
+- R4 [LOCAL] put down the Towel_1 onto the bathroom rack  (r4_s4)
+- R1 [LOCAL] pick up the butter knife from the kitchen counter  (r1_s5)
+- R2 [LOCAL] put down the pillow onto the living room sofa  (r2_s5)
+- R3 [LOCAL] pick up the green houseplant from the bedroom dresser  (r3_s5)
+
+[5-10 min]
+- R1 [LOCAL] put down the butter knife into the kitchen drawer  (r1_s6)
+- R3 [LOCAL] put down the green houseplant onto the bedroom shelving unit  (r3_s6)
+- R1 [LOCAL] pick up the cup from the kitchen dining table  (r1_s7)
+- R3 [LOCAL] pick up the brown boots from the bedroom floor  (r3_s7)
+- R3 [LOCAL] put down the brown boots into the bedroom closet  (r3_s8)
+- R3 [LOCAL] pick up the black pillow from the bedroom bed  (r3_s9)
+- R3 [LOCAL] put down the black pillow onto the bedroom bed neatly  (r3_s10)
+
+[10-15 min]
+- R3 [LOCAL] pick up the black pillow from the bedroom bed  (r3_s11)
+- R3 [LOCAL] put down the black pillow onto the bedroom bed neatly  (r3_s12)
+
+### Provenance (collaboration edges)
+
+### Report: goal coverage
+- R1.g0 surfaces in the kitchen cleared of items: covered [r1_s1, r1_s2, r1_s3, r1_s4]
+- R1.g1 clutter hidden out of sight: partial — Left unresolved [r1_s5, r1_s6]
+- R2.g0 turn on the floor lamp for bright lighting: covered [r2_s1]
+- R2.g1 arrange the pillow neatly on the sofa: covered [r2_s4, r2_s5]
+- R2.g2 remove the box from the coffee table to clear surfaces: covered [r2_s2, r2_s3]
+- R3.g0 remove clutter from surfaces in the bedroom: covered [r3_s1, r3_s2, r3_s3, r3_s4, r3_s5, r3_s6]
+- R3.g1 arrange pillows neatly on the bed: covered [r3_s9, r3_s10, r3_s11, r3_s12]
+- R3.g2 store boots out of sight: covered [r3_s7, r3_s8]
+- R3.g3 ensure surfaces are clear for a tidy appearance: uncovered — Left unresolved (not judged by the Graph LLM)
+- R4.g0 remove visible clutter from the bathroom: covered [r4_s1, r4_s2]
+- R4.g1 ensure all surfaces are clear and tidy: partial — Capability gap [r4_s3, r4_s4]
+```
+📋 IO 로그: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task10\ours_cda_io_log.json
+  [usage] 이번 실행: 12회 호출, 68584 tokens (약 331.5원)
+  [usage] 누적 총합: 25116613 tokens (약 110585.9원)
+
+📁 저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task10\ours_cda.json
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4582 tokens  |  누적 총합: 26245607 tokens
+task10_abstract cda (run999, 4robot): TF=2 GF=1 SC=2 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task10\ours_cda.json
+=== baselines (new rubric, run999 copy of run4 plans) ===
+--- task1_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5057 tokens  |  누적 총합: 26250664 tokens
+task1_abstract central (run999, 4robot): TF=2 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task1\baseline_central.json
+--- task1_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4523 tokens  |  누적 총합: 26255187 tokens
+task1_abstract independent (run999, 4robot): TF=2 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task1\baseline_independent.json
+--- task1_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 3317 tokens  |  누적 총합: 26258504 tokens
+task1_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task1\baseline_lamma_p.json
+--- task1_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 3715 tokens  |  누적 총합: 26262219 tokens
+task1_abstract smart_llm (run999, 4robot): TF=2 GF=1 SC=2 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task1\baseline_smart_llm.json
+--- task2_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 3842 tokens  |  누적 총합: 26266061 tokens
+task2_abstract central (run999, 4robot): TF=1 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task2\baseline_central.json
+--- task2_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4326 tokens  |  누적 총합: 26270387 tokens
+task2_abstract independent (run999, 4robot): TF=2 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task2\baseline_independent.json
+--- task2_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 3576 tokens  |  누적 총합: 26273963 tokens
+task2_abstract lamma_p (run999, 4robot): TF=2 GF=3 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task2\baseline_lamma_p.json
+--- task2_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4125 tokens  |  누적 총합: 26278088 tokens
+task2_abstract smart_llm (run999, 4robot): TF=1 GF=1 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task2\baseline_smart_llm.json
+--- task3_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4252 tokens  |  누적 총합: 26282340 tokens
+task3_abstract central (run999, 4robot): TF=1 GF=1 SC=2 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task3\baseline_central.json
+--- task3_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4609 tokens  |  누적 총합: 26286949 tokens
+task3_abstract independent (run999, 4robot): TF=1 GF=1 SC=2 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task3\baseline_independent.json
+--- task3_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 3266 tokens  |  누적 총합: 26290215 tokens
+task3_abstract lamma_p (run999, 4robot): TF=2 GF=1 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task3\baseline_lamma_p.json
+--- task3_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 3767 tokens  |  누적 총합: 26293982 tokens
+task3_abstract smart_llm (run999, 4robot): TF=1 GF=1 SC=4 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task3\baseline_smart_llm.json
+--- task4_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5197 tokens  |  누적 총합: 26299179 tokens
+task4_abstract central (run999, 4robot): TF=2 GF=1 SC=1 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task4\baseline_central.json
+--- task4_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4807 tokens  |  누적 총합: 26303986 tokens
+task4_abstract independent (run999, 4robot): TF=2 GF=1 SC=2 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task4\baseline_independent.json
+--- task4_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4514 tokens  |  누적 총합: 26308500 tokens
+task4_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=4 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task4\baseline_lamma_p.json
+--- task4_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4713 tokens  |  누적 총합: 26313213 tokens
+task4_abstract smart_llm (run999, 4robot): TF=2 GF=1 SC=4 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task4\baseline_smart_llm.json
+--- task5_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4852 tokens  |  누적 총합: 26318065 tokens
+task5_abstract central (run999, 4robot): TF=2 GF=1 SC=1 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task5\baseline_central.json
+--- task5_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4667 tokens  |  누적 총합: 26322732 tokens
+task5_abstract independent (run999, 4robot): TF=2 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task5\baseline_independent.json
+--- task5_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4667 tokens  |  누적 총합: 26327399 tokens
+task5_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=2 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task5\baseline_lamma_p.json
+--- task5_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4280 tokens  |  누적 총합: 26331679 tokens
+task5_abstract smart_llm (run999, 4robot): TF=1 GF=1 SC=2 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task5\baseline_smart_llm.json
+--- task6_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4907 tokens  |  누적 총합: 26336586 tokens
+task6_abstract central (run999, 4robot): TF=2 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task6\baseline_central.json
+--- task6_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4812 tokens  |  누적 총합: 26341398 tokens
+task6_abstract independent (run999, 4robot): TF=2 GF=1 SC=4 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task6\baseline_independent.json
+--- task6_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4626 tokens  |  누적 총합: 26346024 tokens
+task6_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=2 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task6\baseline_lamma_p.json
+--- task6_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4098 tokens  |  누적 총합: 26350122 tokens
+task6_abstract smart_llm (run999, 4robot): TF=2 GF=1 SC=2 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task6\baseline_smart_llm.json
+--- task7_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5030 tokens  |  누적 총합: 26355152 tokens
+task7_abstract central (run999, 4robot): TF=2 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task7\baseline_central.json
+--- task7_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 6262 tokens  |  누적 총합: 26361414 tokens
+task7_abstract independent (run999, 4robot): TF=2 GF=1 SC=2 CQ=4
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task7\baseline_independent.json
+--- task7_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4035 tokens  |  누적 총합: 26365449 tokens
+task7_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=4 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task7\baseline_lamma_p.json
+--- task7_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5373 tokens  |  누적 총합: 26370822 tokens
+task7_abstract smart_llm (run999, 4robot): TF=1 GF=1 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task7\baseline_smart_llm.json
+--- task8_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5741 tokens  |  누적 총합: 26376563 tokens
+task8_abstract central (run999, 4robot): TF=1 GF=1 SC=1 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task8\baseline_central.json
+--- task8_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 6109 tokens  |  누적 총합: 26382672 tokens
+task8_abstract independent (run999, 4robot): TF=1 GF=1 SC=2 CQ=1
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task8\baseline_independent.json
+--- task8_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4695 tokens  |  누적 총합: 26387367 tokens
+task8_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=3 CQ=4
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task8\baseline_lamma_p.json
+--- task8_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4695 tokens  |  누적 총합: 26392062 tokens
+task8_abstract smart_llm (run999, 4robot): TF=1 GF=1 SC=3 CQ=4
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task8\baseline_smart_llm.json
+--- task9_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4246 tokens  |  누적 총합: 26396308 tokens
+task9_abstract central (run999, 4robot): TF=2 GF=1 SC=3 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task9\baseline_central.json
+--- task9_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4733 tokens  |  누적 총합: 26401041 tokens
+task9_abstract independent (run999, 4robot): TF=2 GF=1 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task9\baseline_independent.json
+--- task9_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 5096 tokens  |  누적 총합: 26406137 tokens
+task9_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=5 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task9\baseline_lamma_p.json
+--- task9_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4890 tokens  |  누적 총합: 26411027 tokens
+task9_abstract smart_llm (run999, 4robot): TF=2 GF=2 SC=4 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task9\baseline_smart_llm.json
+--- task10_abstract / central ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4389 tokens  |  누적 총합: 26415416 tokens
+task10_abstract central (run999, 4robot): TF=1 GF=1 SC=4 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task10\baseline_central.json
+--- task10_abstract / independent ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 6461 tokens  |  누적 총합: 26421877 tokens
+task10_abstract independent (run999, 4robot): TF=2 GF=1 SC=4 CQ=2
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task10\baseline_independent.json
+--- task10_abstract / lamma_p ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4495 tokens  |  누적 총합: 26426372 tokens
+task10_abstract lamma_p (run999, 4robot): TF=1 GF=1 SC=3 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task10\baseline_lamma_p.json
+--- task10_abstract / smart_llm ---
+  ✅ CDA (jabung)
+  ✅ Centralized
+  ✅ Independent
+  ✅ LaMMA-P
+  ✅ SMART-LLM
+  [usage] 이번 호출: 4037 tokens  |  누적 총합: 26430409 tokens
+task10_abstract smart_llm (run999, 4robot): TF=1 GF=1 SC=3 CQ=5
+저장: C:\Users\shin\Desktop\AAMAS\experiment\results\final\run999\4robot\abstract\task10\baseline_smart_llm.json
+ALL_DONE

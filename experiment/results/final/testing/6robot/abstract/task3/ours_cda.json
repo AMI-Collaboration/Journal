@@ -1,0 +1,3051 @@
+{
+  "method": "cda",
+  "task_n": "task3_abstract",
+  "raw_result": {
+    "task_n": "task3_abstract",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "I have a video call in 5 minutes but I am not ready and the room is dark. The desk area and background need to look clean and presentable, and bring me something to drink.",
+    "joint_plan_text": "### Joint Plan — task3_abstract  (about 5 min / deadline 5 min: OK)\n### Robots: R1:kitchen(fixed), R2:kitchen(mobile), R3:living_room(mobile), R4:bathroom(mobile), R5:bedroom(mobile), R6:bedroom(mobile)\n\n[t=0]\n- R1 [LOCAL] Pour drink into the glass.\n- R5 [LOCAL] Tidy the desk in the bedroom.\n\n[t=1]\n- R1 [ASK_HELP] Ask for help to bring the glass to the bedroom.\n- R1 [PASS] Pass the drink to R2.\n- R5 [LOCAL] Turn on the lamp in the bedroom.\n\n[t=2]\n- R2 [RECEIVE] Receive the drink from R1.\n- R5 [ASK_HELP] Ask for help to bring a drink to the bedroom and place it on the desk.\n- R5 [HELP] Go to the kitchen and bring the glass to the bedroom for R1.\n\n[t=3]\n- R2 [LOCAL] Go to the bedroom and put down the drink on the desk in the bedroom.\n\n[t=4]\n- R2 [HELP] Go to the bedroom and bring a drink to the bedroom and place it on the desk for R5.\n\n### Provenance\n\nSteps (id, start-end min):\n- r1_s1 R1 [LOCAL] 0-1: pour drink into the glass\n- r5_s1 R5 [LOCAL] 0-1: tidy the desk in the bedroom\n- r1_s2 R1 [ASK_HELP] 1-1: bring the glass to the bedroom\n- r1_s3 R1 [PASS] 1-2: pass the drink to R2\n- r5_s2 R5 [LOCAL] 1-2: turn_on the lamp in the bedroom\n- r2_s2 R2 [RECEIVE] 2-3: receive the drink from R1\n- r5_s3 R5 [ASK_HELP] 2-2: bring a drink to the bedroom and place it on the desk\n- r5_s4 R5 [HELP] 2-3: bring the glass to the bedroom\n- r2_s3 R2 [LOCAL] 3-4: put_down the drink on the desk in the bedroom\n- r2_s6 R2 [HELP] 4-5: bring a drink to the bedroom and place it on the desk\n\nLinks:\n- r5_s4 -> r1_s2 (HELP; proposed by provider; decided by graph_llm)\n- r1_s3 -> r2_s2 (TRANSFER; proposed by provider; decided by rule_fallback)\n- r2_s6 -> r5_s3 (HELP; proposed by provider; decided by rule_fallback)\n\n### Report: task coverage (completed states of the TASK, re-checked on the final plan)\n- the room is well-lit -> light on in the bedroom: covered [r5_s2]\n- the desk is tidy and presentable -> desk tidy in the bedroom: covered [r5_s1]\n- bring me something to drink -> drink on the desk in the bedroom: broken [r1_s1, r1_s3, r5_s3]; lost: r6_s6 (answer added in Stage 3, not chosen)\n\n### Report: robot goal coverage (each robot's self-declared goals; rule: an active step serves the goal)\n- R1.g0 Prepare a drink in the kitchen.: covered [r1_s1]\n- R1.g1 Pass the drink to a mobile robot.: covered [r1_s2]\n- R2.g0 ensure the bedroom is well-lit: uncovered — no active step serves this goal\n- R2.g1 deliver a drink to the bedroom: covered [r2_s2, r2_s3]\n- R3.g0 The bedroom is well-lit for the video call.: uncovered — no active step serves this goal\n- R4.g0 pour a drink into the glass in the kitchen: uncovered — no active step serves this goal\n- R5.g0 The desk is tidy and presentable.: covered [r5_s1]\n- R5.g1 The room is well-lit.: covered [r5_s2]\n- R6.g0 The desk is tidy and presentable.: uncovered — no active step serves this goal\n- R6.g1 The room is well-lit.: uncovered — no active step serves this goal\n\n### Team needs never served (no active step of any robot does these)\n- \"tidy background\" (needed by R3, R4) — no robot ever planned it\n\n### Unresolved requests\n- R4 r4_s1 [ASK_HELP] pour a drink into the glass in the kitchen — Graph LLM chose no link: No available robot can pour the drink as R4 requested.\n\n### Dropped by the Graph LLM\n- R6 r6_s2 [LOCAL] turn_on the lamp in the bedroom — duplicate of r5_s2: makes the state 'light on in the bedroom' again\n- R2 r2_s1 [LOCAL] turn_on the light in the bedroom — duplicate of r5_s2: makes the state 'light on in the bedroom' again\n- R3 r3_s1 [LOCAL] turn_on the light in the bedroom — duplicate of r5_s2: makes the state 'light on in the bedroom' again\n- R6 r6_s1 [LOCAL] tidy the desk in the bedroom — duplicate of r5_s1: makes the state 'desk tidy in the bedroom' again\n- R6 r6_s3 [ASK_HELP] bring a drink to the bedroom — duplicate of r6_s6: makes the state 'drink on the desk in the bedroom' again\n- R4 r4_s2 [ASK_HELP] bring the drink from the kitchen to the bedroom — duplicate of r5_s3 (same work, kept by the Graph LLM): bring drink to the bedroom\n\n### Removed in cleanup\n- R2 r2_s4 [HELP] bring the glass to the bedroom — answer added in Stage 3, not chosen\n- R2 r2_s5 [HELP] bring the drink from the kitchen to the bedroom — answer added in Stage 3, not chosen\n- R2 r2_s7 [HELP] bring a drink to the bedroom — answer added in Stage 3, not chosen\n- R3 r3_s2 [HELP] bring the glass to the bedroom — answer added in Stage 3, not chosen\n- R3 r3_s3 [HELP] bring the drink from the kitchen to the bedroom — answer added in Stage 3, not chosen\n- R3 r3_s4 [HELP] bring a drink to the bedroom and place it on the desk — answer added in Stage 3, not chosen\n- R3 r3_s5 [HELP] bring a drink to the bedroom — answer added in Stage 3, not chosen\n- R4 r4_s1 [ASK_HELP] pour a drink into the glass in the kitchen — request not served: Graph LLM chose no link: No available robot can pour the drink as R4 requested.\n- R4 r4_s3 [HELP] pass the glass from the kitchen to the bedroom — answer added in Stage 3, not chosen\n- R5 r5_s5 [HELP] bring the drink from the kitchen to the bedroom — answer added in Stage 3, not chosen\n- R6 r6_s4 [HELP] bring the glass to the bedroom — answer added in Stage 3, not chosen\n- R6 r6_s5 [HELP] bring the drink from the kitchen to the bedroom — answer added in Stage 3, not chosen\n- R6 r6_s6 [HELP] bring a drink to the bedroom and place it on the desk — answer added in Stage 3, not chosen\n\n### Rejected Graph LLM outputs\n- choice {'request': 'r4_s1', 'edge': None, 'reason': 'constraint: No robot can pour the drink as R4 requested.'} — r4_s1 was already decided\n\n### Graph LLM outputs read with a corrected id\n- constraint drop of request r4_s1 read as choice null",
+    "offers": {
+      "R1": {
+        "agent": "R1",
+        "room": "kitchen",
+        "mobile": false,
+        "capability": "Gripper. CAN: PickupLightObject, SliceObject, PourObject, PassReceiveObject, OpenCloseObject, ToggleObject, CleanObject, CookObject. CANNOT: PickupHeavyObject, PushFurniture. This robot is FIXED IN PLACE and can never move to another room. To pass an item to another robot, that other robot must come to this robot's own room first.",
+        "can_do": [
+          "pick_up tomato",
+          "pick_up glass",
+          "pick_up lettuce",
+          "slice tomato",
+          "slice lettuce",
+          "pour drink",
+          "pass glass",
+          "clean glass"
+        ],
+        "can_help": [],
+        "need_from_others": [
+          "turn_on light",
+          "tidy desk",
+          "clean desk",
+          "bring drink"
+        ],
+        "has_items": [
+          "tomato",
+          "glass",
+          "sink",
+          "stove",
+          "coffee maker"
+        ],
+        "see_items": [
+          "cabinet",
+          "fridge",
+          "Pot",
+          "Egg",
+          "Lettuce"
+        ],
+        "room_state": [
+          "The room is well-lit."
+        ],
+        "reasoning": "I can prepare a drink and pass it to another robot to deliver to the bedroom, and I can also manage some cleaning tasks in the kitchen."
+      },
+      "R2": {
+        "agent": "R2",
+        "room": "kitchen",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "pick_up apple",
+          "pick_up bread",
+          "open fridge",
+          "close fridge",
+          "pick_up bowl",
+          "pick_up knife",
+          "open cabinet",
+          "close cabinet",
+          "turn_on light",
+          "turn_off light"
+        ],
+        "can_help": [
+          "pass apple",
+          "pass bread"
+        ],
+        "need_from_others": [
+          "tidy desk",
+          "clean desk",
+          "turn_on light",
+          "bring drink"
+        ],
+        "has_items": [],
+        "see_items": [
+          "apple",
+          "bread",
+          "fridge",
+          "cabinet",
+          "bowl",
+          "knife",
+          "microwave",
+          "toaster",
+          "stool",
+          "trash_can",
+          "sink",
+          "stove",
+          "light",
+          "Pot",
+          "Egg",
+          "Lettuce"
+        ],
+        "room_state": [
+          "the lights are off"
+        ],
+        "reasoning": "I can help by turning on the lights in the kitchen and bringing a drink to the bedroom."
+      },
+      "R3": {
+        "agent": "R3",
+        "room": "living_room",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "pick_up laptop",
+          "pick_up remote",
+          "tidy sofa",
+          "turn_on lamp",
+          "turn_on light",
+          "open cabinet",
+          "close cabinet",
+          "pick_up plant",
+          "pick_up statue",
+          "bring laptop to bedroom"
+        ],
+        "can_help": [
+          "bring drink to bedroom",
+          "turn_on light in bedroom"
+        ],
+        "need_from_others": [
+          "clean desk",
+          "tidy desk",
+          "tidy background",
+          "bring drink",
+          "turn_on light"
+        ],
+        "has_items": [],
+        "see_items": [
+          "sofa",
+          "laptop",
+          "lamp",
+          "remote",
+          "cabinet",
+          "plant",
+          "statue",
+          "table",
+          "TV"
+        ],
+        "room_state": [
+          "The room is dimly lit."
+        ],
+        "reasoning": "I can help by tidying up and bringing a drink to the bedroom, as well as turning on lights to make the room presentable."
+      },
+      "R4": {
+        "agent": "R4",
+        "room": "bathroom",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "pick_up towel",
+          "pick_up soap",
+          "pick_up toothbrush",
+          "pick_up toothpaste",
+          "pass towel",
+          "pass soap",
+          "pass toothbrush",
+          "pass toothpaste",
+          "open cabinet",
+          "close cabinet"
+        ],
+        "can_help": [
+          "pass towel",
+          "pass soap"
+        ],
+        "need_from_others": [
+          "turn_on lights",
+          "tidy desk",
+          "tidy background",
+          "bring drink"
+        ],
+        "has_items": [],
+        "see_items": [
+          "toilet",
+          "sink",
+          "bathtub",
+          "soap",
+          "toothbrush",
+          "toothpaste",
+          "towel",
+          "mirror",
+          "cabinet",
+          "trash can"
+        ],
+        "room_state": [
+          "the lights are on"
+        ],
+        "reasoning": "I can assist by bringing light objects from the bathroom to the bedroom and help tidy up surfaces if needed."
+      },
+      "R5": {
+        "agent": "R5",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "tidy desk",
+          "turn_on lamp",
+          "turn_on light_switch",
+          "pick_up cup",
+          "open drawer",
+          "close drawer",
+          "pass cup"
+        ],
+        "can_help": [
+          "pass cup"
+        ],
+        "need_from_others": [
+          "bring drink"
+        ],
+        "has_items": [],
+        "see_items": [
+          "desk",
+          "chair",
+          "lamp",
+          "light_switch",
+          "cup",
+          "laptop",
+          "monitor",
+          "plant",
+          "trash_can",
+          "drawer"
+        ],
+        "room_state": [
+          "the room is dark",
+          "the desk is cluttered"
+        ],
+        "reasoning": "I need to make the room presentable by tidying the desk and turning on the lights, and bring something to drink."
+      },
+      "R6": {
+        "agent": "R6",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "pick_up cup",
+          "tidy desk",
+          "turn_on lamp",
+          "turn_on light",
+          "open curtains",
+          "close curtains"
+        ],
+        "can_help": [
+          "pass cup",
+          "turn_on lamp"
+        ],
+        "need_from_others": [
+          "bring drink"
+        ],
+        "has_items": [],
+        "see_items": [
+          "bed",
+          "desk",
+          "chair",
+          "lamp",
+          "curtains",
+          "cup",
+          "trash can",
+          "monitor",
+          "laptop"
+        ],
+        "room_state": [
+          "the room is dark",
+          "the desk is cluttered"
+        ],
+        "reasoning": "I need to prepare the room for a video call by tidying the desk and turning on the lights, and I need help with bringing a drink."
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "goals": [
+          "Prepare a drink in the kitchen.",
+          "Pass the drink to a mobile robot."
+        ],
+        "steps": [
+          {
+            "id": "r1_s1",
+            "agent": "R1",
+            "type": "LOCAL",
+            "text": "pour drink into the glass",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r1_s2",
+            "agent": "R1",
+            "type": "ASK_HELP",
+            "text": "bring the glass to the bedroom",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": "mobile robot able to grasp and carry the glass",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R2": {
+        "goals": [
+          "ensure the bedroom is well-lit",
+          "deliver a drink to the bedroom"
+        ],
+        "steps": [
+          {
+            "id": "r2_s1",
+            "agent": "R2",
+            "type": "LOCAL",
+            "text": "turn_on the light in the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r2_s2",
+            "agent": "R2",
+            "type": "RECEIVE",
+            "text": "receive the drink from R1",
+            "room": "kitchen",
+            "item": "drink",
+            "target": "R1",
+            "condition": null,
+            "enables": "r2_s3",
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r2_s3",
+            "agent": "R2",
+            "type": "LOCAL",
+            "text": "put_down the drink on the desk in the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R3": {
+        "goals": [
+          "The bedroom is well-lit for the video call."
+        ],
+        "steps": [
+          {
+            "id": "r3_s1",
+            "agent": "R3",
+            "type": "LOCAL",
+            "text": "turn_on the light in the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R4": {
+        "goals": [
+          "pour a drink into the glass in the kitchen"
+        ],
+        "steps": [
+          {
+            "id": "r4_s1",
+            "agent": "R4",
+            "type": "ASK_HELP",
+            "text": "pour a drink into the glass in the kitchen",
+            "room": "bathroom",
+            "item": null,
+            "target": null,
+            "condition": "robot with pouring capability",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": null,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r4_s2",
+            "agent": "R4",
+            "type": "ASK_HELP",
+            "text": "bring the drink from the kitchen to the bedroom",
+            "room": "bathroom",
+            "item": null,
+            "target": null,
+            "condition": "mobile robot able to carry the drink",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": null,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R5": {
+        "goals": [
+          "The desk is tidy and presentable.",
+          "The room is well-lit."
+        ],
+        "steps": [
+          {
+            "id": "r5_s1",
+            "agent": "R5",
+            "type": "LOCAL",
+            "text": "tidy the desk in the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r5_s2",
+            "agent": "R5",
+            "type": "LOCAL",
+            "text": "turn_on the lamp in the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r5_s3",
+            "agent": "R5",
+            "type": "ASK_HELP",
+            "text": "bring a drink to the bedroom and place it on the desk",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": "mobile robot able to bring drink",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": null,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R6": {
+        "goals": [
+          "The desk is tidy and presentable.",
+          "The room is well-lit."
+        ],
+        "steps": [
+          {
+            "id": "r6_s1",
+            "agent": "R6",
+            "type": "LOCAL",
+            "text": "tidy the desk in the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r6_s2",
+            "agent": "R6",
+            "type": "LOCAL",
+            "text": "turn_on the lamp in the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 1,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r6_s3",
+            "agent": "R6",
+            "type": "ASK_HELP",
+            "text": "bring a drink to the bedroom",
+            "room": "bedroom",
+            "item": null,
+            "target": null,
+            "condition": "mobile robot able to bring drink",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "answers": {
+        "R1": {
+          "answers": [
+            {
+              "request": "r2_s2",
+              "step": {
+                "type": "PASS",
+                "text": "pass the drink to R2",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": "r1_s1",
+              "reason": "I have poured the drink into the glass and can pass it to R2 in the kitchen."
+            }
+          ]
+        },
+        "R2": {
+          "answers": [
+            {
+              "request": "r1_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the glass to the bedroom",
+                "item": "glass"
+              },
+              "source": "R1",
+              "after": null,
+              "reason": "I am mobile and can carry the glass from the kitchen to the bedroom."
+            },
+            {
+              "request": "r4_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the drink from the kitchen to the bedroom",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": null,
+              "reason": "I am mobile and can carry the drink from the kitchen to the bedroom."
+            },
+            {
+              "request": "r5_s3",
+              "step": {
+                "type": "HELP",
+                "text": "bring a drink to the bedroom and place it on the desk",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": null,
+              "reason": "I am mobile and can carry the drink to the bedroom and place it on the desk."
+            },
+            {
+              "request": "r6_s3",
+              "step": {
+                "type": "HELP",
+                "text": "bring a drink to the bedroom",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": null,
+              "reason": "I am mobile and can carry the drink to the bedroom."
+            }
+          ]
+        },
+        "R3": {
+          "answers": [
+            {
+              "request": "r1_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the glass to the bedroom",
+                "item": "glass"
+              },
+              "source": "R1",
+              "after": null,
+              "reason": "I can move to the kitchen, pick up the glass, and bring it to the bedroom."
+            },
+            {
+              "request": "r4_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the drink from the kitchen to the bedroom",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": null,
+              "reason": "I can move to the kitchen, pick up the drink, and bring it to the bedroom."
+            },
+            {
+              "request": "r5_s3",
+              "step": {
+                "type": "HELP",
+                "text": "bring a drink to the bedroom and place it on the desk",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": null,
+              "reason": "I can move to the kitchen, pick up the drink, and place it on the desk in the bedroom."
+            },
+            {
+              "request": "r6_s3",
+              "step": {
+                "type": "HELP",
+                "text": "bring a drink to the bedroom",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": null,
+              "reason": "I can move to the kitchen, pick up the drink, and bring it to the bedroom."
+            }
+          ]
+        },
+        "R4": {
+          "answers": [
+            {
+              "request": "r1_s2",
+              "step": {
+                "type": "PASS",
+                "text": "pass the glass from the kitchen to the bedroom",
+                "item": "glass"
+              },
+              "source": "R1",
+              "after": null,
+              "reason": "I am mobile and can carry the glass from the kitchen to the bedroom."
+            }
+          ]
+        },
+        "R5": {
+          "answers": [
+            {
+              "request": "r1_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the glass to the bedroom",
+                "item": "glass"
+              },
+              "source": "R1",
+              "after": null,
+              "reason": "I can move to the kitchen to pick up the glass and bring it to the bedroom."
+            },
+            {
+              "request": "r4_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the drink from the kitchen to the bedroom",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": null,
+              "reason": "I can fetch the drink from the kitchen and bring it to the bedroom."
+            }
+          ]
+        },
+        "R6": {
+          "answers": [
+            {
+              "request": "r1_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the glass to the bedroom",
+                "item": "glass"
+              },
+              "source": "R1",
+              "after": null,
+              "reason": "I can move to the kitchen and carry the glass to the bedroom."
+            },
+            {
+              "request": "r4_s2",
+              "step": {
+                "type": "HELP",
+                "text": "bring the drink from the kitchen to the bedroom",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": "r1_s1",
+              "reason": "I can carry the drink from the kitchen to the bedroom."
+            },
+            {
+              "request": "r5_s3",
+              "step": {
+                "type": "HELP",
+                "text": "bring a drink to the bedroom and place it on the desk",
+                "item": "drink"
+              },
+              "source": "r1_s1",
+              "after": "r1_s1",
+              "reason": "I can carry the drink to the bedroom and place it on the desk."
+            }
+          ]
+        }
+      },
+      "rejected": [],
+      "added_steps": [
+        {
+          "by": "R1",
+          "step": "r1_s3",
+          "type": "PASS",
+          "text": "pass the drink to R2",
+          "for": "r2_s2",
+          "kappa": "mutual",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R2",
+          "step": "r2_s4",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "for": "r1_s2",
+          "kappa": "provider-only",
+          "item": "glass",
+          "source": "R1"
+        },
+        {
+          "by": "R2",
+          "step": "r2_s5",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "for": "r4_s2",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R2",
+          "step": "r2_s6",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "for": "r5_s3",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R2",
+          "step": "r2_s7",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom",
+          "for": "r6_s3",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R3",
+          "step": "r3_s2",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "for": "r1_s2",
+          "kappa": "provider-only",
+          "item": "glass",
+          "source": "R1"
+        },
+        {
+          "by": "R3",
+          "step": "r3_s3",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "for": "r4_s2",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R3",
+          "step": "r3_s4",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "for": "r5_s3",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R3",
+          "step": "r3_s5",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom",
+          "for": "r6_s3",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R4",
+          "step": "r4_s3",
+          "type": "HELP",
+          "text": "pass the glass from the kitchen to the bedroom",
+          "for": "r1_s2",
+          "kappa": "provider-only",
+          "item": "glass",
+          "source": "R1"
+        },
+        {
+          "by": "R5",
+          "step": "r5_s4",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "for": "r1_s2",
+          "kappa": "provider-only",
+          "item": "glass",
+          "source": "R1"
+        },
+        {
+          "by": "R5",
+          "step": "r5_s5",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "for": "r4_s2",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R6",
+          "step": "r6_s4",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "for": "r1_s2",
+          "kappa": "provider-only",
+          "item": "glass",
+          "source": "R1"
+        },
+        {
+          "by": "R6",
+          "step": "r6_s5",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "for": "r4_s2",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        },
+        {
+          "by": "R6",
+          "step": "r6_s6",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "for": "r5_s3",
+          "kappa": "provider-only",
+          "item": "drink",
+          "source": "r1_s1"
+        }
+      ],
+      "no_proposal": [
+        {
+          "request": "r4_s1",
+          "robot": "R4",
+          "type": "ASK_HELP",
+          "text": "pour a drink into the glass in the kitchen"
+        }
+      ],
+      "code_drafts": [],
+      "candidates_considered": {
+        "r1_s2": [
+          "R2",
+          "R3",
+          "R4",
+          "R5",
+          "R6"
+        ],
+        "r2_s2": [
+          "R1"
+        ],
+        "r4_s1": [],
+        "r4_s2": [
+          "R2",
+          "R3",
+          "R5",
+          "R6"
+        ],
+        "r5_s3": [
+          "R2",
+          "R3",
+          "R4",
+          "R6"
+        ],
+        "r6_s3": [
+          "R2",
+          "R3",
+          "R4",
+          "R5"
+        ]
+      }
+    },
+    "graph": {
+      "nodes": {
+        "r1_s1": {
+          "id": "r1_s1",
+          "agent": "R1",
+          "type": "LOCAL",
+          "text": "pour drink into the glass",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 0.0,
+          "t_end": 1.0
+        },
+        "r1_s2": {
+          "id": "r1_s2",
+          "agent": "R1",
+          "type": "ASK_HELP",
+          "text": "bring the glass to the bedroom",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": "mobile robot able to grasp and carry the glass",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 1.0,
+          "t_end": 1.0
+        },
+        "r1_s3": {
+          "id": "r1_s3",
+          "agent": "R1",
+          "type": "PASS",
+          "text": "pass the drink to R2",
+          "room": "kitchen",
+          "item": "drink",
+          "target": "R2",
+          "condition": null,
+          "enables": null,
+          "after": "r1_s1",
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 1.0,
+          "t_end": 2.0
+        },
+        "r2_s1": {
+          "id": "r2_s1",
+          "agent": "R2",
+          "type": "LOCAL",
+          "text": "turn_on the light in the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r5_s2: makes the state 'light on in the bedroom' again",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s2": {
+          "id": "r2_s2",
+          "agent": "R2",
+          "type": "RECEIVE",
+          "text": "receive the drink from R1",
+          "room": "kitchen",
+          "item": "drink",
+          "target": "R1",
+          "condition": null,
+          "enables": "r2_s3",
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 2.0,
+          "t_end": 3.0
+        },
+        "r2_s3": {
+          "id": "r2_s3",
+          "agent": "R2",
+          "type": "LOCAL",
+          "text": "put_down the drink on the desk in the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 3.0,
+          "t_end": 4.0
+        },
+        "r2_s4": {
+          "id": "r2_s4",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "room": "kitchen",
+          "item": "glass",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "R1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s5": {
+          "id": "r2_s5",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "room": "bathroom",
+          "item": "drink",
+          "target": "R4",
+          "condition": null,
+          "enables": null,
+          "after": "r2_s3",
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s6": {
+          "id": "r2_s6",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "room": "bedroom",
+          "item": "drink",
+          "target": "R5",
+          "condition": null,
+          "enables": null,
+          "after": "r2_s3",
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 4.0,
+          "t_end": 5.0
+        },
+        "r2_s7": {
+          "id": "r2_s7",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom",
+          "room": "bedroom",
+          "item": "drink",
+          "target": "R6",
+          "condition": null,
+          "enables": null,
+          "after": "r2_s3",
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r3_s1": {
+          "id": "r3_s1",
+          "agent": "R3",
+          "type": "LOCAL",
+          "text": "turn_on the light in the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r5_s2: makes the state 'light on in the bedroom' again",
+          "t_start": null,
+          "t_end": null
+        },
+        "r3_s2": {
+          "id": "r3_s2",
+          "agent": "R3",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "room": "kitchen",
+          "item": "glass",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "R1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r3_s3": {
+          "id": "r3_s3",
+          "agent": "R3",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "room": "bathroom",
+          "item": "drink",
+          "target": "R4",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r3_s4": {
+          "id": "r3_s4",
+          "agent": "R3",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "room": "bedroom",
+          "item": "drink",
+          "target": "R5",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r3_s5": {
+          "id": "r3_s5",
+          "agent": "R3",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom",
+          "room": "bedroom",
+          "item": "drink",
+          "target": "R6",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s1": {
+          "id": "r4_s1",
+          "agent": "R4",
+          "type": "ASK_HELP",
+          "text": "pour a drink into the glass in the kitchen",
+          "room": "bathroom",
+          "item": null,
+          "target": null,
+          "condition": "robot with pouring capability",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "plan",
+          "status": "removed",
+          "status_reason": "request not served: Graph LLM chose no link: No available robot can pour the drink as R4 requested.",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s2": {
+          "id": "r4_s2",
+          "agent": "R4",
+          "type": "ASK_HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "room": "bathroom",
+          "item": null,
+          "target": null,
+          "condition": "mobile robot able to carry the drink",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r5_s3 (same work, kept by the Graph LLM): bring drink to the bedroom",
+          "t_start": null,
+          "t_end": null
+        },
+        "r4_s3": {
+          "id": "r4_s3",
+          "agent": "R4",
+          "type": "HELP",
+          "text": "pass the glass from the kitchen to the bedroom",
+          "room": "kitchen",
+          "item": "glass",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "R1",
+          "note": "type PASS read as HELP",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r5_s1": {
+          "id": "r5_s1",
+          "agent": "R5",
+          "type": "LOCAL",
+          "text": "tidy the desk in the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 0.0,
+          "t_end": 1.0
+        },
+        "r5_s2": {
+          "id": "r5_s2",
+          "agent": "R5",
+          "type": "LOCAL",
+          "text": "turn_on the lamp in the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 1.0,
+          "t_end": 2.0
+        },
+        "r5_s3": {
+          "id": "r5_s3",
+          "agent": "R5",
+          "type": "ASK_HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": "mobile robot able to bring drink",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": null,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 2.0,
+          "t_end": 2.0
+        },
+        "r5_s4": {
+          "id": "r5_s4",
+          "agent": "R5",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "room": "kitchen",
+          "item": "glass",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "R1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 2.0,
+          "t_end": 3.0
+        },
+        "r5_s5": {
+          "id": "r5_s5",
+          "agent": "R5",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "room": "bathroom",
+          "item": "drink",
+          "target": "R4",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r6_s1": {
+          "id": "r6_s1",
+          "agent": "R6",
+          "type": "LOCAL",
+          "text": "tidy the desk in the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r5_s1: makes the state 'desk tidy in the bedroom' again",
+          "t_start": null,
+          "t_end": null
+        },
+        "r6_s2": {
+          "id": "r6_s2",
+          "agent": "R6",
+          "type": "LOCAL",
+          "text": "turn_on the lamp in the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 1,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r5_s2: makes the state 'light on in the bedroom' again",
+          "t_start": null,
+          "t_end": null
+        },
+        "r6_s3": {
+          "id": "r6_s3",
+          "agent": "R6",
+          "type": "ASK_HELP",
+          "text": "bring a drink to the bedroom",
+          "room": "bedroom",
+          "item": null,
+          "target": null,
+          "condition": "mobile robot able to bring drink",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "duplicate of r6_s6: makes the state 'drink on the desk in the bedroom' again",
+          "t_start": null,
+          "t_end": null
+        },
+        "r6_s4": {
+          "id": "r6_s4",
+          "agent": "R6",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "room": "kitchen",
+          "item": "glass",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "R1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r6_s5": {
+          "id": "r6_s5",
+          "agent": "R6",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "room": "bathroom",
+          "item": "drink",
+          "target": "R4",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        },
+        "r6_s6": {
+          "id": "r6_s6",
+          "agent": "R6",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "room": "bedroom",
+          "item": "drink",
+          "target": "R5",
+          "condition": null,
+          "enables": null,
+          "after": "r6_s1",
+          "source": "r1_s1",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "removed",
+          "status_reason": "answer added in Stage 3, not chosen",
+          "t_start": null,
+          "t_end": null
+        }
+      },
+      "order": {
+        "R1": [
+          "r1_s1",
+          "r1_s2",
+          "r1_s3"
+        ],
+        "R2": [
+          "r2_s1",
+          "r2_s2",
+          "r2_s3",
+          "r2_s4",
+          "r2_s5",
+          "r2_s6",
+          "r2_s7"
+        ],
+        "R3": [
+          "r3_s1",
+          "r3_s2",
+          "r3_s3",
+          "r3_s4",
+          "r3_s5"
+        ],
+        "R4": [
+          "r4_s1",
+          "r4_s2",
+          "r4_s3"
+        ],
+        "R5": [
+          "r5_s1",
+          "r5_s2",
+          "r5_s3",
+          "r5_s4",
+          "r5_s5"
+        ],
+        "R6": [
+          "r6_s1",
+          "r6_s2",
+          "r6_s3",
+          "r6_s4",
+          "r6_s5",
+          "r6_s6"
+        ]
+      },
+      "candidates": [
+        {
+          "edge": "r1_s3->r2_s2",
+          "kind": "TRANSFER",
+          "proposed_by": "provider",
+          "kappa": "mutual",
+          "reasons": [
+            "R1: I have poured the drink into the glass and can pass it to R2 in the kitchen."
+          ]
+        },
+        {
+          "edge": "r2_s4->r1_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am mobile and can carry the glass from the kitchen to the bedroom."
+          ]
+        },
+        {
+          "edge": "r2_s5->r4_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am mobile and can carry the drink from the kitchen to the bedroom."
+          ]
+        },
+        {
+          "edge": "r2_s6->r5_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am mobile and can carry the drink to the bedroom and place it on the desk."
+          ]
+        },
+        {
+          "edge": "r2_s7->r6_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am mobile and can carry the drink to the bedroom."
+          ]
+        },
+        {
+          "edge": "r3_s2->r1_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R3: I can move to the kitchen, pick up the glass, and bring it to the bedroom."
+          ]
+        },
+        {
+          "edge": "r3_s3->r4_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R3: I can move to the kitchen, pick up the drink, and bring it to the bedroom."
+          ]
+        },
+        {
+          "edge": "r3_s4->r5_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R3: I can move to the kitchen, pick up the drink, and place it on the desk in the bedroom."
+          ]
+        },
+        {
+          "edge": "r3_s5->r6_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R3: I can move to the kitchen, pick up the drink, and bring it to the bedroom."
+          ]
+        },
+        {
+          "edge": "r4_s3->r1_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R4: I am mobile and can carry the glass from the kitchen to the bedroom."
+          ]
+        },
+        {
+          "edge": "r5_s4->r1_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R5: I can move to the kitchen to pick up the glass and bring it to the bedroom."
+          ]
+        },
+        {
+          "edge": "r5_s5->r4_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R5: I can fetch the drink from the kitchen and bring it to the bedroom."
+          ]
+        },
+        {
+          "edge": "r6_s4->r1_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R6: I can move to the kitchen and carry the glass to the bedroom."
+          ]
+        },
+        {
+          "edge": "r6_s5->r4_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R6: I can carry the drink from the kitchen to the bedroom."
+          ]
+        },
+        {
+          "edge": "r6_s6->r5_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R6: I can carry the drink to the bedroom and place it on the desk."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "edge": "r5_s4->r1_s2",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "decided_by": "graph_llm"
+        },
+        {
+          "edge": "r1_s3->r2_s2",
+          "kind": "TRANSFER",
+          "proposed_by": "provider",
+          "kappa": "mutual",
+          "decided_by": "rule_fallback"
+        },
+        {
+          "edge": "r2_s6->r5_s3",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "decided_by": "rule_fallback"
+        }
+      ],
+      "orders": []
+    },
+    "report": {
+      "decisions": [
+        {
+          "request": "r1_s2",
+          "edge": "r5_s4->r1_s2",
+          "decided_by": "graph_llm",
+          "proposed_by": "provider",
+          "reason": "R5 is already in the bedroom and can efficiently bring the drink from the kitchen."
+        },
+        {
+          "request": "r4_s1",
+          "edge": null,
+          "decided_by": "graph_llm",
+          "reason": "No available robot can pour the drink as R4 requested."
+        },
+        {
+          "request": "r2_s2",
+          "edge": "r1_s3->r2_s2",
+          "decided_by": "rule_fallback",
+          "proposed_by": "provider",
+          "reason": "the Graph LLM did not decide this request; best valid candidate by rule (mutual first, then earliest plan end)"
+        },
+        {
+          "request": "r5_s3",
+          "edge": "r2_s6->r5_s3",
+          "decided_by": "rule_fallback",
+          "proposed_by": "provider",
+          "reason": "the Graph LLM did not decide this request; best valid candidate by rule (mutual first, then earliest plan end)"
+        }
+      ],
+      "unresolved_requests": [
+        {
+          "request": "r4_s1",
+          "robot": "R4",
+          "type": "ASK_HELP",
+          "text": "pour a drink into the glass in the kitchen",
+          "why": "Graph LLM chose no link: No available robot can pour the drink as R4 requested."
+        }
+      ],
+      "rejected_llm_outputs": [
+        {
+          "kind": "choice",
+          "output": {
+            "request": "r4_s1",
+            "edge": null,
+            "reason": "constraint: No robot can pour the drink as R4 requested."
+          },
+          "why": "r4_s1 was already decided"
+        }
+      ],
+      "dropped": [
+        {
+          "step": "r6_s2",
+          "robot": "R6",
+          "type": "LOCAL",
+          "text": "turn_on the lamp in the bedroom",
+          "why": "duplicate of r5_s2: makes the state 'light on in the bedroom' again"
+        },
+        {
+          "step": "r2_s1",
+          "robot": "R2",
+          "type": "LOCAL",
+          "text": "turn_on the light in the bedroom",
+          "why": "duplicate of r5_s2: makes the state 'light on in the bedroom' again"
+        },
+        {
+          "step": "r3_s1",
+          "robot": "R3",
+          "type": "LOCAL",
+          "text": "turn_on the light in the bedroom",
+          "why": "duplicate of r5_s2: makes the state 'light on in the bedroom' again"
+        },
+        {
+          "step": "r6_s1",
+          "robot": "R6",
+          "type": "LOCAL",
+          "text": "tidy the desk in the bedroom",
+          "why": "duplicate of r5_s1: makes the state 'desk tidy in the bedroom' again"
+        },
+        {
+          "step": "r6_s3",
+          "robot": "R6",
+          "type": "ASK_HELP",
+          "text": "bring a drink to the bedroom",
+          "why": "duplicate of r6_s6: makes the state 'drink on the desk in the bedroom' again"
+        },
+        {
+          "step": "r4_s2",
+          "robot": "R4",
+          "type": "ASK_HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "why": "duplicate of r5_s3 (same work, kept by the Graph LLM): bring drink to the bedroom"
+        }
+      ],
+      "orders": [],
+      "removed": [
+        {
+          "step": "r2_s4",
+          "robot": "R2",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r2_s5",
+          "robot": "R2",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r2_s7",
+          "robot": "R2",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r3_s2",
+          "robot": "R3",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r3_s3",
+          "robot": "R3",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r3_s4",
+          "robot": "R3",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r3_s5",
+          "robot": "R3",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r4_s1",
+          "robot": "R4",
+          "type": "ASK_HELP",
+          "text": "pour a drink into the glass in the kitchen",
+          "why": "request not served: Graph LLM chose no link: No available robot can pour the drink as R4 requested."
+        },
+        {
+          "step": "r4_s3",
+          "robot": "R4",
+          "type": "HELP",
+          "text": "pass the glass from the kitchen to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r5_s5",
+          "robot": "R5",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r6_s4",
+          "robot": "R6",
+          "type": "HELP",
+          "text": "bring the glass to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r6_s5",
+          "robot": "R6",
+          "type": "HELP",
+          "text": "bring the drink from the kitchen to the bedroom",
+          "why": "answer added in Stage 3, not chosen"
+        },
+        {
+          "step": "r6_s6",
+          "robot": "R6",
+          "type": "HELP",
+          "text": "bring a drink to the bedroom and place it on the desk",
+          "why": "answer added in Stage 3, not chosen"
+        }
+      ],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "Prepare a drink in the kitchen.",
+          "status": "covered",
+          "evidence": [
+            "r1_s1"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R1",
+          "goal": 1,
+          "text": "Pass the drink to a mobile robot.",
+          "status": "covered",
+          "evidence": [
+            "r1_s2"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "ensure the bedroom is well-lit",
+          "status": "uncovered",
+          "evidence": [],
+          "cause": "no active step serves this goal",
+          "by": "rule"
+        },
+        {
+          "robot": "R2",
+          "goal": 1,
+          "text": "deliver a drink to the bedroom",
+          "status": "covered",
+          "evidence": [
+            "r2_s2",
+            "r2_s3"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R3",
+          "goal": 0,
+          "text": "The bedroom is well-lit for the video call.",
+          "status": "uncovered",
+          "evidence": [],
+          "cause": "no active step serves this goal",
+          "by": "rule"
+        },
+        {
+          "robot": "R4",
+          "goal": 0,
+          "text": "pour a drink into the glass in the kitchen",
+          "status": "uncovered",
+          "evidence": [],
+          "cause": "no active step serves this goal",
+          "by": "rule"
+        },
+        {
+          "robot": "R5",
+          "goal": 0,
+          "text": "The desk is tidy and presentable.",
+          "status": "covered",
+          "evidence": [
+            "r5_s1"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R5",
+          "goal": 1,
+          "text": "The room is well-lit.",
+          "status": "covered",
+          "evidence": [
+            "r5_s2"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R6",
+          "goal": 0,
+          "text": "The desk is tidy and presentable.",
+          "status": "uncovered",
+          "evidence": [],
+          "cause": "no active step serves this goal",
+          "by": "rule"
+        },
+        {
+          "robot": "R6",
+          "goal": 1,
+          "text": "The room is well-lit.",
+          "status": "uncovered",
+          "evidence": [],
+          "cause": "no active step serves this goal",
+          "by": "rule"
+        }
+      ],
+      "violations": [],
+      "makespan_min": 5.0,
+      "deadline_min": 5,
+      "graph_input": "ROBOTS AND STEPS\nR1 (kitchen, FIXED) — 2 own steps, answered 1 requests | Gripper. CAN: PickupLightObject, SliceObject, PourObject, PassReceiveObject, OpenCloseObject, ToggleObject, CleanObject, CookObject. CANNOT: PickupHeavyObject, PushFurniture. This robot is FIXED IN PLACE and can never move to another room. To pass an item to another robot, that other robot must come to this robot's own room first.\n  room state (seen): The room is well-lit.\n  goals: [0] Prepare a drink in the kitchen.  [1] Pass the drink to a mobile robot.\n  r1_s1 LOCAL    pour drink into the glass\n  r1_s2 ASK_HELP bring the glass to the bedroom  (helper must: mobile robot able to grasp and carry the glass)\n      answer r2_s4 by R2 [HELP] (provider-only; same room) with glass (from R1): bring the glass to the bedroom  (R2 ends 7 min, plan 7 min)\n      answer r3_s2 by R3 [HELP] (provider-only; travels from the living room) with glass (from R1): bring the glass to the bedroom  (R3 ends 5 min, plan 7 min)\n      answer r4_s3 by R4 [HELP] (provider-only; travels from the bathroom) with glass (from R1): pass the glass from the kitchen to the bedroom  [type PASS read as HELP]  (R4 ends 2 min, plan 7 min)\n      answer r5_s4 by R5 [HELP] (provider-only; travels from the bedroom) with glass (from R1): bring the glass to the bedroom  (R5 ends 4 min, plan 7 min)\n      answer r6_s4 by R6 [HELP] (provider-only; travels from the bedroom) with glass (from R1): bring the glass to the bedroom  (R6 ends 5 min, plan 7 min)\n      if unserved, removed: r1_s2 | serves goal: R1.g1 Pass the drink to a mobile robot.\nR2 (kitchen, mobile) — 3 own steps, answered 4 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): the lights are off\n  goals: [0] ensure the bedroom is well-lit  [1] deliver a drink to the bedroom\n  r2_s1 LOCAL    in the bedroom | turn_on the light in the bedroom\n  r2_s2 RECEIVE  drink <- R1 | receive the drink from R1\n      answer r1_s3 by R1 [PASS] (mutual; same room) drink -> R2 (from r1_s1): pass the drink to R2  (R1 ends 2 min, plan 7 min)\n      if unserved, removed: r2_s2, r2_s3 | later steps that wait for it: r2_s5, r2_s6, r2_s7 | serves goal: R2.g1 deliver a drink to the bedroom\n  r2_s3 LOCAL    in the bedroom | put_down the drink on the desk in the bedroom\nR3 (living_room, mobile) — 1 own steps, answered 4 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): The room is dimly lit.\n  goals: [0] The bedroom is well-lit for the video call.\n  r3_s1 LOCAL    in the bedroom | turn_on the light in the bedroom\nR4 (bathroom, mobile) — 2 own steps, answered 1 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): the lights are on\n  goals: [0] pour a drink into the glass in the kitchen\n  r4_s1 ASK_HELP pour a drink into the glass in the kitchen  (helper must: robot with pouring capability)\n      answers: none\n      if unserved, removed: r4_s1\n  r4_s2 ASK_HELP bring the drink from the kitchen to the bedroom  (helper must: mobile robot able to carry the drink)\n      answer r2_s5 by R2 [HELP] (provider-only; travels from the kitchen) with drink (from r1_s1): bring the drink from the kitchen to the bedroom  (R2 ends 7 min, plan 7 min)\n      answer r3_s3 by R3 [HELP] (provider-only; travels from the living room) with drink (from r1_s1): bring the drink from the kitchen to the bedroom  (R3 ends 5 min, plan 7 min)\n      answer r5_s5 by R5 [HELP] (provider-only; travels from the bedroom) with drink (from r1_s1): bring the drink from the kitchen to the bedroom  (R5 ends 4 min, plan 7 min)\n      answer r6_s5 by R6 [HELP] (provider-only; travels from the bedroom) with drink (from r1_s1): bring the drink from the kitchen to the bedroom  (R6 ends 5 min, plan 7 min)\n      if unserved, removed: r4_s2\nR5 (bedroom, mobile) — 3 own steps, answered 2 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): the room is dark; the desk is cluttered\n  goals: [0] The desk is tidy and presentable.  [1] The room is well-lit.\n  r5_s1 LOCAL    tidy the desk in the bedroom\n  r5_s2 LOCAL    turn_on the lamp in the bedroom\n  r5_s3 ASK_HELP bring a drink to the bedroom and place it on the desk  (helper must: mobile robot able to bring drink)\n      answer r2_s6 by R2 [HELP] (provider-only; travels from the kitchen) with drink (from r1_s1): bring a drink to the bedroom and place it on the desk  (R2 ends 7 min, plan 7 min)\n      answer r3_s4 by R3 [HELP] (provider-only; travels from the living room) with drink (from r1_s1): bring a drink to the bedroom and place it on the desk  (R3 ends 5 min, plan 7 min)\n      answer r6_s6 by R6 [HELP] (provider-only; same room) with drink (from r1_s1): bring a drink to the bedroom and place it on the desk  (R6 ends 5 min, plan 7 min)\n      if unserved, removed: r5_s3\nR6 (bedroom, mobile) — 3 own steps, answered 3 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): the room is dark; the desk is cluttered\n  goals: [0] The desk is tidy and presentable.  [1] The room is well-lit.\n  r6_s1 LOCAL    tidy the desk in the bedroom\n  r6_s2 LOCAL    turn_on the lamp in the bedroom\n  r6_s3 ASK_HELP bring a drink to the bedroom  (helper must: mobile robot able to bring drink)\n      answer r2_s7 by R2 [HELP] (provider-only; travels from the kitchen) with drink (from r1_s1): bring a drink to the bedroom  (R2 ends 7 min, plan 7 min)\n      answer r3_s5 by R3 [HELP] (provider-only; travels from the living room) with drink (from r1_s1): bring a drink to the bedroom  (R3 ends 6 min, plan 7 min)\n      if unserved, removed: r6_s3 | serves goal: R6.g0 The desk is tidy and presentable.\n\nGRAPH SUMMARY (if every valid candidate were used)\n  ends at: R1 2 min, R2 7 min, R3 6 min, R4 2 min, R5 4 min, R6 5 min | makespan 7 / deadline 5 min\n  (!) over the deadline by 2 min: remove duplicate work first\n  longest chain: r2_s7\n  objects in several steps: none\n  POSSIBLY THE SAME WORK (the same object in steps of different robots; check them for question 0): tidy desk: r5_s1, r6_s1; pour drink: r1_s1, r4_s1; bring drink: r4_s2, r5_s3, r6_s3; pour glass: r1_s1, r4_s1; turn_on lamp: r5_s2, r6_s2; turn_on light: r2_s1, r3_s1",
+      "same_work": [
+        {
+          "steps": [
+            "r5_s1",
+            "r6_s1"
+          ],
+          "keep": "r5_s1",
+          "what": "tidy the desk"
+        },
+        {
+          "steps": [
+            "r5_s2",
+            "r6_s2",
+            "r2_s1",
+            "r3_s1"
+          ],
+          "keep": "r5_s2",
+          "what": "turn on the light"
+        },
+        {
+          "steps": [
+            "r4_s2",
+            "r5_s3",
+            "r6_s3"
+          ],
+          "keep": "r5_s3",
+          "what": "bring drink to the bedroom"
+        }
+      ],
+      "same_work_still_active": [],
+      "duplicate_without_order": [],
+      "ignored_llm_outputs": [
+        {
+          "output": {
+            "step": "r6_s1",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s1",
+            "why": "R5 already tidies the desk."
+          },
+          "why": "r6_s1 was already dropped (also_by / same_work)"
+        },
+        {
+          "output": {
+            "step": "r6_s2",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s2",
+            "why": "R5 already turns on the lamp."
+          },
+          "why": "r6_s2 was already dropped (also_by / same_work)"
+        },
+        {
+          "output": {
+            "step": "r2_s1",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s2",
+            "why": "R5 already turns on the lamp."
+          },
+          "why": "r2_s1 was already dropped (also_by / same_work)"
+        },
+        {
+          "output": {
+            "step": "r3_s1",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s2",
+            "why": "R5 already turns on the lamp."
+          },
+          "why": "r3_s1 was already dropped (also_by / same_work)"
+        },
+        {
+          "output": {
+            "step": "r6_s3",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s3",
+            "why": "R5 already handles bringing the drink to the bedroom."
+          },
+          "why": "r6_s3 was already dropped (also_by / same_work)"
+        }
+      ],
+      "corrected_llm_outputs": [
+        {
+          "output": {
+            "step": "r4_s1",
+            "reason": "constraint",
+            "duplicate_of": null,
+            "why": "No robot can pour the drink as R4 requested."
+          },
+          "fix": "constraint drop of request r4_s1 read as choice null"
+        }
+      ],
+      "orphaned_steps": [],
+      "graph_llm_output": {
+        "think": "The main task is to prepare the room for a video call in 5 minutes. The room needs to be well-lit, the desk tidy, and a drink delivered. There are several duplicate tasks, such as tidying the desk and turning on the light. R5 and R6 are already in the bedroom and can handle these tasks efficiently. The drink delivery requests overlap, so we need to choose the most efficient one. R2 and R3 can also turn on the light, but R5 and R6 are already in the room, making them better choices for this task.",
+        "states": [
+          {
+            "part": "the room is well-lit",
+            "state": "light on in the bedroom",
+            "by": [
+              "r5_s2"
+            ],
+            "also_by": [
+              "r6_s2",
+              "r2_s1",
+              "r3_s1"
+            ]
+          },
+          {
+            "part": "the desk is tidy and presentable",
+            "state": "desk tidy in the bedroom",
+            "by": [
+              "r5_s1"
+            ],
+            "also_by": [
+              "r6_s1"
+            ]
+          },
+          {
+            "part": "bring me something to drink",
+            "state": "drink on the desk in the bedroom",
+            "by": [
+              "r1_s1",
+              "r1_s3",
+              "r5_s3",
+              "r6_s6"
+            ],
+            "also_by": [
+              "r1_s1",
+              "r1_s3",
+              "r6_s3",
+              "r6_s6"
+            ]
+          }
+        ],
+        "same_work": [
+          {
+            "steps": [
+              "r5_s1",
+              "r6_s1"
+            ],
+            "keep": "r5_s1",
+            "what": "tidy the desk"
+          },
+          {
+            "steps": [
+              "r5_s2",
+              "r6_s2",
+              "r2_s1",
+              "r3_s1"
+            ],
+            "keep": "r5_s2",
+            "what": "turn on the light"
+          },
+          {
+            "steps": [
+              "r4_s2",
+              "r5_s3",
+              "r6_s3"
+            ],
+            "keep": "r5_s3",
+            "what": "bring drink to the bedroom"
+          }
+        ],
+        "choices": [
+          {
+            "request": "r1_s2",
+            "edge": "r5_s4->r1_s2",
+            "reason": "R5 is already in the bedroom and can efficiently bring the drink from the kitchen."
+          },
+          {
+            "request": "r4_s1",
+            "edge": null,
+            "reason": "No available robot can pour the drink as R4 requested."
+          },
+          {
+            "request": "r4_s1",
+            "edge": null,
+            "reason": "constraint: No robot can pour the drink as R4 requested."
+          }
+        ],
+        "drops": [
+          {
+            "step": "r6_s1",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s1",
+            "why": "R5 already tidies the desk."
+          },
+          {
+            "step": "r6_s2",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s2",
+            "why": "R5 already turns on the lamp."
+          },
+          {
+            "step": "r2_s1",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s2",
+            "why": "R5 already turns on the lamp."
+          },
+          {
+            "step": "r3_s1",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s2",
+            "why": "R5 already turns on the lamp."
+          },
+          {
+            "step": "r4_s1",
+            "reason": "constraint",
+            "duplicate_of": null,
+            "why": "No robot can pour the drink as R4 requested."
+          },
+          {
+            "step": "r6_s3",
+            "reason": "duplicate",
+            "duplicate_of": "r5_s3",
+            "why": "R5 already handles bringing the drink to the bedroom."
+          }
+        ],
+        "orders": []
+      },
+      "analysis": {
+        "requests": [
+          {
+            "request": {
+              "id": "r1_s2",
+              "robot": "R1",
+              "type": "ASK_HELP",
+              "text": "bring the glass to the bedroom",
+              "room": "kitchen",
+              "condition": "mobile robot able to grasp and carry the glass"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s4->r1_s2",
+                "provider": {
+                  "id": "r2_s4",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring the glass to the bedroom",
+                  "room": "kitchen",
+                  "item": "glass",
+                  "target": "R1",
+                  "source": "R1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 7.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R2: I am mobile and can carry the glass from the kitchen to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 1.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r3_s2->r1_s2",
+                "provider": {
+                  "id": "r3_s2",
+                  "robot": "R3",
+                  "type": "HELP",
+                  "text": "bring the glass to the bedroom",
+                  "room": "kitchen",
+                  "item": "glass",
+                  "target": "R1",
+                  "source": "R1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R3: I can move to the kitchen, pick up the glass, and bring it to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 1.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r4_s3->r1_s2",
+                "provider": {
+                  "id": "r4_s3",
+                  "robot": "R4",
+                  "type": "HELP",
+                  "text": "pass the glass from the kitchen to the bedroom",
+                  "room": "kitchen",
+                  "item": "glass",
+                  "target": "R1",
+                  "source": "R1",
+                  "note": "type PASS read as HELP",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 2.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R4: I am mobile and can carry the glass from the kitchen to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 1.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r5_s4->r1_s2",
+                "provider": {
+                  "id": "r5_s4",
+                  "robot": "R5",
+                  "type": "HELP",
+                  "text": "bring the glass to the bedroom",
+                  "room": "kitchen",
+                  "item": "glass",
+                  "target": "R1",
+                  "source": "R1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 4.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R5: I can move to the kitchen to pick up the glass and bring it to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 1.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r6_s4->r1_s2",
+                "provider": {
+                  "id": "r6_s4",
+                  "robot": "R6",
+                  "type": "HELP",
+                  "text": "bring the glass to the bedroom",
+                  "room": "kitchen",
+                  "item": "glass",
+                  "target": "R1",
+                  "source": "R1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R6: I can move to the kitchen and carry the glass to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 1.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r1_s2"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R1",
+              "index": 1,
+              "text": "Pass the drink to a mobile robot."
+            }
+          },
+          {
+            "request": {
+              "id": "r2_s2",
+              "robot": "R2",
+              "type": "RECEIVE",
+              "text": "receive the drink from R1",
+              "room": "kitchen",
+              "item": "drink",
+              "target": "R1",
+              "enables": "r2_s3"
+            },
+            "candidates": [
+              {
+                "edge": "r1_s3->r2_s2",
+                "provider": {
+                  "id": "r1_s3",
+                  "robot": "R1",
+                  "type": "PASS",
+                  "text": "pass the drink to R2",
+                  "room": "kitchen",
+                  "item": "drink",
+                  "target": "R2",
+                  "after": "r1_s1",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "mutual",
+                "provider_robot_ends": 2.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R1: I have poured the drink into the glass and can pass it to R2 in the kitchen."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 2.0,
+                "request_starts_at": 2.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r2_s2",
+              "r2_s3"
+            ],
+            "affected": [
+              "r2_s5",
+              "r2_s6",
+              "r2_s7"
+            ],
+            "serves_goal": {
+              "robot": "R2",
+              "index": 1,
+              "text": "deliver a drink to the bedroom"
+            }
+          },
+          {
+            "request": {
+              "id": "r4_s1",
+              "robot": "R4",
+              "type": "ASK_HELP",
+              "text": "pour a drink into the glass in the kitchen",
+              "room": "bathroom",
+              "condition": "robot with pouring capability"
+            },
+            "candidates": [],
+            "if_unserved": [
+              "r4_s1"
+            ],
+            "affected": [],
+            "serves_goal": null
+          },
+          {
+            "request": {
+              "id": "r4_s2",
+              "robot": "R4",
+              "type": "ASK_HELP",
+              "text": "bring the drink from the kitchen to the bedroom",
+              "room": "bathroom",
+              "condition": "mobile robot able to carry the drink"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s5->r4_s2",
+                "provider": {
+                  "id": "r2_s5",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring the drink from the kitchen to the bedroom",
+                  "room": "bathroom",
+                  "item": "drink",
+                  "target": "R4",
+                  "after": "r2_s3",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 7.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R2: I am mobile and can carry the drink from the kitchen to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 5.0,
+                "request_starts_at": 5.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r3_s3->r4_s2",
+                "provider": {
+                  "id": "r3_s3",
+                  "robot": "R3",
+                  "type": "HELP",
+                  "text": "bring the drink from the kitchen to the bedroom",
+                  "room": "bathroom",
+                  "item": "drink",
+                  "target": "R4",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R3: I can move to the kitchen, pick up the drink, and bring it to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 2.0,
+                "request_starts_at": 2.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r5_s5->r4_s2",
+                "provider": {
+                  "id": "r5_s5",
+                  "robot": "R5",
+                  "type": "HELP",
+                  "text": "bring the drink from the kitchen to the bedroom",
+                  "room": "bathroom",
+                  "item": "drink",
+                  "target": "R4",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 4.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R5: I can fetch the drink from the kitchen and bring it to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 2.0,
+                "request_starts_at": 2.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r6_s5->r4_s2",
+                "provider": {
+                  "id": "r6_s5",
+                  "robot": "R6",
+                  "type": "HELP",
+                  "text": "bring the drink from the kitchen to the bedroom",
+                  "room": "bathroom",
+                  "item": "drink",
+                  "target": "R4",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R6: I can carry the drink from the kitchen to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 2.0,
+                "request_starts_at": 2.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r4_s2"
+            ],
+            "affected": [],
+            "serves_goal": null
+          },
+          {
+            "request": {
+              "id": "r5_s3",
+              "robot": "R5",
+              "type": "ASK_HELP",
+              "text": "bring a drink to the bedroom and place it on the desk",
+              "room": "bedroom",
+              "condition": "mobile robot able to bring drink"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s6->r5_s3",
+                "provider": {
+                  "id": "r2_s6",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring a drink to the bedroom and place it on the desk",
+                  "room": "bedroom",
+                  "item": "drink",
+                  "target": "R5",
+                  "after": "r2_s3",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 7.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R2: I am mobile and can carry the drink to the bedroom and place it on the desk."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 6.0,
+                "request_starts_at": 6.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r3_s4->r5_s3",
+                "provider": {
+                  "id": "r3_s4",
+                  "robot": "R3",
+                  "type": "HELP",
+                  "text": "bring a drink to the bedroom and place it on the desk",
+                  "room": "bedroom",
+                  "item": "drink",
+                  "target": "R5",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R3: I can move to the kitchen, pick up the drink, and place it on the desk in the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 3.0,
+                "request_starts_at": 4.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r6_s6->r5_s3",
+                "provider": {
+                  "id": "r6_s6",
+                  "robot": "R6",
+                  "type": "HELP",
+                  "text": "bring a drink to the bedroom and place it on the desk",
+                  "room": "bedroom",
+                  "item": "drink",
+                  "target": "R5",
+                  "after": "r6_s1",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 5.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R6: I can carry the drink to the bedroom and place it on the desk."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 4.0,
+                "request_starts_at": 4.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r5_s3"
+            ],
+            "affected": [],
+            "serves_goal": null
+          },
+          {
+            "request": {
+              "id": "r6_s3",
+              "robot": "R6",
+              "type": "ASK_HELP",
+              "text": "bring a drink to the bedroom",
+              "room": "bedroom",
+              "condition": "mobile robot able to bring drink"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s7->r6_s3",
+                "provider": {
+                  "id": "r2_s7",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring a drink to the bedroom",
+                  "room": "bedroom",
+                  "item": "drink",
+                  "target": "R6",
+                  "after": "r2_s3",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 7.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R2: I am mobile and can carry the drink to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 7.0,
+                "request_starts_at": 7.0,
+                "also_candidate_for": []
+              },
+              {
+                "edge": "r3_s5->r6_s3",
+                "provider": {
+                  "id": "r3_s5",
+                  "robot": "R3",
+                  "type": "HELP",
+                  "text": "bring a drink to the bedroom",
+                  "room": "bedroom",
+                  "item": "drink",
+                  "target": "R6",
+                  "source": "r1_s1",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 6.0,
+                "plan_ends": 7.0,
+                "reasons": [
+                  "R3: I can move to the kitchen, pick up the drink, and bring it to the bedroom."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 4.0,
+                "request_starts_at": 5.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r6_s3"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R6",
+              "index": 0,
+              "text": "The desk is tidy and presentable."
+            }
+          }
+        ],
+        "unlinked_offers": [],
+        "conflicts": [],
+        "load": {
+          "R1": {
+            "steps": 3,
+            "candidate_links_as_provider": 1,
+            "ends_at_without_links": 2.0
+          },
+          "R2": {
+            "steps": 7,
+            "candidate_links_as_provider": 4,
+            "ends_at_without_links": 7.0
+          },
+          "R3": {
+            "steps": 5,
+            "candidate_links_as_provider": 4,
+            "ends_at_without_links": 5.0
+          },
+          "R4": {
+            "steps": 3,
+            "candidate_links_as_provider": 1,
+            "ends_at_without_links": 1.0
+          },
+          "R5": {
+            "steps": 5,
+            "candidate_links_as_provider": 2,
+            "ends_at_without_links": 4.0
+          },
+          "R6": {
+            "steps": 6,
+            "candidate_links_as_provider": 3,
+            "ends_at_without_links": 5.0
+          }
+        }
+      },
+      "capability_flags": [],
+      "orphan_pickups": [],
+      "need_from_others_coverage": [
+        {
+          "need": "turn_on light",
+          "robots": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r5_s2"
+          ]
+        },
+        {
+          "need": "tidy desk",
+          "robots": [
+            "R1",
+            "R2",
+            "R3",
+            "R4"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r2_s6",
+            "r5_s1"
+          ]
+        },
+        {
+          "need": "clean desk",
+          "robots": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r2_s6"
+          ]
+        },
+        {
+          "need": "bring drink",
+          "robots": [
+            "R1",
+            "R2",
+            "R3",
+            "R4",
+            "R5",
+            "R6"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r1_s3",
+            "r2_s6",
+            "r5_s3"
+          ]
+        },
+        {
+          "need": "tidy background",
+          "robots": [
+            "R3",
+            "R4"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "turn_on lights",
+          "robots": [
+            "R4"
+          ],
+          "stepped": true,
+          "served": true,
+          "evidence": [
+            "r5_s2"
+          ]
+        }
+      ],
+      "task_coverage": [
+        {
+          "part": "the room is well-lit",
+          "state": "light on in the bedroom",
+          "status": "covered",
+          "evidence": [
+            "r5_s2"
+          ],
+          "lost_steps": []
+        },
+        {
+          "part": "the desk is tidy and presentable",
+          "state": "desk tidy in the bedroom",
+          "status": "covered",
+          "evidence": [
+            "r5_s1"
+          ],
+          "lost_steps": []
+        },
+        {
+          "part": "bring me something to drink",
+          "state": "drink on the desk in the bedroom",
+          "status": "broken",
+          "evidence": [
+            "r1_s1",
+            "r1_s3",
+            "r5_s3"
+          ],
+          "lost_steps": [
+            {
+              "step": "r6_s6",
+              "why": "answer added in Stage 3, not chosen"
+            }
+          ]
+        }
+      ],
+      "collaboration_stats": {
+        "n_requests": 6,
+        "n_candidates_total": 15,
+        "n_candidates_by_request": {
+          "r1_s2": 5,
+          "r2_s2": 1,
+          "r4_s1": 0,
+          "r4_s2": 4,
+          "r5_s3": 3,
+          "r6_s3": 2
+        },
+        "n_duplicate_candidate_groups": 3,
+        "n_dropped_duplicate": 6,
+        "n_dropped_unneeded": 0,
+        "n_dropped_constraint": 0,
+        "n_capability_flags": 0,
+        "n_orphan_pickups": 0,
+        "n_needs_total": 6,
+        "n_needs_stepped": 5,
+        "n_needs_served": 5,
+        "task_parts_total": 3,
+        "task_parts_covered": 2,
+        "task_parts_lost": 1,
+        "task_parts_unplanned": 0,
+        "goal_coverage_before": {
+          "covered": 9,
+          "partial": 0,
+          "uncovered": 1
+        },
+        "goal_coverage_after": {
+          "covered": 5,
+          "partial": 0,
+          "uncovered": 5
+        },
+        "makespan_before_min": 7.0,
+        "makespan_after_min": 5.0
+      }
+    },
+    "metrics": {
+      "task_id": "task3_abstract",
+      "n_steps_stage2": 14,
+      "n_answer_steps": 15,
+      "n_requests_with_several_answers": 4,
+      "n_steps_final": 10,
+      "n_tidy_notes_stage2": 5,
+      "n_requests_stage2": 6,
+      "n_candidates": 15,
+      "n_proposals_rejected": 0,
+      "n_requests_no_proposal": 1,
+      "n_links_final": 3,
+      "n_transfer_links": 1,
+      "n_help_links": 2,
+      "links_by_graph_llm": 1,
+      "links_by_rule": 0,
+      "links_by_rule_fallback": 2,
+      "links_to_code_drafts": 0,
+      "n_code_drafts": 0,
+      "n_corrected_llm_outputs": 1,
+      "n_orphaned_steps": 0,
+      "n_orders": 0,
+      "n_unresolved_requests": 1,
+      "n_dropped_by_graph": 6,
+      "n_removed_cleanup": 13,
+      "n_rejected_llm_outputs": 1,
+      "n_violations": 0,
+      "task_parts_total": 3,
+      "task_parts_covered": 2,
+      "task_parts_lost": 1,
+      "task_parts_unplanned": 0,
+      "needs_total": 6,
+      "needs_served": 5,
+      "goals_total": 10,
+      "goals_covered": 5,
+      "goals_partial": 0,
+      "goals_uncovered": 5,
+      "makespan_min": 5.0,
+      "deadline": 5,
+      "deadline_ok": true,
+      "llm_calls": 19,
+      "prompt_tokens": 55922,
+      "completion_tokens": 3691,
+      "cost_usd": 0.1767,
+      "cost_krw": 247.4,
+      "config": {
+        "share_offers": true,
+        "use_edge_proposal": true,
+        "use_graph_llm": true
+      }
+    }
+  },
+  "llm_judge": null
+}

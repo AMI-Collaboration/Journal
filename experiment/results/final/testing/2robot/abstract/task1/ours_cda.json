@@ -1,0 +1,997 @@
+{
+  "method": "cda",
+  "task_n": "task1_abstract",
+  "raw_result": {
+    "task_n": "task1_abstract",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "I overslept and have to leave for work in 10 minutes. Pack something quick to eat and put it in the living room so I can grab it on the way out, and also gather the things I need for work and put them in the living room.",
+    "joint_plan_text": "### Joint Plan — task1_abstract  (about 6 min / deadline 10 min: OK)\n### Robots: R1:kitchen(fixed), R2:living_room(mobile)\n\n[t=0]\n- R1 [LOCAL] Slice the bread.\n\n[t=1]\n- R1 [LOCAL] Slice the tomato.\n\n[t=2]\n- R1 [LOCAL] Assemble the sandwich with the sliced bread and tomato.\n\n[t=3]\n- R1 [ASK_HELP] Ask for help to bring the sandwich to the living room.\n- R1 [PASS] Pass the sandwich to R2.\n- R2 [HELP] Go to the kitchen and bring the sandwich to the coffee table in the living room for R1.\n\n[t=4]\n- R2 [RECEIVE] Receive the prepared food from R1.\n\n[t=5]\n- R2 [LOCAL] Put the prepared food on the coffee table in the living room.\n\n### Provenance\n\nSteps (id, start-end min):\n- r1_s1 R1 [LOCAL] 0-1: slice the bread\n- r1_s2 R1 [LOCAL] 1-2: slice the tomato\n- r1_s3 R1 [LOCAL] 2-3: assemble the sandwich with the sliced bread and tomato\n- r1_s4 R1 [ASK_HELP] 3-3: bring the sandwich to the living room\n- r1_s5 R1 [PASS] 3-4: pass the sandwich to R2\n- r2_s4 R2 [HELP] 3-4: bring the sandwich to the coffee_table in the living_room\n- r2_s2 R2 [RECEIVE] 4-5: receive the prepared food from R1\n- r2_s3 R2 [LOCAL] 5-6: put the prepared food on the coffee_table in the living_room\n\nLinks:\n- r2_s4 -> r1_s4 (HELP; proposed by provider; decided by graph_llm)\n- r1_s5 -> r2_s2 (TRANSFER; proposed by provider; decided by graph_llm)\n\n### Report: task coverage (completed states of the TASK, re-checked on the final plan)\n- Prepare a sandwich for the quick meal -> sandwich on the coffee_table in the living_room: covered [r1_s1, r1_s2, r1_s3, r1_s4]\n\n### Report: robot goal coverage (each robot's self-declared goals; rule: an active step serves the goal)\n- R1.g0 Prepare a sandwich for the quick meal: covered [r1_s1, r1_s2, r1_s3, r1_s4]\n- R2.g0 Receive food from R1 and place it on the coffee_table in the living_room.: covered [r2_s2, r2_s3]\n\n### Team needs never served (no active step of any robot does these)\n- \"bring apple\" (needed by R1) — no robot ever planned it\n- \"bring cup\" (needed by R1) — no robot ever planned it\n- \"bring plate\" (needed by R1) — no robot ever planned it\n- \"bring fork\" (needed by R1) — no robot ever planned it\n- \"bring knife\" (needed by R1) — no robot ever planned it\n- \"bring food\" (needed by R2) — planned once, but no longer in the final plan\n- \"bring work_items\" (needed by R2) — no robot ever planned it\n\n### Dropped by the Graph LLM\n- R2 r2_s1 [ASK_HELP] prepare a quick meal and pass it to me in the kitchen — unneeded: R2's request to prepare a meal is unnecessary as R1 already prepares the sandwich.",
+    "offers": {
+      "R1": {
+        "agent": "R1",
+        "room": "kitchen",
+        "mobile": false,
+        "capability": "Gripper. CAN: PickupLightObject, SliceObject, PourObject, PassReceiveObject, OpenCloseObject, ToggleObject, CleanObject, CookObject. CANNOT: PickupHeavyObject, PushFurniture. This robot is FIXED IN PLACE and can never move to another room. To pass an item to another robot, that other robot must come to this robot's own room first.",
+        "can_do": [
+          "pick_up bread",
+          "pick_up tomato",
+          "pick_up egg",
+          "pick_up lettuce",
+          "slice bread",
+          "slice tomato",
+          "slice lettuce",
+          "cook egg",
+          "pass bread",
+          "pass tomato"
+        ],
+        "can_help": [],
+        "need_from_others": [
+          "bring apple",
+          "bring cup",
+          "bring plate",
+          "bring fork",
+          "bring knife"
+        ],
+        "has_items": [
+          "bread",
+          "tomato",
+          "egg",
+          "lettuce",
+          "pan",
+          "spatula"
+        ],
+        "see_items": [
+          "stove",
+          "microwave",
+          "salt_shaker",
+          "pepper_shaker",
+          "Cup",
+          "Plate",
+          "Apple",
+          "Fork",
+          "Knife",
+          "Spoon"
+        ],
+        "room_state": [
+          "The counter has bread, a tomato, an egg, and lettuce."
+        ],
+        "reasoning": "I need to prepare a quick meal and gather items for work, then ensure they are moved to the living room."
+      },
+      "R2": {
+        "agent": "R2",
+        "room": "living_room",
+        "mobile": true,
+        "capability": "Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.",
+        "can_do": [
+          "pick_up vase",
+          "pick_up sculpture",
+          "pick_up book",
+          "tidy shelf",
+          "tidy coffee_table",
+          "open cabinet",
+          "close cabinet",
+          "turn_on lamp",
+          "turn_off lamp",
+          "pass vase"
+        ],
+        "can_help": [
+          "pass book",
+          "pass sculpture"
+        ],
+        "need_from_others": [
+          "bring food",
+          "bring work_items"
+        ],
+        "has_items": [],
+        "see_items": [
+          "vase",
+          "sculpture",
+          "book",
+          "shelf",
+          "coffee_table",
+          "lamp",
+          "cabinet",
+          "chair",
+          "sofa"
+        ],
+        "room_state": [
+          "the room is tidy",
+          "the lights are on"
+        ],
+        "reasoning": "I can gather and organize the items visible in the living room, but I need help with preparing food and gathering work-related items not present here."
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "goals": [
+          "Prepare a sandwich for the quick meal"
+        ],
+        "steps": [
+          {
+            "id": "r1_s1",
+            "agent": "R1",
+            "type": "LOCAL",
+            "text": "slice the bread",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r1_s2",
+            "agent": "R1",
+            "type": "LOCAL",
+            "text": "slice the tomato",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r1_s3",
+            "agent": "R1",
+            "type": "LOCAL",
+            "text": "assemble the sandwich with the sliced bread and tomato",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r1_s4",
+            "agent": "R1",
+            "type": "ASK_HELP",
+            "text": "bring the sandwich to the living room",
+            "room": "kitchen",
+            "item": null,
+            "target": null,
+            "condition": "mobile robot able to grasp and carry the sandwich",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      },
+      "R2": {
+        "goals": [
+          "Receive food from R1 and place it on the coffee_table in the living_room."
+        ],
+        "steps": [
+          {
+            "id": "r2_s1",
+            "agent": "R2",
+            "type": "ASK_HELP",
+            "text": "prepare a quick meal and pass it to me in the kitchen",
+            "room": "living_room",
+            "item": null,
+            "target": null,
+            "condition": "fixed robot in the kitchen able to prepare and pass food",
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r2_s2",
+            "agent": "R2",
+            "type": "RECEIVE",
+            "text": "receive the prepared food from R1",
+            "room": "living_room",
+            "item": "prepared food",
+            "target": "R1",
+            "condition": null,
+            "enables": "r2_s3",
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          },
+          {
+            "id": "r2_s3",
+            "agent": "R2",
+            "type": "LOCAL",
+            "text": "put the prepared food on the coffee_table in the living_room",
+            "room": "living_room",
+            "item": null,
+            "target": null,
+            "condition": null,
+            "enables": null,
+            "after": null,
+            "source": null,
+            "note": "",
+            "serves": 0,
+            "origin": "plan",
+            "status": "active",
+            "status_reason": "",
+            "t_start": null,
+            "t_end": null
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "answers": {
+        "R1": {
+          "answers": [
+            {
+              "request": "r2_s2",
+              "step": {
+                "type": "PASS",
+                "text": "pass the sandwich to R2",
+                "item": "sandwich"
+              },
+              "source": "r1_s3",
+              "after": "r1_s3",
+              "reason": "I prepared the sandwich and can pass it to R2 in the kitchen."
+            }
+          ]
+        },
+        "R2": {
+          "answers": [
+            {
+              "request": "r1_s4",
+              "step": {
+                "type": "HELP",
+                "text": "bring the sandwich to the coffee_table in the living_room",
+                "item": "sandwich"
+              },
+              "source": "r1_s3",
+              "after": null,
+              "reason": "I am mobile and can carry the sandwich from the kitchen to the living room."
+            }
+          ]
+        }
+      },
+      "rejected": [],
+      "added_steps": [
+        {
+          "by": "R1",
+          "step": "r1_s5",
+          "type": "PASS",
+          "text": "pass the sandwich to R2",
+          "for": "r2_s2",
+          "kappa": "mutual",
+          "item": "sandwich",
+          "source": "r1_s3"
+        },
+        {
+          "by": "R2",
+          "step": "r2_s4",
+          "type": "HELP",
+          "text": "bring the sandwich to the coffee_table in the living_room",
+          "for": "r1_s4",
+          "kappa": "provider-only",
+          "item": "sandwich",
+          "source": "r1_s3"
+        }
+      ],
+      "no_proposal": [
+        {
+          "request": "r2_s1",
+          "robot": "R2",
+          "type": "ASK_HELP",
+          "text": "prepare a quick meal and pass it to me in the kitchen"
+        }
+      ],
+      "code_drafts": [],
+      "candidates_considered": {
+        "r1_s4": [
+          "R2"
+        ],
+        "r2_s1": [],
+        "r2_s2": [
+          "R1"
+        ]
+      }
+    },
+    "graph": {
+      "nodes": {
+        "r1_s1": {
+          "id": "r1_s1",
+          "agent": "R1",
+          "type": "LOCAL",
+          "text": "slice the bread",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 0.0,
+          "t_end": 1.0
+        },
+        "r1_s2": {
+          "id": "r1_s2",
+          "agent": "R1",
+          "type": "LOCAL",
+          "text": "slice the tomato",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 1.0,
+          "t_end": 2.0
+        },
+        "r1_s3": {
+          "id": "r1_s3",
+          "agent": "R1",
+          "type": "LOCAL",
+          "text": "assemble the sandwich with the sliced bread and tomato",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 2.0,
+          "t_end": 3.0
+        },
+        "r1_s4": {
+          "id": "r1_s4",
+          "agent": "R1",
+          "type": "ASK_HELP",
+          "text": "bring the sandwich to the living room",
+          "room": "kitchen",
+          "item": null,
+          "target": null,
+          "condition": "mobile robot able to grasp and carry the sandwich",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 3.0,
+          "t_end": 3.0
+        },
+        "r1_s5": {
+          "id": "r1_s5",
+          "agent": "R1",
+          "type": "PASS",
+          "text": "pass the sandwich to R2",
+          "room": "kitchen",
+          "item": "sandwich",
+          "target": "R2",
+          "condition": null,
+          "enables": null,
+          "after": "r1_s3",
+          "source": "r1_s3",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 3.0,
+          "t_end": 4.0
+        },
+        "r2_s1": {
+          "id": "r2_s1",
+          "agent": "R2",
+          "type": "ASK_HELP",
+          "text": "prepare a quick meal and pass it to me in the kitchen",
+          "room": "living_room",
+          "item": null,
+          "target": null,
+          "condition": "fixed robot in the kitchen able to prepare and pass food",
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "dropped",
+          "status_reason": "unneeded: R2's request to prepare a meal is unnecessary as R1 already prepares the sandwich.",
+          "t_start": null,
+          "t_end": null
+        },
+        "r2_s2": {
+          "id": "r2_s2",
+          "agent": "R2",
+          "type": "RECEIVE",
+          "text": "receive the prepared food from R1",
+          "room": "living_room",
+          "item": "prepared food",
+          "target": "R1",
+          "condition": null,
+          "enables": "r2_s3",
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 4.0,
+          "t_end": 5.0
+        },
+        "r2_s3": {
+          "id": "r2_s3",
+          "agent": "R2",
+          "type": "LOCAL",
+          "text": "put the prepared food on the coffee_table in the living_room",
+          "room": "living_room",
+          "item": null,
+          "target": null,
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": null,
+          "note": "",
+          "serves": 0,
+          "origin": "plan",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 5.0,
+          "t_end": 6.0
+        },
+        "r2_s4": {
+          "id": "r2_s4",
+          "agent": "R2",
+          "type": "HELP",
+          "text": "bring the sandwich to the coffee_table in the living_room",
+          "room": "kitchen",
+          "item": "sandwich",
+          "target": "R1",
+          "condition": null,
+          "enables": null,
+          "after": null,
+          "source": "r1_s3",
+          "note": "",
+          "serves": null,
+          "origin": "stage3",
+          "status": "active",
+          "status_reason": "",
+          "t_start": 3.0,
+          "t_end": 4.0
+        }
+      },
+      "order": {
+        "R1": [
+          "r1_s1",
+          "r1_s2",
+          "r1_s3",
+          "r1_s4",
+          "r1_s5"
+        ],
+        "R2": [
+          "r2_s1",
+          "r2_s2",
+          "r2_s3",
+          "r2_s4"
+        ]
+      },
+      "candidates": [
+        {
+          "edge": "r1_s5->r2_s2",
+          "kind": "TRANSFER",
+          "proposed_by": "provider",
+          "kappa": "mutual",
+          "reasons": [
+            "R1: I prepared the sandwich and can pass it to R2 in the kitchen."
+          ]
+        },
+        {
+          "edge": "r2_s4->r1_s4",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "reasons": [
+            "R2: I am mobile and can carry the sandwich from the kitchen to the living room."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "edge": "r2_s4->r1_s4",
+          "kind": "HELP",
+          "proposed_by": "provider",
+          "kappa": "provider-only",
+          "decided_by": "graph_llm"
+        },
+        {
+          "edge": "r1_s5->r2_s2",
+          "kind": "TRANSFER",
+          "proposed_by": "provider",
+          "kappa": "mutual",
+          "decided_by": "graph_llm"
+        }
+      ],
+      "orders": []
+    },
+    "report": {
+      "decisions": [
+        {
+          "request": "r1_s4",
+          "edge": "r2_s4->r1_s4",
+          "decided_by": "graph_llm",
+          "proposed_by": "provider",
+          "reason": "R2 can help bring the sandwich to the living room, fulfilling the task requirement."
+        },
+        {
+          "request": "r2_s2",
+          "edge": "r1_s5->r2_s2",
+          "decided_by": "graph_llm",
+          "proposed_by": "provider",
+          "reason": "R1 can pass the sandwich to R2, allowing R2 to complete the task by placing it on the coffee_table."
+        }
+      ],
+      "unresolved_requests": [],
+      "rejected_llm_outputs": [],
+      "dropped": [
+        {
+          "step": "r2_s1",
+          "robot": "R2",
+          "type": "ASK_HELP",
+          "text": "prepare a quick meal and pass it to me in the kitchen",
+          "why": "unneeded: R2's request to prepare a meal is unnecessary as R1 already prepares the sandwich."
+        }
+      ],
+      "orders": [],
+      "removed": [],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "Prepare a sandwich for the quick meal",
+          "status": "covered",
+          "evidence": [
+            "r1_s1",
+            "r1_s2",
+            "r1_s3",
+            "r1_s4"
+          ],
+          "cause": "",
+          "by": "rule"
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "Receive food from R1 and place it on the coffee_table in the living_room.",
+          "status": "covered",
+          "evidence": [
+            "r2_s2",
+            "r2_s3"
+          ],
+          "cause": "",
+          "by": "rule"
+        }
+      ],
+      "violations": [],
+      "makespan_min": 6.0,
+      "deadline_min": 10,
+      "graph_input": "ROBOTS AND STEPS\nR1 (kitchen, FIXED) — 4 own steps, answered 1 requests | Gripper. CAN: PickupLightObject, SliceObject, PourObject, PassReceiveObject, OpenCloseObject, ToggleObject, CleanObject, CookObject. CANNOT: PickupHeavyObject, PushFurniture. This robot is FIXED IN PLACE and can never move to another room. To pass an item to another robot, that other robot must come to this robot's own room first.\n  room state (seen): The counter has bread, a tomato, an egg, and lettuce.\n  goals: [0] Prepare a sandwich for the quick meal\n  r1_s1 LOCAL    slice the bread\n  r1_s2 LOCAL    slice the tomato\n  r1_s3 LOCAL    assemble the sandwich with the sliced bread and tomato\n  r1_s4 ASK_HELP bring the sandwich to the living room  (helper must: mobile robot able to grasp and carry the sandwich)\n      answer r2_s4 by R2 [HELP] (provider-only; travels from the living room) with sandwich (from r1_s3): bring the sandwich to the coffee_table in the living_room  (R2 ends 4 min, plan 4 min)\n      if unserved, removed: r1_s4 | serves goal: R1.g0 Prepare a sandwich for the quick meal\nR2 (living_room, mobile) — 3 own steps, answered 1 requests | Mobile_Light. CAN: PickupLightObject, PassReceiveObject, ToggleObject, OpenCloseObject. CANNOT: PickupHeavyObject, PushFurniture, SliceObject, PourObject.\n  room state (seen): the room is tidy; the lights are on\n  goals: [0] Receive food from R1 and place it on the coffee_table in the living_room.\n  r2_s1 ASK_HELP prepare a quick meal and pass it to me in the kitchen  (helper must: fixed robot in the kitchen able to prepare and pass food)\n      answers: none\n      if unserved, removed: r2_s1 | serves goal: R2.g0 Receive food from R1 and place it on the coffee_table in the living_room.\n  r2_s2 RECEIVE  prepared food <- R1 | receive the prepared food from R1\n      answer r1_s5 by R1 [PASS] (mutual; travels from the kitchen) sandwich -> R2 (from r1_s3): pass the sandwich to R2  (R1 ends 4 min, plan 6 min)\n      if unserved, removed: r2_s2, r2_s3 | serves goal: R2.g0 Receive food from R1 and place it on the coffee_table in the living_room.\n  r2_s3 LOCAL    put the prepared food on the coffee_table in the living_room\n\nGRAPH SUMMARY (if every valid candidate were used)\n  ends at: R1 4 min, R2 6 min | makespan 6 / deadline 10 min\n  longest chain: r1_s1 -> r1_s2 -> r1_s3 -> r1_s5 -> r2_s2 -> r2_s3\n  objects in several steps: none\n  POSSIBLY THE SAME WORK (the same object in steps of different robots; check them for question 0): none",
+      "same_work": [],
+      "same_work_still_active": [],
+      "duplicate_without_order": [],
+      "ignored_llm_outputs": [
+        {
+          "output": {
+            "request": "r2_s1",
+            "edge": null,
+            "reason": "No robot can fulfill this request since R1 is fixed in the kitchen and cannot move to the living room."
+          },
+          "why": "r2_s1 was dropped in the same answer"
+        }
+      ],
+      "corrected_llm_outputs": [],
+      "orphaned_steps": [],
+      "graph_llm_output": {
+        "think": "R1 is fixed in the kitchen and can prepare the sandwich but needs R2 to bring it to the living room. R2's request to prepare a meal is unanswerable, but R1's sandwich preparation can fulfill the task. R2 can help by transporting the sandwich. The main focus is on ensuring that the sandwich is delivered to the living room, as R2 is already there.",
+        "states": [
+          {
+            "part": "Prepare a sandwich for the quick meal",
+            "state": "sandwich on the coffee_table in the living_room",
+            "by": [
+              "r1_s1",
+              "r1_s2",
+              "r1_s3",
+              "r1_s4"
+            ],
+            "also_by": []
+          }
+        ],
+        "same_work": [],
+        "choices": [
+          {
+            "request": "r1_s4",
+            "edge": "r2_s4->r1_s4",
+            "reason": "R2 can help bring the sandwich to the living room, fulfilling the task requirement."
+          },
+          {
+            "request": "r2_s1",
+            "edge": null,
+            "reason": "No robot can fulfill this request since R1 is fixed in the kitchen and cannot move to the living room."
+          },
+          {
+            "request": "r2_s2",
+            "edge": "r1_s5->r2_s2",
+            "reason": "R1 can pass the sandwich to R2, allowing R2 to complete the task by placing it on the coffee_table."
+          }
+        ],
+        "drops": [
+          {
+            "step": "r2_s1",
+            "reason": "unneeded",
+            "duplicate_of": null,
+            "why": "R2's request to prepare a meal is unnecessary as R1 already prepares the sandwich."
+          }
+        ],
+        "orders": []
+      },
+      "analysis": {
+        "requests": [
+          {
+            "request": {
+              "id": "r1_s4",
+              "robot": "R1",
+              "type": "ASK_HELP",
+              "text": "bring the sandwich to the living room",
+              "room": "kitchen",
+              "condition": "mobile robot able to grasp and carry the sandwich"
+            },
+            "candidates": [
+              {
+                "edge": "r2_s4->r1_s4",
+                "provider": {
+                  "id": "r2_s4",
+                  "robot": "R2",
+                  "type": "HELP",
+                  "text": "bring the sandwich to the coffee_table in the living_room",
+                  "room": "kitchen",
+                  "item": "sandwich",
+                  "target": "R1",
+                  "source": "r1_s3",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "provider-only",
+                "provider_robot_ends": 4.0,
+                "plan_ends": 4.0,
+                "reasons": [
+                  "R2: I am mobile and can carry the sandwich from the kitchen to the living room."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 1.0,
+                "request_starts_at": 3.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r1_s4"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R1",
+              "index": 0,
+              "text": "Prepare a sandwich for the quick meal"
+            }
+          },
+          {
+            "request": {
+              "id": "r2_s1",
+              "robot": "R2",
+              "type": "ASK_HELP",
+              "text": "prepare a quick meal and pass it to me in the kitchen",
+              "room": "living_room",
+              "condition": "fixed robot in the kitchen able to prepare and pass food"
+            },
+            "candidates": [],
+            "if_unserved": [
+              "r2_s1"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R2",
+              "index": 0,
+              "text": "Receive food from R1 and place it on the coffee_table in the living_room."
+            }
+          },
+          {
+            "request": {
+              "id": "r2_s2",
+              "robot": "R2",
+              "type": "RECEIVE",
+              "text": "receive the prepared food from R1",
+              "room": "living_room",
+              "item": "prepared food",
+              "target": "R1",
+              "enables": "r2_s3"
+            },
+            "candidates": [
+              {
+                "edge": "r1_s5->r2_s2",
+                "provider": {
+                  "id": "r1_s5",
+                  "robot": "R1",
+                  "type": "PASS",
+                  "text": "pass the sandwich to R2",
+                  "room": "kitchen",
+                  "item": "sandwich",
+                  "target": "R2",
+                  "after": "r1_s3",
+                  "source": "r1_s3",
+                  "origin": "added in Stage 3"
+                },
+                "proposed_by": "provider",
+                "kappa": "mutual",
+                "provider_robot_ends": 4.0,
+                "plan_ends": 6.0,
+                "reasons": [
+                  "R1: I prepared the sandwich and can pass it to R2 in the kitchen."
+                ],
+                "body_ok": true,
+                "creates_cycle": false,
+                "provider_ends_at": 4.0,
+                "request_starts_at": 4.0,
+                "also_candidate_for": []
+              }
+            ],
+            "if_unserved": [
+              "r2_s2",
+              "r2_s3"
+            ],
+            "affected": [],
+            "serves_goal": {
+              "robot": "R2",
+              "index": 0,
+              "text": "Receive food from R1 and place it on the coffee_table in the living_room."
+            }
+          }
+        ],
+        "unlinked_offers": [],
+        "conflicts": [],
+        "load": {
+          "R1": {
+            "steps": 5,
+            "candidate_links_as_provider": 1,
+            "ends_at_without_links": 4.0
+          },
+          "R2": {
+            "steps": 4,
+            "candidate_links_as_provider": 1,
+            "ends_at_without_links": 3.0
+          }
+        }
+      },
+      "capability_flags": [],
+      "orphan_pickups": [],
+      "need_from_others_coverage": [
+        {
+          "need": "bring apple",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring cup",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring plate",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring fork",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring knife",
+          "robots": [
+            "R1"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring food",
+          "robots": [
+            "R2"
+          ],
+          "stepped": true,
+          "served": false,
+          "evidence": []
+        },
+        {
+          "need": "bring work_items",
+          "robots": [
+            "R2"
+          ],
+          "stepped": false,
+          "served": false,
+          "evidence": []
+        }
+      ],
+      "task_coverage": [
+        {
+          "part": "Prepare a sandwich for the quick meal",
+          "state": "sandwich on the coffee_table in the living_room",
+          "status": "covered",
+          "evidence": [
+            "r1_s1",
+            "r1_s2",
+            "r1_s3",
+            "r1_s4"
+          ],
+          "lost_steps": []
+        }
+      ],
+      "collaboration_stats": {
+        "n_requests": 3,
+        "n_candidates_total": 2,
+        "n_candidates_by_request": {
+          "r1_s4": 1,
+          "r2_s1": 0,
+          "r2_s2": 1
+        },
+        "n_duplicate_candidate_groups": 0,
+        "n_dropped_duplicate": 0,
+        "n_dropped_unneeded": 1,
+        "n_dropped_constraint": 0,
+        "n_capability_flags": 0,
+        "n_orphan_pickups": 0,
+        "n_needs_total": 7,
+        "n_needs_stepped": 1,
+        "n_needs_served": 0,
+        "task_parts_total": 1,
+        "task_parts_covered": 1,
+        "task_parts_lost": 0,
+        "task_parts_unplanned": 0,
+        "goal_coverage_before": {
+          "covered": 2,
+          "partial": 0,
+          "uncovered": 0
+        },
+        "goal_coverage_after": {
+          "covered": 2,
+          "partial": 0,
+          "uncovered": 0
+        },
+        "makespan_before_min": 4.0,
+        "makespan_after_min": 6.0
+      }
+    },
+    "metrics": {
+      "task_id": "task1_abstract",
+      "n_steps_stage2": 7,
+      "n_answer_steps": 2,
+      "n_requests_with_several_answers": 0,
+      "n_steps_final": 8,
+      "n_tidy_notes_stage2": 1,
+      "n_requests_stage2": 3,
+      "n_candidates": 2,
+      "n_proposals_rejected": 0,
+      "n_requests_no_proposal": 1,
+      "n_links_final": 2,
+      "n_transfer_links": 1,
+      "n_help_links": 1,
+      "links_by_graph_llm": 2,
+      "links_by_rule": 0,
+      "links_by_rule_fallback": 0,
+      "links_to_code_drafts": 0,
+      "n_code_drafts": 0,
+      "n_corrected_llm_outputs": 0,
+      "n_orphaned_steps": 0,
+      "n_orders": 0,
+      "n_unresolved_requests": 0,
+      "n_dropped_by_graph": 1,
+      "n_removed_cleanup": 0,
+      "n_rejected_llm_outputs": 0,
+      "n_violations": 0,
+      "task_parts_total": 1,
+      "task_parts_covered": 1,
+      "task_parts_lost": 0,
+      "task_parts_unplanned": 0,
+      "needs_total": 7,
+      "needs_served": 0,
+      "goals_total": 2,
+      "goals_covered": 2,
+      "goals_partial": 0,
+      "goals_uncovered": 0,
+      "makespan_min": 6.0,
+      "deadline": 10,
+      "deadline_ok": true,
+      "llm_calls": 7,
+      "prompt_tokens": 15887,
+      "completion_tokens": 1218,
+      "cost_usd": 0.0519,
+      "cost_krw": 72.7,
+      "config": {
+        "share_offers": true,
+        "use_edge_proposal": true,
+        "use_graph_llm": true
+      }
+    }
+  },
+  "llm_judge": null
+}
