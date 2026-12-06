@@ -9,8 +9,9 @@ Ablations (paper)
                                                    and the Graph LLM chooses centrally
     use_graph_llm=False      "no graph reasoning"  rules only: first valid answer per request
 
-CLI:
-    python -m CDA_stage.pipeline --task task.json --model gpt-4o
+Run (the folder name has a hyphen, so it is not importable as a normal package):
+    python experiment/run_cda1129.py ...      (loads this folder via importlib)
+    main() below is only usable when this folder is loaded as a package (e.g. copied to CDA_stage).
 Notebook (event loop already running):
     res = await run_pipeline(cfg, llm)
 """

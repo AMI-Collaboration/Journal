@@ -396,8 +396,9 @@ def tidy(raw_steps, agent: str, goals: list[str], cfg: TaskConfig,
     deletion, semantic request deletion, regeneration or task repair.
     Removed: invalid types, empty steps, RECEIVE without item or an existing target robot, and
     LOCAL steps with an explicit physical contradiction (_hard_conflict).
-    Kept with a note: invalid serves/enables are cleared (a request without enables is consumed by
-    the robot's next LOCAL in Stage 4), so a mis-indexed collaboration request is not lost.
+    Kept with a note: invalid serves/enables are cleared, so a mis-indexed collaboration request is
+    not lost. In Stage 4 (PlanGraph.need_of) a request without enables is waited for by the robot's
+    next LOCAL step that shares an object word with it; if none does, no step waits for it.
     Goals are never removed here: downstream coverage checks need to see them.
     """
     me = cfg.agent(agent)
@@ -460,10 +461,10 @@ def tidy(raw_steps, agent: str, goals: list[str], cfg: TaskConfig,
         en = s["enables"]
         valid = en is not None and en > s["_i"] and en in local_indices
         if en is not None and not valid:
-            note(s["_i"], "cleared enables", "not a surviving later LOCAL; request retained, its robot's next LOCAL waits for it", s["text"])
+            note(s["_i"], "cleared enables", "not a surviving later LOCAL; request retained, its robot's next LOCAL about the same object waits for it", s["text"])
             s["enables"] = None
         elif s["type"] == RECEIVE and en is None:
-            note(s["_i"], "unlinked RECEIVE", "no enables; request retained, its robot's next LOCAL waits for it", s["text"])
+            note(s["_i"], "unlinked RECEIVE", "no enables; request retained, its robot's next LOCAL about the same object waits for it", s["text"])
         out.append(s)
     supported = {s["serves"] for s in out if s["serves"] is not None}
     for i, goal in enumerate(goals):

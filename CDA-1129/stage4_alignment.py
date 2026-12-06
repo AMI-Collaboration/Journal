@@ -180,7 +180,8 @@ class PlanGraph:
     # A robot does one step at a time. Only these dependencies make a step wait:
     #   - a robot's LOCAL steps keep the order it wrote them in
     #   - an ASK_HELP comes after the robot's LOCAL step before it ("help me now")
-    #   - the step a request enables waits for the request (no enables: the next LOCAL step waits)
+    #   - the step a request enables waits for the request (no enables: the next LOCAL step that
+    #     shares an object word with it waits; none -> nothing waits, see need_of)
     #   - PASS -> RECEIVE, and ASK_HELP -> HELP -> the step the request enables
     #   - a PASS waits for the giver's own step named in "after" (e.g. "make the salad")
     #   - ORDER edges from the Graph LLM
@@ -367,24 +368,6 @@ class PlanGraph:
                          "lost_steps": [{"step": i, "why": self.nodes[i].status_reason} for i in gone]})
         return rows
 
-    def task_coverage(self, llm_parts) -> list[dict]:
-        """The TASK's own requirements (split by the Graph LLM) and whether the FINAL plan still does
-        them: the LLM names the steps before cleanup, so code re-checks them on the final graph.
-            covered   : at least one named step is still active
-            lost      : steps were named but all of them were dropped / removed afterwards
-            unplanned : no step was named (nothing in the plan does it)"""
-        rows = []
-        for x in llm_parts or []:
-            if not isinstance(x, dict) or not str(x.get("part") or "").strip():
-                continue
-            named = [str(i) for i in x.get("steps") or [] if str(i) in self.nodes]
-            alive = [i for i in named if self.active(i)]
-            gone = [i for i in named if not self.active(i)]
-            status = "covered" if alive else "lost" if named else "unplanned"
-            rows.append({"part": str(x["part"]).strip(), "status": status, "evidence": alive,
-                         "lost_steps": [{"step": i, "why": self.nodes[i].status_reason} for i in gone]})
-        return rows
-
     def orphan_pickups(self) -> list[str]:
         """LOCAL pick_up steps with no later use (move/put_down, or an answer built on them) in the
         same robot's own plan -- reported only, never auto-dropped."""
@@ -412,6 +395,7 @@ class PlanGraph:
         for e in self.cand.values():
             provider_wanted.setdefault(e.src, []).append(e.dst)
         requests = []
+        tg = self.dag(self.tentative_links())           # same for every request: compute once
         for r in reqs:
             cands = []
             for e in self.candidates_of(r.id):
@@ -429,7 +413,6 @@ class PlanGraph:
                               "creates_cycle": cyc, "provider_ends_at": pe, "request_starts_at": rs,
                               "also_candidate_for": [x for x in provider_wanted.get(e.src, []) if x != r.id]})
             lost = self.lost_if_unserved(r.id)
-            tg = self.dag(self.tentative_links())
             answers = {e.src for e in self.cand.values() if e.dst == r.id}
             affected = sorted(x for x in (nx.descendants(tg, r.id) if r.id in tg else set())
                               if x not in lost and x not in answers)
@@ -1124,8 +1107,7 @@ async def graph_alignment(cfg: TaskConfig, plans: dict[str, Plan], cand: dict[tu
     n_unneeded = sum(d["why"].startswith("unneeded:") for d in g.drops)
     n_constraint = sum(d["why"].startswith("constraint:") for d in g.drops)
     need_cov = g.need_coverage()
-    task_cov = g.state_coverage() if g.states else \
-        g.task_coverage(llm_out.get("task_parts") if isinstance(llm_out, dict) else None)
+    task_cov = g.state_coverage()
     collaboration_stats = {
         "n_requests": len(a["requests"]),
         "n_candidates_total": len(cand),

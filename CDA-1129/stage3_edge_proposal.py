@@ -1,4 +1,4 @@
-"""Stage 3 - Edge Proposal (continuation of stage2_local_plan_2's Local Plan, no suffix / _1 lineage).
+"""Stage 3 - Edge Proposal (continues stage2_local_plan's Local Plan).
 
 Every Local Plan is broadcast. Each robot, in parallel, reads the other robots' requests and
 answers the ones it can serve by adding ONE step of its own per answer:
@@ -11,10 +11,10 @@ are removed again in Stage 4 if their edge is not chosen.
 Code checks only the shape of each answer (the request exists, belongs to another robot, the step
 type fits) and records it. Rejected answers and requests nobody answered are recorded.
 
-stage2_local_plan_2 does no rule-based duplicate suppression, no orphan-pickup removal, no forced
+stage2_local_plan does no rule-based duplicate suppression, no orphan-pickup removal, no forced
 need_from_others -> RECEIVE/ASK_HELP conversion, and no code-injected cross-room producer request --
 it only offers advisory hints and leaves everything to the LLM and to Stage 3/4. The candidate
-pre-filtering and Stage 4 checks in this lineage (see stage4_alignment_2) are therefore load-bearing,
+pre-filtering and Stage 4 checks here (see stage4_alignment) are therefore load-bearing,
 not a backstop: nothing upstream has already ruled anything out.
 """
 from __future__ import annotations

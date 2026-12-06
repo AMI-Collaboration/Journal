@@ -50,7 +50,7 @@ MAIN_ROOM_MEANING = ("The task's results go to the main room: words in the task 
                      'putting the object on or in something in the main room ("put the <object> on the '
                      '<place> in the {main_room}"), never by handing it to anyone.')
 
-BY_PROVIDER, BY_REQUESTER, BY_BOTH, BY_CENTER = "provider", "requester", "both", "center"
+BY_PROVIDER, BY_CENTER = "provider", "center"
 
 # kappa: was the provider the one the request actually named (mutual), or did it volunteer on its
 # own (provider-only)? Set once in Stage 3, from the request's own `target` field, not re-judged later.
@@ -248,10 +248,10 @@ class Edge:
     src: str                           # must finish before dst starts
     dst: str
     kind: str                          # SEQ | TRANSFER | HELP | ORDER
-    proposed_by: str | None = None     # provider | requester | both | center (collaboration edges)
+    proposed_by: str | None = None     # provider | center (collaboration edges)
     kappa: str = ""                    # mutual | provider-only (collaboration edges, Stage 3)
     reasons: list[str] = field(default_factory=list)
-    decided_by: str = ""               # Stage 4: graph_llm | both_proposed (rule)
+    decided_by: str = ""               # Stage 4: graph_llm | rule | rule_fallback
 
     @property
     def key(self) -> tuple[str, str]:

@@ -33,8 +33,9 @@ ITEMS_MAX = 15        # per list: has_items, see_items
 STATE_MAX = 3
 
 # The verbs a robot may write come from ITS OWN capability list (robot.json "robot_can"), not from one
-# global list: each capability name maps to the verbs it allows. "can_navigate" (= mobile) allows "bring".
-# A verb that no capability maps to (open, turn_on, cook, clean, ...) is therefore never offered.
+# global list: each capability name maps to the verbs it allows. "can_navigate" (= mobile) allows "bring",
+# but only together with a pickup capability (carrying needs a grasp; Stage 2's _hard_conflict reads
+# "bring" as "move" and needs the same grasp). A verb that no capability maps to is never offered.
 CAPABILITY_VERBS = {
     "PickupLightObject": ("pick_up", "put_down", "tidy"),     # tidy = put objects in order: needs a grasp
     "PickupHeavyObject": ("pick_up", "put_down", "tidy"),
@@ -48,6 +49,7 @@ CAPABILITY_VERBS = {
     "CookObject": ("cook",),
     "can_navigate": ("bring",),
 }
+PICKUP_CAPS = ("PickupLightObject", "PickupHeavyObject")
 BASE_VERBS: tuple[str, ...] = ()   # verbs every robot may use whatever its capabilities (none for now)
 ALL_VERBS: set[str] = {v for vs in CAPABILITY_VERBS.values() for v in vs} | set(BASE_VERBS)
 
@@ -63,8 +65,9 @@ def robot_verbs(embodiment: str, mobile: bool) -> list[str]:
     """Verbs this robot may write: its own CAN list (read from the capability text) mapped to verbs."""
     m = re.search(r"CAN:\s*(.*?)\.\s*CANNOT", embodiment or "", flags=re.S)
     caps = [c.strip() for c in m.group(1).split(",") if c.strip()] if m else []
-    if mobile:
-        caps.append("can_navigate")          # the loader leaves can_navigate out of the CAN text
+    if mobile and any(c in PICKUP_CAPS for c in caps):
+        caps.append("can_navigate")          # the loader leaves can_navigate out of the CAN text;
+                                             # "bring" (its verb) also needs a grasp
     verbs: list[str] = list(BASE_VERBS)
     for c in caps:
         for v in CAPABILITY_VERBS.get(c, ()):
