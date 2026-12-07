@@ -1,0 +1,149 @@
+{
+  "method": "smart_llm",
+  "task_n": "task1_abstract",
+  "raw_result": {
+    "task_n": "task1_abstract",
+    "method": "smart_llm",
+    "task_text": "I overslept and have to leave for work in 10 minutes. Pack something quick to eat and put it in the living room so I can grab it on the way out, and also gather the things I need for work and put them in the living room.",
+    "input_file": "/Users/egggbeee/Desktop/Journal-main/SMART-LLM/data/cda_inputs/task1_abstract_n4_run1.json",
+    "log_folder": "/Users/egggbeee/Desktop/Journal-main/SMART-LLM/logs/cda_task1_abstract_12-07-2026-20-59-27-336084",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 39.790302991867065,
+      "prompt_tokens": 18251,
+      "completion_tokens": 1795,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 2.014423131942749,
+      "convert_prompt_tokens": 1203,
+      "convert_completion_tokens": 154,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I overslept and have to leave for work in 10 minutes. Pack something quick to eat and put it in the living room so I can grab it on the way out, and also gather the things I need for work and put them in the living room.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'Apple (in Fridge)', 'Fork (in SinkBasin)', 'Knife (in SinkBasin)', 'Spoon (in SinkBasin)'], 'robot2': [], 'robot3': ['Faucet (in BathtubBasin)'], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': \"Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture. To pass an item to another robot, that other robot must come to this robot's own room first.\"}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bathroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "To complete the task of packing something quick to eat and gathering items needed for work, we can break it down into the following steps:\n\n### Task: Pack Food and Gather Work Items\n\n#### SubTask 1: Pack Food\n- **Objective**: Prepare a quick meal and place it in the living room.\n- **Skills Required**: GoToObject, PickupObject, PutObject\n\n#### SubTask 2: Gather Work Items\n- **Objective**: Collect necessary items for work and place them in the living room.\n- **Skills Required**: GoToObject, PickupObject, PutObject\n\n### Code Implementation\n\n```python\nimport threading\n\n# SubTask 1: Pack Food\ndef pack_food():\n    # 1: Go to the Bread.\n    GoToObject('Bread')\n    # 2: Pick up the Bread.\n    PickupObject('Bread')\n    # 3: Go to the Living Room.\n    GoToObject('LivingRoom')\n    # 4: Put the Bread in the Living Room.\n    PutObject('Bread', 'LivingRoom')\n\n# SubTask 2: Gather Work Items\ndef gather_work_items():\n    # 1: Go to the Desk in the Bedroom.\n    GoToObject('Desk')\n    # 2: Pick up the Laptop.\n    PickupObject('Laptop')\n    # 3: Go to the Living Room.\n    GoToObject('LivingRoom')\n    # 4: Put the Laptop in the Living Room.\n    PutObject('Laptop', 'LivingRoom')\n\n# Parallelize SubTask 1 and SubTask 2\ntask1_thread = threading.Thread(target=pack_food)\ntask2_thread = threading.Thread(target=gather_work_items)\n\n# Start executing SubTask 1 and SubTask 2 in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both SubTask 1 and SubTask 2 to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Task is done\n```\n\n### Explanation\n- **Pack Food**: Bread is chosen as a quick meal. The robot will go to the kitchen, pick up the bread, and place it in the living room.\n- **Gather Work Items**: The laptop on the desk in the bedroom is identified as a work item. The robot will pick it up and place it in the living room.\n\nThese tasks are executed in parallel to save time, given the urgency of leaving for work in 10 minutes.",
+    "allocated_plan_py": "To complete the task of packing something quick to eat and gathering items needed for work, we'll allocate robots based on their skills and locations. Here's how we can do it:\n\n### Task: Pack Food and Gather Work Items\n\n#### SubTask 1: Pack Food\n- **Objective**: Prepare a quick meal (e.g., bread) and place it in the living room.\n- **Skills Required**: GoToObject, PickupObject, PutObject\n\n#### SubTask 2: Gather Work Items\n- **Objective**: Collect necessary items for work (e.g., laptop) and place them in the living room.\n- **Skills Required**: GoToObject, PickupObject, PutObject\n\n### Robot Allocation\n\n1. **Robot 1 (Kitchen)**:\n   - **Task**: Pack Food\n   - **Reasoning**:\n     - Robot 1 is stationed in the kitchen where the bread is visible.\n     - It has all necessary skills but cannot move rooms.\n     - Robot 2 will need to receive the item from Robot 1.\n\n2. **Robot 2 (Living Room)**:\n   - **Task**: Receive Bread from Kitchen & Gather Work Items\n   - **Reasoning**:\n     - Mobile robot that can move between rooms.\n     - Can pick up bread from Robot 1 and place it in the living room.\n     - Can gather work items like a laptop since it's mobile.\n\n3. **Robot 4 (Bedroom)**:\n   - **Task**: Assist with Gathering Work Items if Needed\n   - **Reasoning**:\n     - Mobile robot capable of moving between rooms.\n     - Positioned near potential work items like a laptop.\n\n### Execution Plan\n\n```python\nimport threading\n\n# SubTask Functions\ndef pack_food():\n    # Robot 1 packs food (bread)\n    GoToObject('Bread')\n    PickupObject('Bread')\n    # Wait for Robot 2 to arrive\n    while not robot2_in_kitchen():\n        time.sleep(0.5)\n    PutObject('Bread', 'Robot2')\n\ndef gather_work_items():\n    # Robot 4 gathers laptop from bedroom if needed\n    GoToObject('Laptop')\n    PickupObject('Laptop')\n    GoToObject('LivingRoom')\n    PutObject('Laptop', 'LivingRoom')\n\n# Helper Function to Check if Robot2 is in Kitchen\ndef robot2_in_kitchen():\n    # Logic to check presence of robot2 in kitchen\n    return True \n\n# Parallel Execution Threads Setup \npack_food_thread = threading.Thread(target=pack_food)\ngather_work_items_thread = threading.Thread(target=gather_work_items)\n\n# Start Threads \npack_food_thread.start()\ngather_work_items_thread.start()\n\n# Wait for Completion \npack_food_thread.join()\ngather_work_items_thread.join()\n```\n\n### Explanation\n\n- The tasks are executed using available robots based on their location and mobility capabilities.\n- Robots are utilized efficiently by assigning tasks they can perform without unnecessary movement or waiting times.\n- The tasks are performed mostly in parallel due to non-dependence except when transferring objects between robots.\n\nThis plan ensures efficiency by leveraging each robot's strengths while coordinating their actions effectively.",
+    "code_plan_py": "To complete the task of packing something quick to eat and gathering items needed for work, we'll allocate robots based on their skills and locations. Here's how we can do it:\n\n### Task: Pack Food and Gather Work Items\n\n#### SubTask 1: Pack Food\n- **Objective**: Prepare a quick meal (e.g., bread) and place it in the living room.\n- **Skills Required**: GoToObject, PickupObject, PutObject\n\n#### SubTask 2: Gather Work Items\n- **Objective**: Collect necessary items for work (e.g., laptop) and place them in the living room.\n- **Skills Required**: GoToObject, PickupObject, PutObject\n\n### Robot Allocation\n\n1. **Robot 1 (Kitchen)**:\n   - **Task**: Pack Food\n   - **Reasoning**:\n     - Robot 1 is stationed in the kitchen where the bread is visible.\n     - It has all necessary skills but cannot move rooms.\n     - Robot 2 will need to receive the item from Robot 1.\n\n2. **Robot 2 (Living Room)**:\n   - **Task**: Receive Bread from Kitchen & Gather Work Items\n   - **Reasoning**:\n     - Mobile robot that can move between rooms.\n     - Can pick up bread from Robot 1 and place it in the living room.\n     - Can gather work items like a laptop since it's mobile.\n\n3. **Robot 4 (Bedroom)**:\n   - **Task**: Assist with Gathering Work Items if Needed\n   - **Reasoning**:\n     - Mobile robot capable of moving between rooms.\n     - Positioned near potential work items like a laptop.\n\n### Execution Plan\n\n```python\nimport threading\nimport time\n\n# SubTask Functions\ndef pack_food():\n    # Robot 1 packs food (bread)\n    GoToObject('Bread')\n    PickupObject('Bread')\n    # Wait for Robot 2 to arrive\n    while not robot2_in_kitchen():\n        time.sleep(0.5)\n    PutObject('Bread', 'Robot2')\n\ndef gather_work_items():\n    # Robot 4 gathers laptop from bedroom if needed\n    GoToObject('Laptop')\n    PickupObject('Laptop')\n    GoToObject('LivingRoom')\n    PutObject('Laptop', 'LivingRoom')\n\n# Helper Function to Check if Robot2 is in Kitchen\ndef robot2_in_kitchen():\n    # Logic to check presence of robot2 in kitchen\n    return True \n\n# Parallel Execution Threads Setup \npack_food_thread = threading.Thread(target=pack_food)\ngather_work_items_thread = threading.Thread(target=gather_work_items)\n\n# Start Threads \npack_food_thread.start()\ngather_work_items_thread.start()\n\n# Wait for Completion \npack_food_thread.join()\ngather_work_items_thread.join()\n```\n\n### Explanation\n\n- The tasks are executed using available robots based on their location and mobility capabilities.\n- Robots are utilized efficiently by assigning tasks they can perform without unnecessary movement or waiting times.\n- The tasks are performed mostly in parallel due to non-dependence except when transferring objects between robots.\n\nThis plan ensures efficiency by leveraging each robot's strengths while coordinating their actions effectively.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Go to the bread.\n- R4 [LOCAL] Go to the laptop.\n\n[t=1]\n- R1 [LOCAL] Pick up the bread.\n- R4 [LOCAL] Pick up the laptop.\n\n[t=2]\n- R1 [LOCAL] Put the bread on Robot2.\n- R4 [LOCAL] Go to the living room.\n\n[t=3]\n- R4 [LOCAL] Put the laptop in the living room.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": "LOCAL",
+        "text": "Go to the bread.",
+        "source": "GoToObject('Bread')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": "LOCAL",
+        "text": "Pick up the bread.",
+        "source": "PickupObject('Bread')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": "LOCAL",
+        "text": "Put the bread on Robot2.",
+        "source": "PutObject('Bread', 'Robot2')"
+      },
+      {
+        "t": 0,
+        "robot": "R4",
+        "tag": "LOCAL",
+        "text": "Go to the laptop.",
+        "source": "GoToObject('Laptop')"
+      },
+      {
+        "t": 1,
+        "robot": "R4",
+        "tag": "LOCAL",
+        "text": "Pick up the laptop.",
+        "source": "PickupObject('Laptop')"
+      },
+      {
+        "t": 2,
+        "robot": "R4",
+        "tag": "LOCAL",
+        "text": "Go to the living room.",
+        "source": "GoToObject('LivingRoom')"
+      },
+      {
+        "t": 3,
+        "robot": "R4",
+        "tag": "LOCAL",
+        "text": "Put the laptop in the living room.",
+        "source": "PutObject('Laptop', 'LivingRoom')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "pack_food": [
+          "robot1",
+          "robot2"
+        ],
+        "gather_work_items": [
+          "robot4"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot1",
+        "4": "robot4",
+        "5": "robot4",
+        "6": "robot4",
+        "7": "robot4"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Bread')",
+          "func": "pack_food"
+        },
+        {
+          "id": 2,
+          "raw": "PickupObject('Bread')",
+          "func": "pack_food"
+        },
+        {
+          "id": 3,
+          "raw": "PutObject('Bread', 'Robot2')",
+          "func": "pack_food"
+        },
+        {
+          "id": 4,
+          "raw": "GoToObject('Laptop')",
+          "func": "gather_work_items"
+        },
+        {
+          "id": 5,
+          "raw": "PickupObject('Laptop')",
+          "func": "gather_work_items"
+        },
+        {
+          "id": 6,
+          "raw": "GoToObject('LivingRoom')",
+          "func": "gather_work_items"
+        },
+        {
+          "id": 7,
+          "raw": "PutObject('Laptop', 'LivingRoom')",
+          "func": "gather_work_items"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"pack_food\": [\"robot1\", \"robot2\"], \"gather_work_items\": [\"robot4\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot1\", \"4\": \"robot4\", \"5\": \"robot4\", \"6\": \"robot4\", \"7\": \"robot4\"}, \"sentences\": {\"1\": \"Go to the bread.\", \"2\": \"Pick up the bread.\", \"3\": \"Put the bread on Robot2.\", \"4\": \"Go to the laptop.\", \"5\": \"Pick up the laptop.\", \"6\": \"Go to the living room.\", \"7\": \"Put the laptop in the living room.\"}}"
+      ],
+      "n_actions": 7,
+      "n_steps": 7
+    }
+  },
+  "llm_judge": null
+}
