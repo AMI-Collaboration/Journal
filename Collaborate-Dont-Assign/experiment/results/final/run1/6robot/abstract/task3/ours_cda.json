@@ -1,0 +1,1822 @@
+{
+  "method": "cda",
+  "task_n": "task3_abstract",
+  "raw_result": {
+    "task_n": "task3_abstract",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "I have a video call in 5 minutes but I am not ready and the room is dark. The desk area and background need to look clean and presentable, and bring me something to drink.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Make the coffee on the counter.\n- R2 [LOCAL] Wipe the counter on the counter.\n- R3 [LOCAL] Turn on the lamp.\n- R4 [LOCAL] Turn on the lights in the living room.\n- R5 [LOCAL] Tidy the desk.\n- R6 [LOCAL] Arrange the desk items.\n\n[t=1]\n- R3 [LOCAL] Tidy the sofa.\n- R5 [ASK_HELP] Ask R6 to bring the drink to the bedroom.\n- R6 [HELP] Bring the drink for R5 to the bedroom.\n\n[t=2]\n- R3 [LOCAL] Tidy the table.\n\n[t=3]\n- R1 [ASK_HELP] Ask R3 to bring the coffee to the living room.\n- R3 [HELP] Bring the coffee for R1 to the living room.\n\n[t=4]\n- R2 [HELP] Bring the coffee for R1 to the living room.",
+    "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Make the coffee on the counter.\n- R2 [LOCAL] Wipe the counter on the counter.\n- R3 [LOCAL] Turn on the lamp.\n- R4 [LOCAL] Turn on the lights in the living room.\n- R5 [LOCAL] Tidy the desk.\n- R6 [LOCAL] Arrange the desk items.\n\n[t=1]\n- R3 [LOCAL] Tidy the sofa.\n- R5 [ASK_HELP] Ask R6 to bring the drink to the bedroom.\n- R6 [HELP] Bring the drink for R5 to the bedroom.\n\n[t=2]\n- R3 [LOCAL] Tidy the table.\n\n[t=3]\n- R1 [ASK_HELP] Ask R3 to bring the coffee to the living room.\n- R3 [HELP] Bring the coffee for R1 to the living room.\n\n[t=4]\n- R2 [HELP] Bring the coffee for R1 to the living room.\n\n### Provenance\n\n#### Collaborations\n- R1-2 ASK_HELP bring coffee from R1 (target -): candidates R3-5 by R3; selected R3-5 [graph_llm] R3-5 is already in the living room and can efficiently bring the coffee, minimizing makespan and load.\n- R3-4 ASK_HELP bring drink from R3 (target -): candidates none; selected R2-3 [graph_llm] R2-3's proposal to bring coffee to the living room matches R3-4's request for a drink. (merged into R1-2)\n- R5-3 ASK_HELP bring drink from R5 (target -): candidates R6-4 by R6; selected R6-4 [graph_llm] R6-4 is already in the bedroom and can efficiently bring the drink, minimizing makespan and load.\n- R6-3 ASK_HELP bring drink from R6 (target -): candidates none; selected none [unresolved] no candidates (merged into R5-3)\n\n#### Proposals (without a request)\n- R2-3 by R2 for R1 goal 0: bring coffee @living_room -> adopted [graph_llm] (matched with R3-4) R2-3's proposal to bring coffee to the living room matches R3-4's request for a drink.\n- R4-2 by R4 for R3 goal 2: bring coffee @living_room -> not adopted [graph_llm] Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room.\n- R5-4 by R5 for R2 goal 0: bring coffee @living_room -> not adopted [graph_llm] Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room.\n- R6-5 by R6 for R1 goal 0: bring coffee @living_room -> not adopted [graph_llm] Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room.\n\n#### Order checks\n- C1: coffee arrives in living_room before R3-1? independent (applied) Turning on the lamp does not depend on the coffee arriving.\n- C2: coffee arrives in living_room before R3-2? independent (applied) Tidying the sofa does not depend on the coffee arriving.\n- C3: coffee arrives in living_room before R3-3? independent (applied) Tidying the table does not depend on the coffee arriving.\n- C4: coffee arrives in living_room before R4-1? independent (applied) Turning on the lights does not depend on the coffee arriving.\n- C5: drink arrives in bedroom before R5-1? independent (applied) Turning on the lamp does not depend on the drink arriving.\n- C6: drink arrives in bedroom before R5-2? independent (applied) Tidying the desk does not depend on the drink arriving.\n\n#### Hand-over orders added by code\n- R1-1 before R3-5: coffee is prepared by R1 before it is carried\n- R3-5 before R2-3: coffee must arrive in living_room first\n\n#### Batches (same action on several objects in one time step)\n(none)\n\n#### Candidates not selected\n- R4-2 (R4) HELP bring coffee\n- R5-4 (R5) HELP bring coffee\n- R6-5 (R6) HELP bring coffee\n\n#### Dropped\n- R2-1 (R2) LOCAL make coffee: merged (same work) (covered by R1-1) - R1-1 and R2-1 both make coffee at the kitchen counter, but R1-1 is the original goal step.\n- R3-4 (R3) ASK_HELP bring drink: dropped (duplicate) (covered by R1-2) - R3-4's request for a drink in the living room is already covered by R1-2's request for coffee.\n- R6-3 (R6) ASK_HELP bring drink: dropped (duplicate) (covered by R5-3) - R6-3's request for a drink in the bedroom is already covered by R5-3's request.\n- R5-1 (R5) LOCAL turn_on lamp: dropped (unneeded) - The task only requires lighting in the living room, not the bedroom.\n- R6-1 (R6) LOCAL turn_on lamp: dropped (unneeded) - The task only requires lighting in the living room, not the bedroom.\n\n#### Unresolved\n- rejected drop {'step': 'R2-3', 'kind': 'duplicate', 'duplicate_of': 'R3-5'}: Stage 3 answers and proposals are chosen with select / adopt\n- rejected drop {'step': 'R6-4', 'kind': 'no_source', 'duplicate_of': None}: Stage 3 answers and proposals are chosen with select / adopt\n- [duplicate] same work more than once: R2-3 (R2 HELP bring coffee @living_room, t=4); R3-5 (R3 HELP bring coffee @living_room, t=3)\n- [no_source] R6-4 (R6 HELP bring drink @bedroom, t=1) (answer to R5-3) carries drink, but no robot's offer or step has or makes it\n\n#### Uncovered goals\n- R3 goal 1 \"Improve lighting in the living room\": no step serves it\n- R6 goal 0 \"turn on the lamp in the bedroom\": R6-1: dropped (unneeded)",
+    "offers": {
+      "R1": {
+        "robot": "R1",
+        "room": "kitchen",
+        "mobile": false,
+        "capability": "Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture. To pass an item to another robot, that other robot must come to this robot's own room first.",
+        "can_do": [
+          "make coffee",
+          "wipe counter",
+          "wipe sink"
+        ],
+        "need_from_others": [
+          "turn on light",
+          "clean desk area",
+          "bring drink to user"
+        ],
+        "has_items": [
+          "coffee maker",
+          "tomato",
+          "lettuce",
+          "soap bottle",
+          "pot"
+        ],
+        "reasoning": "I can prepare a drink and clean visible surfaces to help make the area presentable."
+      },
+      "R2": {
+        "robot": "R2",
+        "room": "kitchen",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "make coffee",
+          "wipe counter",
+          "pick up apple",
+          "pick up bread",
+          "put down bread to cabinet",
+          "put down apple to cabinet"
+        ],
+        "need_from_others": [
+          "turn on light",
+          "clean desk area",
+          "organize background"
+        ],
+        "has_items": [
+          "apple",
+          "bread",
+          "bowl",
+          "knife",
+          "toaster"
+        ],
+        "reasoning": "I can help by making a drink and cleaning up visible areas in the kitchen."
+      },
+      "R3": {
+        "robot": "R3",
+        "room": "living_room",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "turn on lamp",
+          "tidy sofa",
+          "tidy table"
+        ],
+        "need_from_others": [
+          "bring drink"
+        ],
+        "has_items": [
+          "laptop"
+        ],
+        "reasoning": "I can turn on the lamp to improve lighting and tidy up visible areas, but I need someone to bring a drink from the kitchen."
+      },
+      "R4": {
+        "robot": "R4",
+        "room": "bathroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "turn on lights"
+        ],
+        "need_from_others": [
+          "clean desk area",
+          "bring drink"
+        ],
+        "has_items": [
+          "towel",
+          "soap",
+          "toothbrush"
+        ],
+        "reasoning": "I can assist with lighting and provide items from the bathroom, but I cannot clean the desk area or bring a drink from another room."
+      },
+      "R5": {
+        "robot": "R5",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "turn on lamp",
+          "tidy desk",
+          "arrange chair",
+          "close window blinds",
+          "remove trash"
+        ],
+        "need_from_others": [
+          "bring drink"
+        ],
+        "has_items": [
+          "lamp",
+          "chair",
+          "trash can"
+        ],
+        "reasoning": "I can tidy up the desk area, turn on the light, and ensure the room is presentable, but I need someone to bring a drink from the kitchen."
+      },
+      "R6": {
+        "robot": "R6",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "turn on lamp",
+          "pick up cup",
+          "arrange desk items"
+        ],
+        "need_from_others": [
+          "bring drink"
+        ],
+        "has_items": [
+          "lamp",
+          "cup"
+        ],
+        "reasoning": "I need to tidy the desk area and improve lighting for the video call."
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "robot": "R1",
+        "goals": [
+          "make coffee for the user to drink"
+        ],
+        "steps": [
+          {
+            "id": "R1-1",
+            "robot": "R1",
+            "type": "LOCAL",
+            "verb": "make",
+            "object": "coffee",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          },
+          {
+            "id": "R1-2",
+            "robot": "R1",
+            "type": "ASK_HELP",
+            "verb": "bring",
+            "object": "coffee",
+            "room": "living_room",
+            "place": null,
+            "target": null,
+            "after": [
+              "R1-1"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          }
+        ],
+        "answers": []
+      },
+      "R2": {
+        "robot": "R2",
+        "goals": [
+          "make a drink",
+          "wipe counter in the kitchen"
+        ],
+        "steps": [
+          {
+            "id": "R2-1",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "make",
+            "object": "coffee",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          },
+          {
+            "id": "R2-2",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "wipe",
+            "object": "counter",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 1,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "counter"
+            ]
+          }
+        ],
+        "answers": [
+          {
+            "id": "R2-3",
+            "robot": "R2",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "coffee",
+            "room": "living_room",
+            "place": null,
+            "target": "R1",
+            "after": [
+              "R1-1"
+            ],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "R1 is fixed and cannot bring the coffee to the living room.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          }
+        ]
+      },
+      "R3": {
+        "robot": "R3",
+        "goals": [
+          "Make the living room presentable for a video call",
+          "Improve lighting in the living room",
+          "Ensure the user has a drink"
+        ],
+        "steps": [
+          {
+            "id": "R3-1",
+            "robot": "R3",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "lamp",
+            "room": "living_room",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ]
+          },
+          {
+            "id": "R3-2",
+            "robot": "R3",
+            "type": "LOCAL",
+            "verb": "tidy",
+            "object": "sofa",
+            "room": "living_room",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "sofa"
+            ]
+          },
+          {
+            "id": "R3-3",
+            "robot": "R3",
+            "type": "LOCAL",
+            "verb": "tidy",
+            "object": "table",
+            "room": "living_room",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "table"
+            ]
+          },
+          {
+            "id": "R3-4",
+            "robot": "R3",
+            "type": "ASK_HELP",
+            "verb": "bring",
+            "object": "drink",
+            "room": "living_room",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 2,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "drink"
+            ]
+          }
+        ],
+        "answers": [
+          {
+            "id": "R3-5",
+            "robot": "R3",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "coffee",
+            "room": "living_room",
+            "place": null,
+            "target": "R1",
+            "after": [],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": "R1-2",
+            "reason": "I can move between rooms and bring the coffee to the living room.",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          }
+        ]
+      },
+      "R4": {
+        "robot": "R4",
+        "goals": [
+          "turn on the lights in the room"
+        ],
+        "steps": [
+          {
+            "id": "R4-1",
+            "robot": "R4",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "lights",
+            "room": "living_room",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "lights"
+            ]
+          }
+        ],
+        "answers": [
+          {
+            "id": "R4-2",
+            "robot": "R4",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "coffee",
+            "room": "living_room",
+            "place": null,
+            "target": "R3",
+            "after": [
+              "R1-1"
+            ],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "R3 needs a drink in the living room, and R1 is making coffee.",
+            "proposal": true,
+            "for_goal": 2,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          }
+        ]
+      },
+      "R5": {
+        "robot": "R5",
+        "goals": [
+          "Ensure the bedroom is well-lit and tidy for the video call",
+          "Request a drink to be brought to the bedroom"
+        ],
+        "steps": [
+          {
+            "id": "R5-1",
+            "robot": "R5",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "lamp",
+            "room": "bedroom",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ]
+          },
+          {
+            "id": "R5-2",
+            "robot": "R5",
+            "type": "LOCAL",
+            "verb": "tidy",
+            "object": "desk",
+            "room": "bedroom",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "desk"
+            ]
+          },
+          {
+            "id": "R5-3",
+            "robot": "R5",
+            "type": "ASK_HELP",
+            "verb": "bring",
+            "object": "drink",
+            "room": "bedroom",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 1,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "drink"
+            ]
+          }
+        ],
+        "answers": [
+          {
+            "id": "R5-4",
+            "robot": "R5",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "coffee",
+            "room": "living_room",
+            "place": "coffee_table",
+            "target": "R2",
+            "after": [
+              "R1-2"
+            ],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "R2 can bring the coffee to the living room after it is made.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          }
+        ]
+      },
+      "R6": {
+        "robot": "R6",
+        "goals": [
+          "turn on the lamp in the bedroom",
+          "arrange desk items in the bedroom",
+          "bring a drink to the bedroom"
+        ],
+        "steps": [
+          {
+            "id": "R6-1",
+            "robot": "R6",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "lamp",
+            "room": "bedroom",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ]
+          },
+          {
+            "id": "R6-2",
+            "robot": "R6",
+            "type": "LOCAL",
+            "verb": "arrange",
+            "object": "desk items",
+            "room": "bedroom",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 1,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "object is a group word, not a real object: desk items"
+            ],
+            "objects": [
+              "desk items"
+            ]
+          },
+          {
+            "id": "R6-3",
+            "robot": "R6",
+            "type": "ASK_HELP",
+            "verb": "bring",
+            "object": "drink",
+            "room": "bedroom",
+            "place": null,
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 2,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "drink"
+            ]
+          }
+        ],
+        "answers": [
+          {
+            "id": "R6-4",
+            "robot": "R6",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "drink",
+            "room": "bedroom",
+            "place": null,
+            "target": "R5",
+            "after": [],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": "R5-3",
+            "reason": "I am already in the bedroom and can bring the drink needed.",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "drink"
+            ]
+          },
+          {
+            "id": "R6-5",
+            "robot": "R6",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "coffee",
+            "room": "living_room",
+            "place": "coffee_table",
+            "target": "R1",
+            "after": [
+              "R1-1"
+            ],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "R1 is fixed and cannot move to deliver the coffee.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "coffee"
+            ]
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "decisions": [
+        {
+          "request": null,
+          "robot": "R1",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R2 can deliver the coffee to the living room after it's made.",
+          "for": "R2",
+          "status": "rejected",
+          "why": "a fixed robot cannot work in another room or carry objects"
+        },
+        {
+          "request": null,
+          "robot": "R2",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R1 is fixed and cannot bring the coffee to the living room.",
+          "for": "R1",
+          "status": "accepted",
+          "answer": "R2-3"
+        },
+        {
+          "request": "R1-2",
+          "robot": "R3",
+          "source": "volunteer",
+          "decision": "YES",
+          "reason": "I can move between rooms and bring the coffee to the living room.",
+          "status": "accepted",
+          "answer": "R3-5"
+        },
+        {
+          "request": null,
+          "robot": "R4",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R3 needs a drink in the living room, and R1 is making coffee.",
+          "for": "R3",
+          "status": "accepted",
+          "answer": "R4-2"
+        },
+        {
+          "request": "R3-2",
+          "robot": "R5",
+          "source": "volunteer",
+          "decision": "YES",
+          "reason": "I can help with moving the armchair in the living room.",
+          "status": "rejected",
+          "why": "unknown request id or own request"
+        },
+        {
+          "request": null,
+          "robot": "R5",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R2 can bring the coffee to the living room after it is made.",
+          "for": "R2",
+          "status": "accepted",
+          "answer": "R5-4"
+        },
+        {
+          "request": "R5-3",
+          "robot": "R6",
+          "source": "volunteer",
+          "decision": "YES",
+          "reason": "I am already in the bedroom and can bring the drink needed.",
+          "status": "accepted",
+          "answer": "R6-4"
+        },
+        {
+          "request": null,
+          "robot": "R6",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R1 is fixed and cannot move to deliver the coffee.",
+          "for": "R1",
+          "status": "accepted",
+          "answer": "R6-5"
+        }
+      ],
+      "candidates": [
+        {
+          "request": "R1-2",
+          "answer": "R3-5",
+          "provider": "R3",
+          "targeted": false,
+          "reason": "I can move between rooms and bring the coffee to the living room."
+        },
+        {
+          "request": "R5-3",
+          "answer": "R6-4",
+          "provider": "R6",
+          "targeted": false,
+          "reason": "I am already in the bedroom and can bring the drink needed."
+        }
+      ]
+    },
+    "graph": {
+      "summary": "DEADLINE: 5 minutes = time steps t=0..4\n\nROBOTS\nR1 | kitchen | FIXED | Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture. To pass an item to another robot, that other robot must come to this robot's own room first.\nR2 | kitchen | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR3 | living_room | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR4 | bathroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR5 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR6 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3)\nR1 goals: [0] make coffee for the user to drink\n  R1-1 LOCAL make coffee @kitchen/counter (goal 0)\n  R1-2 ASK_HELP bring coffee @living_room (after R1-1; goal 0)\nR2 goals: [0] make a drink; [1] wipe counter in the kitchen\n  R2-1 LOCAL make coffee @kitchen/counter (goal 0)\n  R2-2 LOCAL wipe counter @kitchen/counter (goal 1)\nR3 goals: [0] Make the living room presentable for a video call; [1] Improve lighting in the living room; [2] Ensure the user has a drink\n  R3-1 LOCAL turn_on lamp @living_room (goal 0)\n  R3-2 LOCAL tidy sofa @living_room (goal 0)\n  R3-3 LOCAL tidy table @living_room (goal 0)\n  R3-4 ASK_HELP bring drink @living_room (goal 2)\n  R3-5* HELP bring coffee -> R1 @living_room (answers R1-2)\nR4 goals: [0] turn on the lights in the room\n  R4-1 LOCAL turn_on lights @living_room (goal 0)\nR5 goals: [0] Ensure the bedroom is well-lit and tidy for the video call; [1] Request a drink to be brought to the bedroom\n  R5-1 LOCAL turn_on lamp @bedroom (goal 0)\n  R5-2 LOCAL tidy desk @bedroom (goal 0)\n  R5-3 ASK_HELP bring drink @bedroom (goal 1)\nR6 goals: [0] turn on the lamp in the bedroom; [1] arrange desk items in the bedroom; [2] bring a drink to the bedroom\n  R6-1 LOCAL turn_on lamp @bedroom (goal 0)\n  R6-2 LOCAL arrange desk items @bedroom (goal 1)\n    ! object is a group word, not a real object: desk items\n  R6-3 ASK_HELP bring drink @bedroom (goal 2)\n  R6-4* HELP bring drink -> R5 @bedroom (answers R5-3)\n\nREQUESTS\nR1-2 ASK_HELP bring coffee @living_room | from R1 | target - | if unmet, also lost: -\n  - R3-5 by R3 | untargeted | cycle: no | makespan if chosen: 4 | R3 load: 4 steps | \"I can move between rooms and bring the coffee to the living room.\"\nR3-4 ASK_HELP bring drink @living_room | from R3 | target - | if unmet, also lost: -\n  (no candidates)\nR5-3 ASK_HELP bring drink @bedroom | from R5 | target - | if unmet, also lost: -\n  - R6-4 by R6 | untargeted | cycle: no | makespan if chosen: 4 | R6 load: 3 steps | \"I am already in the bedroom and can bring the drink needed.\"\nR6-3 ASK_HELP bring drink @bedroom | from R6 | target - | if unmet, also lost: -\n  (no candidates)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n+ R2-3 by R2: bring coffee @living_room | for R1 goal 0 \"make coffee for the user to drink\" | after R1-1 | cycle: no | makespan if adopted: 5 | \"R1 is fixed and cannot bring the coffee to the living room.\"\n+ R4-2 by R4: bring coffee @living_room | for R3 goal 2 \"Ensure the user has a drink\" | after R1-1 | cycle: no | makespan if adopted: 5 | \"R3 needs a drink in the living room, and R1 is making coffee.\"\n+ R5-4 by R5: bring coffee @living_room/coffee_table | for R2 goal 0 \"make a drink\" | after R1-2 | cycle: no | makespan if adopted: 5 | \"R2 can bring the coffee to the living room after it is made.\"\n+ R6-5 by R6: bring coffee @living_room/coffee_table | for R1 goal 0 \"make coffee for the user to drink\" | after R1-1 | cycle: no | makespan if adopted: 5 | \"R1 is fixed and cannot move to deliver the coffee.\"\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\n(none)\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n- R3-4 (R3 ASK_HELP bring drink @living_room): R2-3 (R2 HELP bring coffee @living_room); R4-2 (R4 HELP bring coffee @living_room); R5-4 (R5 HELP bring coffee @living_room/coffee_table); R6-5 (R6 HELP bring coffee @living_room/coffee_table)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n(none)\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n(none)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n- bedroom: R5-3 (R5 ASK_HELP bring drink); R6-3 (R6 ASK_HELP bring drink)\n- living_room: R1-2 (R1 ASK_HELP bring coffee); R3-4 (R3 ASK_HELP bring drink)\n\nPOSSIBLE DUPLICATES\nD1: R1-2 (bring coffee) | R2-3 (bring coffee) | R4-2 (bring coffee) | R5-4 (bring coffee) | R6-5 (bring coffee)\nD2: R3-4 (bring drink) | R5-3 (bring drink) | R6-3 (bring drink)\nD3: R1-1 (make coffee) | R2-1 (make coffee)\nD4: R3-1 (turn_on lamp) | R5-1 (turn_on lamp) | R6-1 (turn_on lamp)\nD5: requests R3-4 (ASK_HELP drink) | R5-3 (ASK_HELP drink) | R6-3 (ASK_HELP drink)\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\nC1: coffee arrives in living_room (by R3-5 / R2-3 / R4-2 / R5-4 / R6-5) ? R3-1 (R3 LOCAL turn_on lamp @living_room)\nC2: coffee arrives in living_room (by R3-5 / R2-3 / R4-2 / R5-4 / R6-5) ? R3-2 (R3 LOCAL tidy sofa @living_room)\nC3: coffee arrives in living_room (by R3-5 / R2-3 / R4-2 / R5-4 / R6-5) ? R3-3 (R3 LOCAL tidy table @living_room)\nC4: coffee arrives in living_room (by R3-5 / R2-3 / R4-2 / R5-4 / R6-5) ? R4-1 (R4 LOCAL turn_on lights @living_room)\nC5: drink arrives in bedroom (by R6-4) ? R5-1 (R5 LOCAL turn_on lamp @bedroom)\nC6: drink arrives in bedroom (by R6-4) ? R5-2 (R5 LOCAL tidy desk @bedroom)\n\nCONFLICTS\n- coffee moved more than once (keep one): R3-5 (R3 bring coffee @living_room, answers R1-2); R2-3 (R2 bring coffee @living_room, proposal); R4-2 (R4 bring coffee @living_room, proposal); R5-4 (R5 bring coffee @living_room, proposal); R6-5 (R6 bring coffee @living_room, proposal)\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 4 | R1 ends t=3 | R2 ends t=1 | R3 ends t=3 | R4 ends t=0 | R5 ends t=2 | R6 ends t=2",
+      "llm_output": {
+        "select": [
+          {
+            "request": "R1-2",
+            "candidate": "R3-5",
+            "reason": "R3-5 is already in the living room and can efficiently bring the coffee, minimizing makespan and load."
+          },
+          {
+            "request": "R5-3",
+            "candidate": "R6-4",
+            "reason": "R6-4 is already in the bedroom and can efficiently bring the drink, minimizing makespan and load."
+          }
+        ],
+        "adopt": [
+          {
+            "proposal": "R2-3",
+            "adopt": false,
+            "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+          },
+          {
+            "proposal": "R4-2",
+            "adopt": false,
+            "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+          },
+          {
+            "proposal": "R5-4",
+            "adopt": false,
+            "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+          },
+          {
+            "proposal": "R6-5",
+            "adopt": false,
+            "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+          }
+        ],
+        "merge": [
+          {
+            "keep": "R1-1",
+            "drop": [
+              "R2-1"
+            ],
+            "reason": "R1-1 and R2-1 both make coffee at the kitchen counter, but R1-1 is the original goal step."
+          }
+        ],
+        "drop": [
+          {
+            "step": "R3-4",
+            "kind": "duplicate",
+            "duplicate_of": "R1-2",
+            "reason": "R3-4's request for a drink in the living room is already covered by R1-2's request for coffee."
+          },
+          {
+            "step": "R6-3",
+            "kind": "duplicate",
+            "duplicate_of": "R5-3",
+            "reason": "R6-3's request for a drink in the bedroom is already covered by R5-3's request."
+          }
+        ],
+        "order": [],
+        "order_check": [
+          {
+            "check": "C1",
+            "answer": "independent",
+            "reason": "Turning on the lamp does not depend on the coffee arriving."
+          },
+          {
+            "check": "C2",
+            "answer": "independent",
+            "reason": "Tidying the sofa does not depend on the coffee arriving."
+          },
+          {
+            "check": "C3",
+            "answer": "independent",
+            "reason": "Tidying the table does not depend on the coffee arriving."
+          },
+          {
+            "check": "C4",
+            "answer": "independent",
+            "reason": "Turning on the lights does not depend on the coffee arriving."
+          },
+          {
+            "check": "C5",
+            "answer": "independent",
+            "reason": "Turning on the lamp does not depend on the drink arriving."
+          },
+          {
+            "check": "C6",
+            "answer": "independent",
+            "reason": "Tidying the desk does not depend on the drink arriving."
+          }
+        ],
+        "batch": [],
+        "match": [
+          {
+            "request": "R3-4",
+            "step": "R2-3",
+            "reason": "R2-3's proposal to bring coffee to the living room matches R3-4's request for a drink."
+          }
+        ]
+      },
+      "applied_ops": [
+        {
+          "op": "select",
+          "request": "R1-2",
+          "candidate": "R3-5",
+          "by": "graph_llm",
+          "reason": "R3-5 is already in the living room and can efficiently bring the coffee, minimizing makespan and load."
+        },
+        {
+          "op": "select",
+          "request": "R5-3",
+          "candidate": "R6-4",
+          "by": "graph_llm",
+          "reason": "R6-4 is already in the bedroom and can efficiently bring the drink, minimizing makespan and load."
+        },
+        {
+          "op": "adopt",
+          "proposal": "R2-3",
+          "adopt": false,
+          "by": "graph_llm",
+          "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+        },
+        {
+          "op": "adopt",
+          "proposal": "R4-2",
+          "adopt": false,
+          "by": "graph_llm",
+          "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+        },
+        {
+          "op": "adopt",
+          "proposal": "R5-4",
+          "adopt": false,
+          "by": "graph_llm",
+          "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+        },
+        {
+          "op": "adopt",
+          "proposal": "R6-5",
+          "adopt": false,
+          "by": "graph_llm",
+          "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+        },
+        {
+          "op": "match",
+          "request": "R3-4",
+          "step": "R2-3",
+          "by": "graph_llm",
+          "reason": "R2-3's proposal to bring coffee to the living room matches R3-4's request for a drink."
+        },
+        {
+          "op": "merge",
+          "keep": "R1-1",
+          "drop": [
+            "R2-1"
+          ],
+          "reason": "R1-1 and R2-1 both make coffee at the kitchen counter, but R1-1 is the original goal step."
+        },
+        {
+          "op": "drop",
+          "step": "R3-4",
+          "kind": "duplicate",
+          "duplicate_of": "R1-2",
+          "reason": "R3-4's request for a drink in the living room is already covered by R1-2's request for coffee."
+        },
+        {
+          "op": "drop",
+          "step": "R6-3",
+          "kind": "duplicate",
+          "duplicate_of": "R5-3",
+          "reason": "R6-3's request for a drink in the bedroom is already covered by R5-3's request."
+        },
+        {
+          "op": "drop",
+          "step": "R5-1",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "The task only requires lighting in the living room, not the bedroom.",
+          "round": "repair"
+        },
+        {
+          "op": "drop",
+          "step": "R6-1",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "The task only requires lighting in the living room, not the bedroom.",
+          "round": "repair"
+        }
+      ],
+      "rejected_ops": [
+        {
+          "op": "drop",
+          "input": {
+            "step": "R2-3",
+            "kind": "duplicate",
+            "duplicate_of": "R3-5"
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        },
+        {
+          "op": "drop",
+          "input": {
+            "step": "R6-4",
+            "kind": "no_source",
+            "duplicate_of": null
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        }
+      ],
+      "orders": [],
+      "selection": {
+        "R1-2": "R3-5",
+        "R5-3": "R6-4",
+        "R3-4": "R2-3",
+        "R6-3": null
+      },
+      "final": {
+        "makespan": 5,
+        "times": {
+          "R1-1": 0,
+          "R1-2": 3,
+          "R2-2": 0,
+          "R2-3": 4,
+          "R3-1": 0,
+          "R3-2": 1,
+          "R3-3": 2,
+          "R3-5": 3,
+          "R4-1": 0,
+          "R5-2": 0,
+          "R5-3": 1,
+          "R6-2": 0,
+          "R6-4": 1
+        },
+        "pairs": [
+          [
+            "R1-2",
+            "R3-5"
+          ],
+          [
+            "R5-3",
+            "R6-4"
+          ]
+        ],
+        "removed": {
+          "R2-1": {
+            "why": "merged (same work)",
+            "root": "R2-1",
+            "covered_by": "R1-1",
+            "bridge": false
+          },
+          "R3-4": {
+            "why": "dropped (duplicate)",
+            "root": "R3-4",
+            "covered_by": "R1-2",
+            "bridge": false
+          },
+          "R6-3": {
+            "why": "dropped (duplicate)",
+            "root": "R6-3",
+            "covered_by": "R5-3",
+            "bridge": false
+          },
+          "R5-1": {
+            "why": "dropped (unneeded)",
+            "root": "R5-1",
+            "covered_by": null,
+            "bridge": true
+          },
+          "R6-1": {
+            "why": "dropped (unneeded)",
+            "root": "R6-1",
+            "covered_by": null,
+            "bridge": true
+          },
+          "R4-2": {
+            "why": "proposal not adopted",
+            "root": "R4-2",
+            "covered_by": null,
+            "bridge": false
+          },
+          "R5-4": {
+            "why": "proposal not adopted",
+            "root": "R5-4",
+            "covered_by": null,
+            "bridge": false
+          },
+          "R6-5": {
+            "why": "proposal not adopted",
+            "root": "R6-5",
+            "covered_by": null,
+            "bridge": false
+          }
+        }
+      },
+      "repair": {
+        "problems": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-3",
+              "R3-5"
+            ],
+            "text": "same work more than once: R2-3 (R2 HELP bring coffee @living_room, t=4); R3-5 (R3 HELP bring coffee @living_room, t=3)"
+          },
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R3-1",
+              "R5-1",
+              "R6-1"
+            ],
+            "text": "same work more than once: R3-1 (R3 LOCAL turn_on lamp @living_room, t=0); R5-1 (R5 LOCAL turn_on lamp @bedroom, t=0); R6-1 (R6 LOCAL turn_on lamp @bedroom, t=0)"
+          },
+          {
+            "kind": "no_source",
+            "steps": [
+              "R6-4"
+            ],
+            "text": "R6-4 (R6 HELP bring drink @bedroom, t=2) (answer to R5-3) carries drink, but no robot's offer or step has or makes it"
+          }
+        ],
+        "llm_output": {
+          "select": [],
+          "drop": [
+            {
+              "step": "R2-3",
+              "kind": "duplicate",
+              "duplicate_of": "R3-5",
+              "reason": "R3-5 already brings coffee to R1 in the living room."
+            },
+            {
+              "step": "R5-1",
+              "kind": "unneeded",
+              "duplicate_of": null,
+              "reason": "The task only requires lighting in the living room, not the bedroom."
+            },
+            {
+              "step": "R6-1",
+              "kind": "unneeded",
+              "duplicate_of": null,
+              "reason": "The task only requires lighting in the living room, not the bedroom."
+            },
+            {
+              "step": "R6-4",
+              "kind": "no_source",
+              "duplicate_of": null,
+              "reason": "No robot has or makes the drink that R6-4 is supposed to bring."
+            }
+          ],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": []
+        },
+        "left": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-3",
+              "R3-5"
+            ],
+            "text": "same work more than once: R2-3 (R2 HELP bring coffee @living_room, t=4); R3-5 (R3 HELP bring coffee @living_room, t=3)"
+          },
+          {
+            "kind": "no_source",
+            "steps": [
+              "R6-4"
+            ],
+            "text": "R6-4 (R6 HELP bring drink @bedroom, t=1) (answer to R5-3) carries drink, but no robot's offer or step has or makes it"
+          }
+        ]
+      }
+    },
+    "report": {
+      "collaborations": [
+        {
+          "request": "R1-2",
+          "requester": "R1",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "coffee",
+          "target": null,
+          "candidates": [
+            {
+              "answer": "R3-5",
+              "robot": "R3",
+              "targeted": false,
+              "reason": "I can move between rooms and bring the coffee to the living room."
+            }
+          ],
+          "stage3_no": [],
+          "selected": "R3-5",
+          "decided_by": "graph_llm",
+          "reason": "R3-5 is already in the living room and can efficiently bring the coffee, minimizing makespan and load.",
+          "in_plan": true,
+          "merged_into": null
+        },
+        {
+          "request": "R3-4",
+          "requester": "R3",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "drink",
+          "target": null,
+          "candidates": [],
+          "stage3_no": [],
+          "selected": "R2-3",
+          "decided_by": "graph_llm",
+          "reason": "R2-3's proposal to bring coffee to the living room matches R3-4's request for a drink.",
+          "in_plan": false,
+          "merged_into": "R1-2"
+        },
+        {
+          "request": "R5-3",
+          "requester": "R5",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "drink",
+          "target": null,
+          "candidates": [
+            {
+              "answer": "R6-4",
+              "robot": "R6",
+              "targeted": false,
+              "reason": "I am already in the bedroom and can bring the drink needed."
+            }
+          ],
+          "stage3_no": [],
+          "selected": "R6-4",
+          "decided_by": "graph_llm",
+          "reason": "R6-4 is already in the bedroom and can efficiently bring the drink, minimizing makespan and load.",
+          "in_plan": true,
+          "merged_into": null
+        },
+        {
+          "request": "R6-3",
+          "requester": "R6",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "drink",
+          "target": null,
+          "candidates": [],
+          "stage3_no": [],
+          "selected": null,
+          "decided_by": "unresolved",
+          "reason": "no candidates",
+          "in_plan": false,
+          "merged_into": "R5-3"
+        }
+      ],
+      "proposals": [
+        {
+          "proposal": "R2-3",
+          "robot": "R2",
+          "for": "R1",
+          "goal": 0,
+          "text": "bring coffee @living_room",
+          "proposal_reason": "R1 is fixed and cannot bring the coffee to the living room.",
+          "adopted": true,
+          "decided_by": "graph_llm",
+          "reason": "(matched with R3-4) R2-3's proposal to bring coffee to the living room matches R3-4's request for a drink."
+        },
+        {
+          "proposal": "R4-2",
+          "robot": "R4",
+          "for": "R3",
+          "goal": 2,
+          "text": "bring coffee @living_room",
+          "proposal_reason": "R3 needs a drink in the living room, and R1 is making coffee.",
+          "adopted": false,
+          "decided_by": "graph_llm",
+          "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+        },
+        {
+          "proposal": "R5-4",
+          "robot": "R5",
+          "for": "R2",
+          "goal": 0,
+          "text": "bring coffee @living_room",
+          "proposal_reason": "R2 can bring the coffee to the living room after it is made.",
+          "adopted": false,
+          "decided_by": "graph_llm",
+          "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+        },
+        {
+          "proposal": "R6-5",
+          "robot": "R6",
+          "for": "R1",
+          "goal": 0,
+          "text": "bring coffee @living_room",
+          "proposal_reason": "R1 is fixed and cannot move to deliver the coffee.",
+          "adopted": false,
+          "decided_by": "graph_llm",
+          "reason": "Selecting R3-5 for R1-2 already covers the goal of bringing coffee to the living room."
+        }
+      ],
+      "order_checks": [
+        {
+          "id": "C1",
+          "object": "coffee",
+          "room": "living_room",
+          "deliveries": [
+            "R3-5",
+            "R2-3",
+            "R4-2",
+            "R5-4",
+            "R6-5"
+          ],
+          "step": "R3-1",
+          "answer": "independent",
+          "reason": "Turning on the lamp does not depend on the coffee arriving.",
+          "status": "applied"
+        },
+        {
+          "id": "C2",
+          "object": "coffee",
+          "room": "living_room",
+          "deliveries": [
+            "R3-5",
+            "R2-3",
+            "R4-2",
+            "R5-4",
+            "R6-5"
+          ],
+          "step": "R3-2",
+          "answer": "independent",
+          "reason": "Tidying the sofa does not depend on the coffee arriving.",
+          "status": "applied"
+        },
+        {
+          "id": "C3",
+          "object": "coffee",
+          "room": "living_room",
+          "deliveries": [
+            "R3-5",
+            "R2-3",
+            "R4-2",
+            "R5-4",
+            "R6-5"
+          ],
+          "step": "R3-3",
+          "answer": "independent",
+          "reason": "Tidying the table does not depend on the coffee arriving.",
+          "status": "applied"
+        },
+        {
+          "id": "C4",
+          "object": "coffee",
+          "room": "living_room",
+          "deliveries": [
+            "R3-5",
+            "R2-3",
+            "R4-2",
+            "R5-4",
+            "R6-5"
+          ],
+          "step": "R4-1",
+          "answer": "independent",
+          "reason": "Turning on the lights does not depend on the coffee arriving.",
+          "status": "applied"
+        },
+        {
+          "id": "C5",
+          "object": "drink",
+          "room": "bedroom",
+          "deliveries": [
+            "R6-4"
+          ],
+          "step": "R5-1",
+          "answer": "independent",
+          "reason": "Turning on the lamp does not depend on the drink arriving.",
+          "status": "applied"
+        },
+        {
+          "id": "C6",
+          "object": "drink",
+          "room": "bedroom",
+          "deliveries": [
+            "R6-4"
+          ],
+          "step": "R5-2",
+          "answer": "independent",
+          "reason": "Tidying the desk does not depend on the drink arriving.",
+          "status": "applied"
+        }
+      ],
+      "auto_orders": [
+        {
+          "before": "R1-1",
+          "after": "R3-5",
+          "why": "coffee is prepared by R1 before it is carried"
+        },
+        {
+          "before": "R3-5",
+          "after": "R2-3",
+          "why": "coffee must arrive in living_room first"
+        }
+      ],
+      "batches": [],
+      "handovers": {},
+      "held": [],
+      "over_hands": [],
+      "repair": {
+        "problems": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-3",
+              "R3-5"
+            ],
+            "text": "same work more than once: R2-3 (R2 HELP bring coffee @living_room, t=4); R3-5 (R3 HELP bring coffee @living_room, t=3)"
+          },
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R3-1",
+              "R5-1",
+              "R6-1"
+            ],
+            "text": "same work more than once: R3-1 (R3 LOCAL turn_on lamp @living_room, t=0); R5-1 (R5 LOCAL turn_on lamp @bedroom, t=0); R6-1 (R6 LOCAL turn_on lamp @bedroom, t=0)"
+          },
+          {
+            "kind": "no_source",
+            "steps": [
+              "R6-4"
+            ],
+            "text": "R6-4 (R6 HELP bring drink @bedroom, t=2) (answer to R5-3) carries drink, but no robot's offer or step has or makes it"
+          }
+        ],
+        "llm_output": {
+          "select": [],
+          "drop": [
+            {
+              "step": "R2-3",
+              "kind": "duplicate",
+              "duplicate_of": "R3-5",
+              "reason": "R3-5 already brings coffee to R1 in the living room."
+            },
+            {
+              "step": "R5-1",
+              "kind": "unneeded",
+              "duplicate_of": null,
+              "reason": "The task only requires lighting in the living room, not the bedroom."
+            },
+            {
+              "step": "R6-1",
+              "kind": "unneeded",
+              "duplicate_of": null,
+              "reason": "The task only requires lighting in the living room, not the bedroom."
+            },
+            {
+              "step": "R6-4",
+              "kind": "no_source",
+              "duplicate_of": null,
+              "reason": "No robot has or makes the drink that R6-4 is supposed to bring."
+            }
+          ],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": []
+        },
+        "left": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-3",
+              "R3-5"
+            ],
+            "text": "same work more than once: R2-3 (R2 HELP bring coffee @living_room, t=4); R3-5 (R3 HELP bring coffee @living_room, t=3)"
+          },
+          {
+            "kind": "no_source",
+            "steps": [
+              "R6-4"
+            ],
+            "text": "R6-4 (R6 HELP bring drink @bedroom, t=1) (answer to R5-3) carries drink, but no robot's offer or step has or makes it"
+          }
+        ]
+      },
+      "not_selected": [
+        {
+          "step": "R4-2",
+          "robot": "R4",
+          "text": "HELP bring coffee",
+          "why": "proposal not adopted",
+          "covered_by": null,
+          "reason": ""
+        },
+        {
+          "step": "R5-4",
+          "robot": "R5",
+          "text": "HELP bring coffee",
+          "why": "proposal not adopted",
+          "covered_by": null,
+          "reason": ""
+        },
+        {
+          "step": "R6-5",
+          "robot": "R6",
+          "text": "HELP bring coffee",
+          "why": "proposal not adopted",
+          "covered_by": null,
+          "reason": ""
+        }
+      ],
+      "dropped": [
+        {
+          "step": "R2-1",
+          "robot": "R2",
+          "text": "LOCAL make coffee",
+          "why": "merged (same work)",
+          "covered_by": "R1-1",
+          "reason": "R1-1 and R2-1 both make coffee at the kitchen counter, but R1-1 is the original goal step."
+        },
+        {
+          "step": "R3-4",
+          "robot": "R3",
+          "text": "ASK_HELP bring drink",
+          "why": "dropped (duplicate)",
+          "covered_by": "R1-2",
+          "reason": "R3-4's request for a drink in the living room is already covered by R1-2's request for coffee."
+        },
+        {
+          "step": "R6-3",
+          "robot": "R6",
+          "text": "ASK_HELP bring drink",
+          "why": "dropped (duplicate)",
+          "covered_by": "R5-3",
+          "reason": "R6-3's request for a drink in the bedroom is already covered by R5-3's request."
+        },
+        {
+          "step": "R5-1",
+          "robot": "R5",
+          "text": "LOCAL turn_on lamp",
+          "why": "dropped (unneeded)",
+          "covered_by": null,
+          "reason": "The task only requires lighting in the living room, not the bedroom."
+        },
+        {
+          "step": "R6-1",
+          "robot": "R6",
+          "text": "LOCAL turn_on lamp",
+          "why": "dropped (unneeded)",
+          "covered_by": null,
+          "reason": "The task only requires lighting in the living room, not the bedroom."
+        }
+      ],
+      "unresolved": [
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R2-3",
+            "kind": "duplicate",
+            "duplicate_of": "R3-5"
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        },
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R6-4",
+            "kind": "no_source",
+            "duplicate_of": null
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        },
+        {
+          "kind": "duplicate",
+          "steps": [
+            "R2-3",
+            "R3-5"
+          ],
+          "why": "same work more than once: R2-3 (R2 HELP bring coffee @living_room, t=4); R3-5 (R3 HELP bring coffee @living_room, t=3)"
+        },
+        {
+          "kind": "no_source",
+          "steps": [
+            "R6-4"
+          ],
+          "why": "R6-4 (R6 HELP bring drink @bedroom, t=1) (answer to R5-3) carries drink, but no robot's offer or step has or makes it"
+        }
+      ],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "make coffee for the user to drink",
+          "status": "covered"
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "make a drink",
+          "status": "covered",
+          "covered_by": "R1-1"
+        },
+        {
+          "robot": "R2",
+          "goal": 1,
+          "text": "wipe counter in the kitchen",
+          "status": "covered"
+        },
+        {
+          "robot": "R3",
+          "goal": 0,
+          "text": "Make the living room presentable for a video call",
+          "status": "covered"
+        },
+        {
+          "robot": "R3",
+          "goal": 1,
+          "text": "Improve lighting in the living room",
+          "status": "uncovered",
+          "cause": "no step serves it"
+        },
+        {
+          "robot": "R3",
+          "goal": 2,
+          "text": "Ensure the user has a drink",
+          "status": "covered",
+          "covered_by": "R1-2"
+        },
+        {
+          "robot": "R4",
+          "goal": 0,
+          "text": "turn on the lights in the room",
+          "status": "covered"
+        },
+        {
+          "robot": "R5",
+          "goal": 0,
+          "text": "Ensure the bedroom is well-lit and tidy for the video call",
+          "status": "covered"
+        },
+        {
+          "robot": "R5",
+          "goal": 1,
+          "text": "Request a drink to be brought to the bedroom",
+          "status": "covered"
+        },
+        {
+          "robot": "R6",
+          "goal": 0,
+          "text": "turn on the lamp in the bedroom",
+          "status": "uncovered",
+          "cause": "R6-1: dropped (unneeded)"
+        },
+        {
+          "robot": "R6",
+          "goal": 1,
+          "text": "arrange desk items in the bedroom",
+          "status": "covered"
+        },
+        {
+          "robot": "R6",
+          "goal": 2,
+          "text": "bring a drink to the bedroom",
+          "status": "covered",
+          "covered_by": "R5-3"
+        }
+      ],
+      "uncovered": [
+        {
+          "robot": "R3",
+          "goal": 1,
+          "text": "Improve lighting in the living room",
+          "status": "uncovered",
+          "cause": "no step serves it"
+        },
+        {
+          "robot": "R6",
+          "goal": 0,
+          "text": "turn on the lamp in the bedroom",
+          "status": "uncovered",
+          "cause": "R6-1: dropped (unneeded)"
+        }
+      ]
+    },
+    "events": [
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R6",
+        "step": "R6-2",
+        "flags": [
+          "object is a group word, not a real object: desk items"
+        ]
+      },
+      {
+        "stage": "stage3",
+        "kind": "answer_rejected",
+        "request": null,
+        "robot": "R1",
+        "source": "proposal",
+        "why": "a fixed robot cannot work in another room or carry objects"
+      },
+      {
+        "stage": "stage3",
+        "kind": "answer_rejected",
+        "request": "R3-2",
+        "robot": "R5",
+        "source": "volunteer",
+        "why": "unknown request id or own request"
+      },
+      {
+        "stage": "stage4",
+        "kind": "match",
+        "request": "R3-4",
+        "step": "R2-3",
+        "reason": "R2-3's proposal to bring coffee to the living room matches R3-4's request for a drink."
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R2-3",
+          "kind": "duplicate",
+          "duplicate_of": "R3-5"
+        },
+        "why": "Stage 3 answers and proposals are chosen with select / adopt"
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R6-4",
+          "kind": "no_source",
+          "duplicate_of": null
+        },
+        "why": "Stage 3 answers and proposals are chosen with select / adopt"
+      },
+      {
+        "stage": "stage4",
+        "kind": "repair",
+        "found": 3
+      }
+    ],
+    "metrics": {
+      "llm_calls": 20,
+      "prompt_tokens": 33029,
+      "completion_tokens": 2431,
+      "total_tokens": 35460,
+      "by_stage": {
+        "stage1": {
+          "llm_calls": 6,
+          "prompt_tokens": 7218,
+          "completion_tokens": 416,
+          "api_sec": 12.56
+        },
+        "stage2": {
+          "llm_calls": 6,
+          "prompt_tokens": 10908,
+          "completion_tokens": 726,
+          "api_sec": 10.05
+        },
+        "stage3": {
+          "llm_calls": 6,
+          "prompt_tokens": 10072,
+          "completion_tokens": 464,
+          "api_sec": 9.1
+        },
+        "stage4": {
+          "llm_calls": 1,
+          "prompt_tokens": 3494,
+          "completion_tokens": 591,
+          "api_sec": 4.07
+        },
+        "repair": {
+          "llm_calls": 1,
+          "prompt_tokens": 1337,
+          "completion_tokens": 234,
+          "api_sec": 1.98
+        }
+      },
+      "stage_time_sec": {
+        "stage1": 3.34,
+        "stage2": 2.44,
+        "stage3": 2.51,
+        "stage4": 6.06
+      },
+      "makespan": 5,
+      "steps_per_robot": {
+        "R1": 2,
+        "R2": 2,
+        "R3": 4,
+        "R4": 1,
+        "R5": 2,
+        "R6": 2
+      },
+      "n_requests": 4,
+      "n_collaborations": 3,
+      "graph_llm_ops_applied": 12,
+      "graph_llm_ops_rejected": 2,
+      "selected_by_graph_llm": 3,
+      "selected_by_rule_default": 0,
+      "selected_by_rules_only": 0,
+      "unresolved_requests": 2,
+      "stage3_yes": 6,
+      "stage3_no": 0,
+      "stage3_rejected": 2,
+      "uncovered_goals": 2,
+      "n_proposals": 4,
+      "proposals_adopted": 1,
+      "order_checks": 6,
+      "order_checks_first": 0,
+      "order_checks_unanswered": 0,
+      "auto_orders": 2,
+      "batch_candidates": 0,
+      "batches_applied": 0,
+      "batched_steps_saved": 0,
+      "stage2_flagged_steps": 1,
+      "handovers": 0,
+      "held_at_end": 0,
+      "over_hands": 0,
+      "matches": 1,
+      "repair_found": 3,
+      "repair_left": 2,
+      "repair_ops": 2,
+      "stage2_rule_checks": 0,
+      "stage2_rewrites": 0,
+      "wall_time_sec": 14.4
+    },
+    "config": {
+      "share_offers": true,
+      "use_edge_proposal": true,
+      "use_graph_llm": true,
+      "deadline_min": 5
+    },
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    }
+  },
+  "llm_judge": null
+}

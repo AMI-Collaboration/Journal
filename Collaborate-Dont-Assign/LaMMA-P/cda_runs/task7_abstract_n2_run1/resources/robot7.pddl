@@ -1,0 +1,1 @@
+/home/user/journal_co/Collaborate-Dont-Assign/LaMMA-P/resources/robot7.pddl

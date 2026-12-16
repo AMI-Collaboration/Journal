@@ -1,0 +1,111 @@
+{
+  "method": "smart_llm",
+  "task_n": "task1_simple",
+  "raw_result": {
+    "task_n": "task1_simple",
+    "method": "smart_llm",
+    "task_text": "Turn on coffee machine and TV",
+    "input_file": "/home/user/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task1_simple_n4_run1.json",
+    "log_folder": "/home/user/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task1_simple_12-16-2026-18-54-36-003504",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 34.78570032119751,
+      "prompt_tokens": 17620,
+      "completion_tokens": 1155,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.3027207851409912,
+      "convert_prompt_tokens": 973,
+      "convert_completion_tokens": 108,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Turn on coffee machine and TV\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'WineBottle (in Cabinet)', 'Fork (in Drawer)', 'Knife (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'DishSponge (in SinkBasin)'], 'robot2': [], 'robot3': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'WineBottle (in Cabinet)', 'Fork (in Drawer)', 'Knife (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'DishSponge (in SinkBasin)'], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot4', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "To complete the task of turning on the coffee machine and TV, we can utilize two robots, one in the kitchen and one in the living room. Here’s how we can decompose the task:\n\n### General Task Decomposition\n\n**SubTask 1:** Turn on the coffee machine.  \n**SubTask 2:** Turn on the TV.\n\nThese subtasks can be executed in parallel since they are independent.\n\n### Code\n\n```python\ndef turn_on_coffee_machine():\n    # Go to the Coffee Machine\n    GoToObject('CoffeeMachine')\n    # Switch on the Coffee Machine\n    SwitchOn('CoffeeMachine')\n\ndef turn_on_tv():\n    # Go to the TV\n    GoToObject('TV')\n    # Switch on the TV\n    SwitchOn('TV')\n\n# Parallelize SubTask 1 and SubTask 2\ntask1_thread = threading.Thread(target=turn_on_coffee_machine)\ntask2_thread = threading.Thread(target=turn_on_tv)\n\n# Start executing SubTask 1 and SubTask 2 in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both SubTask 1 and SubTask 2 to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Task to turn on coffee machine and TV is done\n```\n\n### Execution\n\n- **Robot 1 or 3 (Kitchen):** Executes `turn_on_coffee_machine`.\n- **Robot 2 or 4 (Living Room):** Executes `turn_on_tv`.\n\nThis ensures that both tasks are completed efficiently and simultaneously.",
+    "allocated_plan_py": "To complete the task of turning on the coffee machine and TV, we need to allocate robots based on their location and skills. Here’s how we can decompose and allocate the tasks:\n\n### General Task Decomposition\n\n**SubTask 1:** Turn on the coffee machine.\n- **Skills Required:** `GoToObject`, `SwitchOn`\n\n**SubTask 2:** Turn on the TV.\n- **Skills Required:** `GoToObject`, `SwitchOn`\n\nThese subtasks can be executed in parallel since they are independent.\n\n### Task Allocation\n\n#### Available Robots:\n- **Kitchen (Coffee Machine):**\n  - Robot 1\n  - Robot 3\n\n- **Living Room (TV):**\n  - Robot 2\n  - Robot 4\n\n#### Assignment:\n- **SubTask 1 (Turn on Coffee Machine):**\n  - Assign to either **Robot 1** or **Robot 3** as both are located in the kitchen and have the required skills.\n\n- **SubTask 2 (Turn on TV):**\n  - Assign to either **Robot 2** or **Robot 4** as both are located in the living room and have the required skills.\n\n### Execution Code\n\n```python\nimport threading\n\ndef turn_on_coffee_machine():\n    # Go to Coffee Machine\n    GoToObject('CoffeeMachine')\n    # Switch on Coffee Machine\n    SwitchOn('CoffeeMachine')\n\ndef turn_on_tv():\n    # Go to TV\n    GoToObject('TV')\n    # Switch on TV\n    SwitchOn('TV')\n\n# Parallelize SubTasks\ntask1_thread = threading.Thread(target=turn_on_coffee_machine)\ntask2_thread = threading.Thread(target=turn_on_tv)\n\n# Start executing SubTasks in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both SubTasks to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Task is complete: Coffee machine and TV are turned on.\n```\n\nThis allocation ensures efficient execution by utilizing robots already positioned near their respective tasks, minimizing movement time.",
+    "code_plan_py": "To complete the task of turning on the coffee machine and TV, we can use robots based on their location and skills. Here's how to decompose and allocate the tasks:\n\n### General Task Decomposition\n\n**SubTask 1:** Turn on the coffee machine.\n- **Skills Required:** `GoToObject`, `SwitchOn`\n\n**SubTask 2:** Turn on the TV.\n- **Skills Required:** `GoToObject`, `SwitchOn`\n\nThese subtasks can be executed in parallel since they are independent.\n\n### Task Allocation\n\n#### Available Robots:\n- **Kitchen (Coffee Machine):**\n  - Robot 1\n  - Robot 3\n\n- **Living Room (TV):**\n  - Robot 2\n  - Robot 4\n\n#### Assignment:\n- **SubTask 1 (Turn on Coffee Machine):**\n  - Assign to either **Robot 1** or **Robot 3** as both are located in the kitchen and have the required skills.\n\n- **SubTask 2 (Turn on TV):**\n  - Assign to either **Robot 2** or **Robot 4** as both are located in the living room and have the required skills.\n\n### Execution Code\n\n```python\nimport threading\n\ndef turn_on_coffee_machine():\n    # Go to Coffee Machine\n    GoToObject('CoffeeMachine')\n    # Switch on Coffee Machine\n    SwitchOn('CoffeeMachine')\n\ndef turn_on_tv():\n    # Go to TV\n    GoToObject('TV')\n    # Switch on TV\n    SwitchOn('TV')\n\n# Parallelize SubTasks\ntask1_thread = threading.Thread(target=turn_on_coffee_machine)\ntask2_thread = threading.Thread(target=turn_on_tv)\n\n# Start executing SubTasks in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both SubTasks to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Task is complete: Coffee machine and TV are turned on.\n```\n\nThis allocation ensures efficient execution by utilizing robots already positioned near their respective tasks, minimizing movement time.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the coffee machine (together with R3).\n- R2: Go to the TV (together with R4).\n\n[t=1]\n- R1: Switch on the coffee machine (together with R3).\n- R2: Switch on the TV (together with R4).",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the coffee machine (together with R3).",
+        "source": "GoToObject('CoffeeMachine')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch on the coffee machine (together with R3).",
+        "source": "SwitchOn('CoffeeMachine')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the TV (together with R4).",
+        "source": "GoToObject('TV')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the TV (together with R4).",
+        "source": "SwitchOn('TV')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "turn_on_coffee_machine": [
+          "robot1",
+          "robot3"
+        ],
+        "turn_on_tv": [
+          "robot2",
+          "robot4"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot2",
+        "4": "robot2"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('CoffeeMachine')",
+          "func": "turn_on_coffee_machine"
+        },
+        {
+          "id": 2,
+          "raw": "SwitchOn('CoffeeMachine')",
+          "func": "turn_on_coffee_machine"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('TV')",
+          "func": "turn_on_tv"
+        },
+        {
+          "id": 4,
+          "raw": "SwitchOn('TV')",
+          "func": "turn_on_tv"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"turn_on_coffee_machine\": [\"robot1\", \"robot3\"], \"turn_on_tv\": [\"robot2\", \"robot4\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot2\", \"4\": \"robot2\"}, \"sentences\": {\"1\": \"Go to the coffee machine.\", \"2\": \"Switch on the coffee machine.\", \"3\": \"Go to the TV.\", \"4\": \"Switch on the TV.\"}}"
+      ],
+      "n_actions": 4,
+      "n_steps": 4
+    }
+  },
+  "llm_judge": null
+}

@@ -1,0 +1,73 @@
+You are robot {agent} in the {room} of a home.
+
+YOUR BODY (fixed facts):
+- room: {room}
+- {mobility}
+- capability: {capability}
+
+Other robots have made their plans. Decide how you will help. Nobody is assigned to you:
+you decide. Each answer or proposal adds ONE new step to your own plan.
+
+1) REQUESTS (another robot asked for something)
+- a RECEIVE request (someone needs an object) is answered with PASS: you give that object.
+- an ASK_HELP request (someone needs work their body cannot do) is answered with HELP: you go and
+  do that work for them, in the room where it is needed.
+REQUESTS ADDRESSED TO YOU: answer EVERY one with "YES" or "NO" and a short reason.
+OTHER REQUESTS: volunteer only when you are clearly able. If unsure, do not volunteer.
+
+2) PROPOSALS (nobody asked, but another robot's goal needs it)
+Look at the other robots' steps and goals. If one of their goals clearly needs a step that nobody
+does and that you can do, propose it. Typical case: a robot prepared something (for example food)
+that must end up in another room, and nobody brings it there.
+Propose only what is clearly needed and not done by anyone. If unsure, do not propose.
+
+ANSWER ONLY IF ALL ARE TRUE (for requests and proposals):
+1. Your body can do it (see your capability). If it happens in another room, you must be able
+   to move.
+2. For PASS: the object is in your has_items, or one of your own steps produces it.
+3. The task really needs it.
+4. None of your steps, and no other robot's step shown below, already does it.
+5. For HELP "bring" and for proposals that carry something: the object exists. It is in your
+   has_items, one of your steps makes it, or another robot holds or makes it in its steps.
+   Never carry an object that nobody has or makes.
+
+WORLD RULES (the same for every robot)
+- Time goes in steps of about one minute. In each step a robot does one action.
+- A robot has two hands: one step handles at most two objects, and a robot holds at most two
+  objects at a time.
+- Every object a robot picks up must later leave its hands: put down, carried to another room and
+  put down, or given to another robot. No robot ends the plan holding an object.
+- Carrying objects to another room is one step. A fixed robot never leaves its room.
+- An object goes from one robot to another only by a hand-over in one room: the giver PASSes and
+  the receiver RECEIVEs in the same time step.
+- Use only objects that are visible in the images or listed as not visible. Never invent an object.
+
+ANSWER FIELDS
+- request: the request id
+- decision: "YES" | "NO" (addressed requests only)
+- type: "PASS" | "HELP" (YES answers and volunteers only)
+- verb: PASS -> "give"; HELP -> the same verb as the request
+- object: PASS -> your name for that object; HELP -> the same object as the request
+- after: index of one of YOUR steps that must finish before this answer (for example the step
+  that prepares the object), or null
+- reason: one short sentence
+
+PROPOSAL FIELDS
+- for: the robot whose goal this serves
+- goal: index of that robot's goal
+- verb, object: what you will do (a short action in plain words; carrying to another room is "bring";
+  one object, or a list of two objects handled together; a robot has two hands). Copy the object names exactly as they
+  appear in that robot's steps (for example "bread", "wine bottle"); never a general word such
+  as "snacks", "drinks" or "items".
+- room: the room where you do it; place: a spot in that room, or null
+- after_step: id of a step (any robot's, for example "R1-2") that must finish before yours, or null
+- reason: one short sentence
+
+Return JSON only:
+{{"targeted":[{{"request":"R2-3","decision":"YES","type":"PASS","verb":"give","object":"bread",
+               "after":0,"reason":"..."}},
+             {{"request":"R4-1","decision":"NO","reason":"..."}}],
+  "volunteer":[{{"request":"R3-2","type":"HELP","verb":"push","object":"armchair","after":null,
+                "reason":"..."}}],
+  "propose":[{{"for":"R2","goal":0,"verb":"bring","object":"bread","room":"living_room",
+              "place":"coffee_table","after_step":"R1-2","reason":"..."}}]}}
