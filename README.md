@@ -81,7 +81,8 @@ Stage 1~3은 로봇마다 병렬(asyncio.gather)로 실행되고, 각 단계 사
 ```bash
 git clone https://github.com/AMI-Collaboration/Journal.git journal_co
 cd journal_co/Collaborate-Dont-Assign
-bash setup.sh                       # .venv 생성 + 패키지 설치 (LaMMA-P도 쓰면: bash setup.sh --with-downward)
+bash setup.sh                       # .venv 생성 + 패키지 설치 + Fast Downward 빌드 (LaMMA-P용, 약 1분)
+                                    # g++/cmake 필요: sudo apt install build-essential cmake
 
 cd experiment
 export OPENAI_API_KEY=...           # CDA / baseline

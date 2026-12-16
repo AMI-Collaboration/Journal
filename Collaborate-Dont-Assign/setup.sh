@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time setup after `git clone` (macOS, or Ubuntu/WSL2).
-#   bash setup.sh                  # venv + Python packages
-#   bash setup.sh --with-downward  # also build Fast Downward (needed only for LaMMA-P)
+#   bash setup.sh                  # venv + Python packages + Fast Downward build (LaMMA-P)
+#   bash setup.sh --no-downward    # skip the Fast Downward build (then run without LaMMA-P)
 set -eu
 cd "$(dirname "$0")"
 
@@ -15,9 +15,9 @@ fi
 .venv/bin/python -m pip install --upgrade pip >/dev/null
 .venv/bin/python -m pip install -r requirements.txt
 
-if [ "${1:-}" = "--with-downward" ]; then
+if [ "${1:-}" != "--no-downward" ]; then
   for t in g++ cmake make; do
-    command -v "$t" >/dev/null || { echo "$t not found (Ubuntu: sudo apt install build-essential cmake)" >&2; exit 1; }
+    command -v "$t" >/dev/null || { echo "$t not found. Ubuntu: sudo apt install build-essential cmake | macOS: xcode-select --install && brew install cmake. Or: bash setup.sh --no-downward" >&2; exit 1; }
   done
   (cd LaMMA-P/downward && ../../.venv/bin/python build.py)
 fi
@@ -30,4 +30,4 @@ echo "       export GEMINI_API_KEY=...     # judge only"
 echo "  2) Check without any API call:"
 echo "       cd experiment && DRY=1 bash gen_plan.sh 1 abstract 1 4"
 echo "  3) Real run:  bash gen_plan.sh 1 abstract 1 4      then   bash judge_task.sh 1 abstract 1 4"
-[ -x LaMMA-P/downward/builds/release/bin/downward ] || echo "  (LaMMA-P needs Fast Downward: bash setup.sh --with-downward)"
+[ -x LaMMA-P/downward/builds/release/bin/downward ] || echo "  (Fast Downward not built, so LaMMA-P will fail. Run: bash setup.sh)"

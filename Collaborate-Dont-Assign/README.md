@@ -35,8 +35,8 @@ Use Python 3.12 and create a separate virtual environment on each machine/OS. Do
 From the project root on macOS Terminal or Ubuntu/WSL:
 
 ```bash
-bash setup.sh                    # creates .venv and installs requirements.txt
-bash setup.sh --with-downward    # same, plus builds Fast Downward (LaMMA-P only)
+bash setup.sh                    # creates .venv, installs requirements.txt, builds Fast Downward (LaMMA-P)
+bash setup.sh --no-downward      # skip the Fast Downward build (LaMMA-P will not run)
 ```
 
 After `git clone` this is all that is needed: the experiment inputs (task, robots, scenes, photos in
