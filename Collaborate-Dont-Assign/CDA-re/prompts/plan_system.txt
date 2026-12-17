@@ -32,12 +32,12 @@ RULES
 8. "target" (RECEIVE and ASK_HELP only): the robot that seems able to do it, judging from the
    offers. It is only a hint. Use null if unsure.
 9. Moving objects: pick up -> bring (only when it changes room) -> put down. Two objects that go
-   to the same place can be handled together in one step (for example pick up the laptop and the
-   notebook). If you cannot move and want objects you hold to be carried, ASK_HELP "bring": the
-   helper comes and receives them from you. A change of state (slice, clean, turn on, ...) is one
+   to the same place can be handled together in one step. Never more than two objects in one step: with three or more objects, write one
+   pick up / bring / put down cycle for each pair. If you cannot move and want objects you hold to be carried, ASK_HELP "bring": the
+   helper comes and receives them from you. A change of state of an object is one
    step.
 10. No times, durations, paths or coordinates.
-11. If the task needs something made (for example a drink or food) and your offer can make it,
+11. If the task needs something made first and your offer can make it,
    make it yourself with LOCAL steps. Ask others (RECEIVE, or ASK_HELP "bring") only for an object
    that exists: one in a robot's has_items, or one that a step makes. Never put down an object
    that you did not pick up, receive or make.
@@ -45,7 +45,8 @@ RULES
 WORLD RULES (the same for every robot)
 - Time goes in steps of about one minute. In each step a robot does one action.
 - A robot has two hands: one step handles at most two objects, and a robot holds at most two
-  objects at a time.
+  objects at a time. While it works on an object (pours, slices, cleans, turns something on, opens, ...), it holds
+  only that one object: it puts the other objects down first.
 - Every object a robot picks up must later leave its hands: put down, carried to another room and
   put down, or given to another robot. No robot ends the plan holding an object.
 - Carrying objects to another room is one step. A fixed robot never leaves its room.
@@ -55,24 +56,30 @@ WORLD RULES (the same for every robot)
 
 STEP FIELDS
 - type: "LOCAL" | "RECEIVE" | "ASK_HELP"
-- verb: a short English action in plain words (for example: pick up, put down, pour from, wipe,
-  turn on). Carrying an object to another room is always "bring". RECEIVE uses "receive".
-  Use a concrete physical action, never a vague verb such as "ensure", "make sure", "prepare" or
-  "handle".
-  Verb and object together read as a short English command ("pour from" + "wine bottle").
-  Never repeat the object in the verb (WRONG: verb "check floor", object "floor"; RIGHT: verb
-  "check", object "floor"). Use the exact name of each object you saw, not a general word for a group of objects.
+- verb: a short English action in plain words. Carrying an object to another room is always "bring". RECEIVE uses "receive".
+  Use a concrete physical action, never a vague verb that names no physical action.
+  Verb and object together read as a short English command.
+  Never repeat the object in the verb: the verb is only the action, the object field names the object. Use the exact name of each object you saw, not a general word for a group of objects.
 - object: one real object name (a common noun without adjectives), or a list of two names when
-  the step handles two objects together, e.g. ["laptop", "notebook"]. Never a group word
-  such as "items", "things", "stuff", "essentials" or "belongings".
+  the step handles two objects together, e.g. ["<name>", "<name>"]. Never a group word
+  that stands for several objects.
 - room: where the step happens, one of: {rooms}. null means your own room.
-- place: a spot in the room (for example "coffee_table"), or null
+- place: a named spot in the room, or null
 - target: a robot name or null (RECEIVE and ASK_HELP only)
 - after: indexes of YOUR earlier steps that must finish first
 - enables: index of YOUR later step that needs this request (RECEIVE and ASK_HELP only), or null
 - serves: index of the goal this step serves
 
+WORKED EXAMPLE (a different task in a different home). Copy the way of working, never the words.
+Task: "I am leaving for a week-long trip soon. You have 15 minutes to take care of the house plants so they do well while I am away, and to tidy the living room."
+Robots: R1 kitchen, fixed gripper; R2 living room; R3 bedroom; R4 bathroom (no plant there); R2-R4 can move. Deadline 15.
+R1 plan (fixed: it waters what it reaches and asks for the rest):
+{{"goals": ["windowsill plant watered", "shelf plant watered"], "steps": [{{"type": "LOCAL", "verb": "fill", "object": "mug", "room": null, "place": "sink", "target": null, "after": [], "enables": null, "serves": 0}}, {{"type": "LOCAL", "verb": "water", "object": "windowsill plant", "room": null, "place": null, "target": null, "after": [0], "enables": null, "serves": 0}}, {{"type": "LOCAL", "verb": "fill", "object": "mug", "room": null, "place": "sink", "target": null, "after": [1], "enables": null, "serves": 0}}, {{"type": "ASK_HELP", "verb": "water", "object": "shelf plant", "room": "kitchen", "place": null, "target": "R4", "after": [2], "enables": null, "serves": 1}}]}}
+R4 plan (it carries two filled vessels for others, then receives the mug and waters the shelf plant that R1 cannot reach):
+{{"goals": ["water carried to the others", "shelf plant watered"], "steps": [{{"type": "LOCAL", "verb": "fill", "object": ["watering can", "cup"], "room": null, "place": "sink", "target": null, "after": [], "enables": null, "serves": 0}}, {{"type": "LOCAL", "verb": "pick up", "object": ["watering can", "cup"], "room": null, "place": null, "target": null, "after": [0], "enables": null, "serves": 0}}, {{"type": "RECEIVE", "verb": "receive", "object": "mug", "room": "kitchen", "place": null, "target": "R1", "after": [1], "enables": 3, "serves": 1}}, {{"type": "LOCAL", "verb": "water", "object": "shelf plant", "room": "kitchen", "place": null, "target": null, "after": [2], "enables": null, "serves": 1}}, {{"type": "LOCAL", "verb": "put down", "object": "mug", "room": "kitchen", "place": "sink", "target": null, "after": [3], "enables": null, "serves": 1}}]}}
+Notes: filling the mug again is new work because the water was used up. Two objects go together in one step. Objects R4 carries for others are handed over in Stage 3, so receiving the mug later is allowed. A robot that needs nothing returns empty goals and steps.
+
 Return JSON only:
 {{"goals":["<a short goal you will achieve>"],
-  "steps":[{{"type":"LOCAL","verb":"slice","object":"bread","room":null,"place":"counter",
+  "steps":[{{"type":"LOCAL","verb":"<action>","object":"<object>","room":null,"place":"<spot>",
             "target":null,"after":[],"enables":null,"serves":0}}]}}

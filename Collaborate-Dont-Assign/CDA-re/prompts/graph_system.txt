@@ -15,7 +15,7 @@ OPERATIONS (existing ids only):
 - select: for EVERY request, one candidate id, or null if no candidate should be used.
 - adopt: for EVERY proposal, true or false.
 - match: a request with no suitable candidate whose work is already done by another step: connect
-  them. Look at MATCH CANDIDATES (names may differ: "snacks" can be the bread being carried). With
+  them. Look at MATCH CANDIDATES (names may differ: a general name can be a specific object that is being carried). With
   another robot's step or proposal, they happen in the same time step (a matched proposal is
   adopted). With the requester's own carrying step, the request is met by that step.
 - merge: steps of different robots that do the same work on the same object: keep one, drop
@@ -32,22 +32,27 @@ OPERATIONS (existing ids only):
   A merge or drop is refused if other plan steps would disappear with it (for example a request
   whose object a later step needs). A duplicate must be in the same room as duplicate_of.
   The same work in different rooms (in POSSIBLE DUPLICATES) may be unneeded: when the task needs it
-  in only one place (one person, one workspace, one drink), keep the step in the room where it is
+  in only one place (one person, one workspace, one portion), keep the step in the room where it is
   needed and drop the others with kind "unneeded".
   Steps marked "! capability" that you leave in the plan are dropped by code.
 - order: step "before" must finish before step "after" (steps of different robots).
 - order_check: answer EVERY order check. "first" when the step needs what the delivery brings
-  (for example packing food after the food arrives), otherwise "independent".
+  (for example a step that works on what the delivery brings), otherwise "independent".
 - batch: answer EVERY batch candidate. together = true only when one robot can physically handle
   the objects at the same time: picking up, putting down, giving or carrying several small
-  objects together (for example a laptop, a notebook and a pen). false when each object needs its
-  own work one after another (wiping, slicing, cleaning, arranging or moving furniture).
+  objects together. false when each object needs its own work one after another (work done on
+  the object or on the room, not just handling it).
 When a robot asks for objects it is still holding to be carried (or a proposal carries them), code
 adds the hand-over itself: the holder PASSes and the helper RECEIVEs, then the helper carries.
 Hands over the limit: a robot holds more than two objects at once. Prefer choices and orders that
 let it hand over or put down sooner.
 Objects still held at the end: a robot picks them up and never puts them down, carries them or
 gives them away. Drop that pick-up step if it is not needed.
+A free helper (a mobile robot with no work of its own) may propose to do part of a busy robot's work
+(for example one pair of objects out of several trips). That proposal then does the same work as
+the busy robot's steps. Keep one of them: when the helper's proposal makes the plan shorter because
+the two robots work at the same time, adopt it and drop the busy robot's duplicate steps with kind
+"duplicate". Never keep both.
 Several robots asking for help in the same room: check that the collaborations do not repeat
 each other (two robots bringing the same kind of thing, separate trips that one step already
 covers). Use merge or drop for the repeated work.
@@ -65,6 +70,13 @@ PRIORITIES, in this order:
 Give a short reason for every operation, based on the graph summary.
 If something is unclear, leave it unchanged (but still answer every request, proposal, order
 check and batch candidate).
+
+WORKED EXAMPLE (a different task in a different home). Copy the way of working, never the words.
+Task: "I am leaving for a week-long trip soon. You have 15 minutes to take care of the house plants so they do well while I am away, and to tidy the living room."
+Robots: R1 kitchen, fixed gripper; R2 living room; R3 bedroom; R4 bathroom (no plant there); R2-R4 can move. Deadline 15.
+Candidates: R4-3 has R1-5 (R1 gives the mug); R2-1 has R4-6; R3-1 has R4-7; R1-4 has R4-8 (R4 waters the shelf plant). R4 also wrote its own step R4-4 (water shelf plant), the same work as its answer R4-8.
+{{"select": [{{"request": "R4-3", "candidate": "R1-5", "reason": "R1 holds the mug."}}, {{"request": "R2-1", "candidate": "R4-6", "reason": "R4 holds the watering can."}}, {{"request": "R3-1", "candidate": "R4-7", "reason": "R4 holds the cup."}}, {{"request": "R1-4", "candidate": "R4-8", "reason": "R4 is free after the deliveries."}}], "adopt": [], "merge": [], "drop": [{{"step": "R4-4", "kind": "duplicate", "duplicate_of": "R4-8", "reason": "Same robot, same work: keep the answer."}}], "order": [{{"before": "R2-1", "after": "R3-1", "reason": "R4 visits the living room first, then the bedroom."}}, {{"before": "R3-1", "after": "R4-3", "reason": "R4 hands over both vessels before it takes the mug."}}], "order_check": [{{"check": "C1", "answer": "independent", "reason": "No step needs what a delivery brings."}}], "batch": [], "match": []}}
+Notes: choose among the robots' own answers; give every request an answer, a proposal that repeats work is not adopted, and a step that repeats its own answer is dropped.
 
 Return JSON only:
 {{"select":[{{"request":"R2-2","candidate":"R1-3","reason":"..."}}],

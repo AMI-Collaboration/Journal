@@ -21,6 +21,10 @@ from llm import BaseLLM, prompt
 DROP_KINDS = ("duplicate", "unneeded", "constraint")
 
 
+REFILL_VERBS = {"fill", "refill"}                                    # filling the same container again ...
+CONSUME_VERBS = {"water", "pour", "drink", "wash", "empty", "use"}   # ... after its content was used up
+
+
 class Aligner:
     def __init__(self, cfg: TaskConfig, plans: dict[str, Plan], candidates: list[Candidate],
                  decisions: list[dict], log: EventLog, offers: dict[str, Offer] | None = None):
@@ -461,6 +465,15 @@ class Aligner:
                 return True
         return False
 
+    def _used_up_between(self, ids: list[str], sc) -> bool:
+        """True when the robot of these (same-verb) steps does a step that uses up content (water, pour, ...)
+        strictly between the first and the last of them."""
+        g = self.g
+        robot = g.steps[ids[0]].robot
+        lo, hi = min(sc.times[i] for i in ids), max(sc.times[i] for i in ids)
+        return any(g.steps[j].robot == robot and norm_name(g.steps[j].verb) in CONSUME_VERBS and lo < sc.times[j] < hi
+                   for j in sc.alive)
+
     def problems(self) -> list[dict]:
         """Code check of the current aligned plan. Each problem: {kind, steps, text}."""
         g, sc = self.g, self._current()
@@ -477,6 +490,8 @@ class Aligner:
         for (verb, _), ids in sorted(groups.items()):
             robots = {g.steps[i].robot for i in ids}
             if len(ids) >= 2 and (len(robots) >= 2 or verb not in HANDLING_VERBS):
+                if len(robots) == 1 and verb in REFILL_VERBS and self._used_up_between(ids, sc):
+                    continue            # a refill after the content was used up is new work, not a duplicate
                 out.append({"kind": "duplicate", "steps": ids,
                             "text": "same work more than once: " + "; ".join(tl(i) for i in ids)})
         for i in sc.alive:
@@ -658,7 +673,8 @@ class Aligner:
         unresolved = [{"kind": "rejected_op", **x} for x in self.rejected]
         for h in over_hands:
             unresolved.append({"kind": "hands", "step": h["step"], "robot": h["robot"], "objects": h["objects"],
-                               "why": f"holds {len(h['objects'])} objects at t={h['t']} (two hands)"})
+                               "why": f"holds {len(h['objects'])} objects at t={h['t']} "
+                                      + ("while it works on an object (only one allowed)" if h.get("busy") else "(two hands)")})
         for h in held:
             unresolved.append({"kind": "held", "step": h["step"], "robot": h["robot"], "objects": h["objects"],
                                "why": "picked up and never put down, carried or given"})

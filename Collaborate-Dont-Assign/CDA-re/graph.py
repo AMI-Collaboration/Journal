@@ -116,8 +116,9 @@ def hands_over_limit(g: "PlanGraph", sc: Scenario) -> list[dict]:
                 held |= s.keys
             elif v in RELEASE_VERBS or s.type == "PASS" or sid in sc.handovers:
                 held -= s.keys
-            if len(held) > MAX_OBJECTS_IN_HANDS and (worst is None or len(held) > len(worst["objects"])):
-                worst = {"robot": rid, "step": sid, "t": sc.times[sid], "objects": sorted(held)}
+            busy = s.type == "LOCAL" and v not in HANDLING_VERBS and bool(s.keys) and len(held) > 1
+            if (len(held) > MAX_OBJECTS_IN_HANDS or busy) and (worst is None or len(held) > len(worst["objects"])):
+                worst = {"robot": rid, "step": sid, "t": sc.times[sid], "objects": sorted(held), "busy": busy}
         if worst:
             out.append(worst)
     return out
@@ -751,7 +752,7 @@ def summary_text(g: PlanGraph, info: dict) -> str:
     if not info["match_candidates"]:
         out.append("(none)")
 
-    out += ["", "HANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)"]
+    out += ["", "HANDS OVER THE LIMIT (a robot holds more than two objects at once, or more than one while it works on an object)"]
     out += [f"- {h['robot']} holds {len(h['objects'])} objects at t={h['t']}: {', '.join(human(o) for o in h['objects'])}"
             for h in info["over_hands"]] or ["(none)"]
 

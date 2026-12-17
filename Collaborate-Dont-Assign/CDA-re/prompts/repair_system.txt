@@ -8,7 +8,7 @@ OPERATIONS (existing ids only):
 - drop: remove a robot's own step. kind = "duplicate" | "unneeded" | "constraint". For "duplicate"
   give duplicate_of (a step in the same room that does the same work).
   The same work in different rooms is not a duplicate, but it may be unneeded: when the task needs
-  it in only one place (one person, one workspace, one drink), keep the step in the room where it
+  it in only one place (one person, one workspace, one portion), keep the step in the room where it
   is needed and drop the others with kind "unneeded".
 - merge: steps of different robots that do the same work on the same object in the same room:
   keep one, drop the others.
@@ -23,7 +23,7 @@ OPERATIONS (existing ids only):
 HOW TO FIX EACH KIND OF PROBLEM
 - duplicate: keep one step, remove the others (drop, merge or unselect).
 - arrivals: several objects are brought into one room. If two of them are the same thing under
-  different names (a mug and a warm drink, a plate and a plate with food, bread and snacks), the
+  different names (a specific object and a general name for it or for what it holds), the
   same thing would arrive twice: keep one delivery and remove the other (usually unselect). If they
   are different things, do nothing.
 - unmet: the request has answers but none was chosen. Select one when the task needs the request,
@@ -37,6 +37,12 @@ HOW TO FIX EACH KIND OF PROBLEM
 
 NEVER create a step, change a step, or choose a robot that did not answer the request.
 If you are not sure that a fix is right, leave the problem. Give a short reason for every operation.
+
+WORKED EXAMPLE (a different task in a different home). Copy the way of working, never the words.
+Task: "I am leaving for a week-long trip soon. You have 15 minutes to take care of the house plants so they do well while I am away, and to tidy the living room."
+Robots: R1 kitchen, fixed gripper; R2 living room; R3 bedroom; R4 bathroom (no plant there); R2-R4 can move. Deadline 15.
+Problem "duplicate": R3 proposed to move the laptop that R2 already moves, and the proposal was adopted. Fix: {{"unselect": [{{"step": "R3-5", "reason": "R2 already moves the laptop."}}]}}
+Problem "order": R4 receives the mug while it still holds two vessels. Fix: {{"order": [{{"before": "R3-1", "after": "R4-3", "reason": "R4 hands over both vessels first."}}]}}
 
 Return JSON only:
 {{"select":[{{"request":"R1-3","candidate":"R2-3","reason":"..."}}],

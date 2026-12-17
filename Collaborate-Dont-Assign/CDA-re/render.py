@@ -45,12 +45,17 @@ PLACE_PREPS = ("away", "near", "next", "under", "inside", "into", "onto", "on", 
                "above", "below", "by", "to", "from", "around", "between", "against", "off", "out")
 
 
+AT_PLACES = {"sink", "stove", "washing_machine"}      # you work "at" these, not "on" them
+
+
 def _place(place: str, cfg: TaskConfig) -> tuple[str, bool]:
     """Place phrase and whether it already names the room. "coffee_table" -> " on the coffee table";
     "away_from_table" -> " away from table"; a room name ("living_room") -> " in the living room"."""
     p = norm_name(place)
     if p in cfg.rooms:
         return f" in {_the(p)}", True
+    if p in AT_PLACES:
+        return f" at {_the(p)}", False
     if p.split("_")[0] in PLACE_PREPS:
         return " " + human(p), False
     return f" on {_the(p)}", False
@@ -115,6 +120,7 @@ def joint_plan(cfg: TaskConfig, result: dict) -> tuple[str, list[dict]]:
                          "id": sid, "batch": b})
             continue
         rows.append({"t": t, "robot": s.robot, "tag": s.type, "text": step_sentence(s, cfg, partner), "id": sid})
+    rows = _giver_before_taker(rows, sc)
     return render_joint_plan(rows), rows
 
 
@@ -216,3 +222,35 @@ def metrics(cfg: TaskConfig, result: dict, decisions: list[dict], usage: dict, s
         "stage2_rule_checks": 0,
         "stage2_rewrites": 0,
     }
+
+
+def _giver_before_taker(rows: list[dict], sc) -> list[dict]:
+    """Inside one t: a PASS is listed before its RECEIVE, an ASK_HELP before the HELP that answers it.
+    Everything else keeps the (t, robot number) order."""
+    must_follow = {}                                   # id of the later line -> id of the line it follows
+    for q, r in sc.handovers.items():
+        must_follow[r] = q
+    tag_of = {i: r["tag"] for r in rows for i in (r.get("batch") or [r["id"]])}
+    for q, a in sc.pairs:                              # q = the request, a = the answer
+        if tag_of.get(q) == "RECEIVE":
+            must_follow[q] = a                         # the PASS that answers a RECEIVE comes first
+        else:
+            must_follow[a] = q                         # the HELP that answers an ASK_HELP comes after it
+    out = []
+    for t in dict.fromkeys(r["t"] for r in rows):
+        group = [r for r in rows if r["t"] == t]
+        row_of = {i: r for r in group for i in (r.get("batch") or [r["id"]])}
+        for _ in range(len(group)):
+            moved = False
+            for x in list(group):
+                ids = x.get("batch") or [x["id"]]
+                leader = next((row_of[must_follow[i]] for i in ids
+                               if must_follow.get(i) in row_of and row_of[must_follow[i]] is not x), None)
+                if leader is not None and group.index(leader) > group.index(x):
+                    group.remove(x)
+                    group.insert(group.index(leader) + 1, x)
+                    moved = True
+            if not moved:
+                break
+        out += group
+    return out

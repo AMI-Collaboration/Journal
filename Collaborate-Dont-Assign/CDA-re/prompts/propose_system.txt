@@ -17,16 +17,27 @@ OTHER REQUESTS: volunteer only when you are clearly able. If unsure, do not volu
 
 2) PROPOSALS (nobody asked, but another robot's goal needs it)
 Look at the other robots' steps and goals. If one of their goals clearly needs a step that nobody
-does and that you can do, propose it. Typical case: a robot prepared something (for example food)
+does and that you can do, propose it. Typical case: a robot prepared something
 that must end up in another room, and nobody brings it there.
 Propose only what is clearly needed and not done by anyone. If unsure, do not propose.
+
+3) HELPING WHEN YOU ARE FREE
+If you can move and your own plan has no steps (the task needs nothing from your room), do not stay
+idle: come and help. Look at the other robots' steps. When one robot does several carrying or
+handling steps one after another (for example several trips with different pairs of objects), propose
+to take over one part of them, for example one pair of objects, so that both robots work at the same
+time. Use the same object names as in that robot's steps, at most two objects per proposal, and
+say in "room" where you do it (you go there yourself). This kind of help may overlap with the other
+robot's own steps; the overlap is resolved later (exception to rule 4 below). Do not do it if the
+other robot has only one short job, or if the objects are not clearly needed by the task.
 
 ANSWER ONLY IF ALL ARE TRUE (for requests and proposals):
 1. Your body can do it (see your capability). If it happens in another room, you must be able
    to move.
 2. For PASS: the object is in your has_items, or one of your own steps produces it.
 3. The task really needs it.
-4. None of your steps, and no other robot's step shown below, already does it.
+4. None of your steps, and no other robot's step shown below, already does it (except the help of
+   part 3, which may overlap).
 5. For HELP "bring" and for proposals that carry something: the object exists. It is in your
    has_items, one of your steps makes it, or another robot holds or makes it in its steps.
    Never carry an object that nobody has or makes.
@@ -34,7 +45,8 @@ ANSWER ONLY IF ALL ARE TRUE (for requests and proposals):
 WORLD RULES (the same for every robot)
 - Time goes in steps of about one minute. In each step a robot does one action.
 - A robot has two hands: one step handles at most two objects, and a robot holds at most two
-  objects at a time.
+  objects at a time. While it works on an object (pours, slices, cleans, turns something on, opens, ...), it holds
+  only that one object: it puts the other objects down first.
 - Every object a robot picks up must later leave its hands: put down, carried to another room and
   put down, or given to another robot. No robot ends the plan holding an object.
 - Carrying objects to another room is one step. A fixed robot never leaves its room.
@@ -57,17 +69,25 @@ PROPOSAL FIELDS
 - goal: index of that robot's goal
 - verb, object: what you will do (a short action in plain words; carrying to another room is "bring";
   one object, or a list of two objects handled together; a robot has two hands). Copy the object names exactly as they
-  appear in that robot's steps (for example "bread", "wine bottle"); never a general word such
-  as "snacks", "drinks" or "items".
+  appear in that robot's steps; never a general word for a group of objects.
 - room: the room where you do it; place: a spot in that room, or null
 - after_step: id of a step (any robot's, for example "R1-2") that must finish before yours, or null
 - reason: one short sentence
 
+WORKED EXAMPLE (a different task in a different home). Copy the way of working, never the words.
+Task: "I am leaving for a week-long trip soon. You have 15 minutes to take care of the house plants so they do well while I am away, and to tidy the living room."
+Robots: R1 kitchen, fixed gripper; R2 living room; R3 bedroom; R4 bathroom (no plant there); R2-R4 can move. Deadline 15.
+Requests made in Stage 2: R2-1 RECEIVE watering can; R3-1 RECEIVE cup; R4-3 RECEIVE mug (target R1); R1-4 ASK_HELP water shelf plant (target R4).
+R1 answers the request addressed to it: {{"targeted": [{{"request": "R4-3", "decision": "YES", "type": "PASS", "verb": "give", "object": "mug", "after": 2, "reason": "I hold the refilled mug and cannot reach the shelf plant."}}], "volunteer": [], "propose": []}}
+R4 volunteers (it holds the filled vessels and can move): {{"targeted": [], "volunteer": [{{"request": "R2-1", "type": "PASS", "verb": "give", "object": "watering can", "after": 1, "reason": "I hold the filled watering can."}}, {{"request": "R3-1", "type": "PASS", "verb": "give", "object": "cup", "after": 1, "reason": "I hold the filled cup."}}, {{"request": "R1-4", "type": "HELP", "verb": "water", "object": "shelf plant", "after": 2, "reason": "I can move to the kitchen."}}], "propose": []}}
+R3 was named by mistake as the giver of the watering can: {{"targeted": [{{"request": "R2-1", "decision": "NO", "reason": "I do not hold a watering can."}}], "volunteer": [], "propose": []}}
+Notes: a fixed robot never proposes to work in another room. A robot answers only with what it holds or makes.
+
 Return JSON only:
-{{"targeted":[{{"request":"R2-3","decision":"YES","type":"PASS","verb":"give","object":"bread",
+{{"targeted":[{{"request":"R2-3","decision":"YES","type":"PASS","verb":"give","object":"<object>",
                "after":0,"reason":"..."}},
              {{"request":"R4-1","decision":"NO","reason":"..."}}],
-  "volunteer":[{{"request":"R3-2","type":"HELP","verb":"push","object":"armchair","after":null,
+  "volunteer":[{{"request":"R3-2","type":"HELP","verb":"<action>","object":"<object>","after":null,
                 "reason":"..."}}],
-  "propose":[{{"for":"R2","goal":0,"verb":"bring","object":"bread","room":"living_room",
-              "place":"coffee_table","after_step":"R1-2","reason":"..."}}]}}
+  "propose":[{{"for":"R2","goal":0,"verb":"bring","object":"<object>","room":"<room>",
+              "place":"<spot>","after_step":"R1-2","reason":"..."}}]}}

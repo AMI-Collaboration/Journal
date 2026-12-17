@@ -122,6 +122,10 @@ def rule_problems(steps: list[Step]) -> list[tuple[str, str]]:
             out.append((s.id, f"step {k - 1} ({s.verb} {s.object}): {len(s.keys)} objects in one step, but a robot "
                               f"has two hands. Split it into steps of at most two objects."))
         if s.type == "RECEIVE" or (s.type == "LOCAL" and v in PICK_VERBS):
+            if s.type == "RECEIVE":
+                # what I carry for others and no later step of mine uses is handed over (Stage 3) before I receive more
+                later = set().union(*(t.keys for t in steps[k:])) if k < len(steps) else set()
+                held -= {x for x in held if x not in later}
             held |= s.keys
             if len(held) > MAX_OBJECTS_IN_HANDS:
                 out.append((s.id, f"step {k - 1} ({s.verb} {s.object}): you would hold {len(held)} objects "
@@ -135,6 +139,10 @@ def rule_problems(steps: list[Step]) -> list[tuple[str, str]]:
             held -= s.keys
         elif v in RELEASE_VERBS or (s.type == "ASK_HELP" and v == "bring"):
             held -= s.keys
+        if s.type == "LOCAL" and v not in HANDLING_VERBS and s.keys and len(held) > 1:
+            out.append((s.id, f"step {k - 1} ({s.verb} {s.object}): you hold {len(held)} objects "
+                              f"({', '.join(human(x) for x in sorted(held))}) while you work on an object, but you may hold "
+                              f"only one then. Put the others down first."))
         seen |= s.keys
     return out
 

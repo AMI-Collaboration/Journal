@@ -40,6 +40,15 @@ def test_rule_problems_hands_and_put_down_without_pick():
     assert rule_problems(ok) == []
 
 
+def test_working_on_an_object_needs_a_single_held_object():
+    s = lambda i, v, o: st(f"R4-{i}", "R4", "LOCAL", v, ", ".join(o), "bedroom", objects=o)
+    bad = [s(1, "pick_up", ["watering can", "cup"]), s(2, "water", ["plant"])]
+    probs = rule_problems(bad)
+    assert [p[0] for p in probs] == ["R4-2"] and "only one" in probs[0][1], probs
+    ok = [s(1, "pick_up", ["watering can", "cup"]), s(2, "put_down", ["cup"]), s(3, "water", ["plant"])]
+    assert rule_problems(ok) == []
+
+
 def _plan_case(fix):
     cfg = TaskConfig("t", "Workout.", 10, [Robot("R4", "bedroom", True, "light")], ROOMS)
     offers = {"R4": Offer("R4", "bedroom", True, "light", ["pick up dumbbell"], [], ["dumbbell", "racket", "ball"])}
