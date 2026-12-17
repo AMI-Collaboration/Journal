@@ -3,7 +3,8 @@ Central(완전 중앙집중형) 베이스라인.
 
 LLM 한 번 호출로 Joint Plan 전체를 만든다. 중앙 LLM은 모든 로봇의 방·능력·사진·안 보이는 물건을
 한꺼번에 보고, 누가 무엇을 언제 할지(협업 포함)를 직접 정한다.
-- 입력 정보는 CDA와 같다 (능력 문장, 로봇별 사진 2장, 안 보이는 물건). deadline은 태스크 문장에만 있다.
+- 입력 정보는 CDA Stage 1과 같다 (방, MOBILE/FIXED, 능력 문장, 로봇별 사진 2장, 안 보이는 물건).
+  deadline은 태스크 문장에만 있다.
 - 사진은 CDA와 같은 방식(원본 + detail "low")으로 보낸다.
 - 단계 수 제한, 예시(few-shot), CoT는 없다.
 - 출력은 공통 Joint Plan 형식([t=...], 태그 없이 "- R<n>: 문장"; 태그는 CDA에만 있다). LLM 출력을 joint_plan_format.normalize로 정리해 저장한다.
@@ -48,6 +49,7 @@ and how the robots work together.
 {task_text}
 
 ## Robots
+Each line is: robot | room | MOBILE (can move between rooms) or FIXED (fixed in place, cannot leave its spot) | capability
 {robots}
 
 ## Observations

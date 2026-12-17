@@ -5,7 +5,9 @@ Independent(독립형) 베이스라인.
    않고 혼자 할 일을 순서 있는 step 목록으로 쓴다. 태그는 붙이지 않는다 (태그는 CDA에만 있다).
 2) 합치기는 LLM 없이 코드로 한다. 로봇 간 의존 관계가 없으므로 로봇 안의 순서만 지키는 위상정렬이 되고,
    CDA와 같은 시간 규칙(step 하나 = t 한 칸)으로 k번째 step을 t=k-1에 놓는다.
-- 입력 정보는 CDA와 같다. deadline은 태스크 문장에만 있다. 사진은 CDA와 같은 방식(원본 + detail "low").
+- 입력 정보는 CDA Stage 1과 같다 (방, 이동 가능 여부, 능력 문장, 다른 로봇 목록, 사진, 안 보이는 물건).
+  다른 로봇 목록은 참고용이고, 소통·요청·전달은 여전히 할 수 없다.
+  deadline은 태스크 문장에만 있다. 사진은 CDA와 같은 방식(원본 + detail "low").
 - 출력은 공통 Joint Plan 형식([t=...], 태그).
 
 사용법:
@@ -21,7 +23,8 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from loader import load_all, build_agent_inputs, log_usage, save_method_raw_result  # noqa: E402
-from joint_plan_format import hidden_text, image_part, render, warn_missing_images  # noqa: E402
+from joint_plan_format import (hidden_text, image_part, mobility_text, render, robot_line,  # noqa: E402
+                               warn_missing_images)  # noqa: E402
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--task", required=True)
@@ -46,8 +49,13 @@ You work alone: you cannot communicate with, ask help from, or give things to an
 ## Task
 {task_text}
 
-## Your capability
-{capability}
+## Your body (fixed facts)
+- room: {room_id}
+- {mobility}
+- capability: {capability}
+
+## Other robots (for reference)
+{other_robots}
 
 ## Your observation
 The attached image(s) show what you see in your room.
@@ -64,8 +72,10 @@ Return JSON only:
 
 
 def make_prompt(label, info):
+    others = "\n".join(robot_line(l, i) for l, i in agents.items() if l != label) or "(none)"
     return AGENT_PROMPT.format(label=label, room=info["room_type"].replace("_", " "), task_text=task_text,
-                               capability=info["capability"], hidden=hidden_text(info))
+                               room_id=info["room_type"], mobility=mobility_text(info),
+                               capability=info["capability"], other_robots=others, hidden=hidden_text(info))
 
 
 def plan_one(client, label, info):

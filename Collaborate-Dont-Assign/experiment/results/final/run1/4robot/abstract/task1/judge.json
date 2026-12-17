@@ -9,115 +9,54 @@
   },
   "scores": {
    "ours_cda": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan successfully gathers food (bread, apple) and work items (laptop, pen) and places them in the living room within the 10-minute deadline, fulfilling the main objectives, though it includes some hallucinated items.",
+    "GF_reason": "The plan includes major hallucinated objects ('backpack' and 'notebook' are not in the bedroom). Additionally, R4's movements between the bedroom, living room, and kitchen are heavily implied rather than explicitly stated.",
+    "SC_reason": "The overall sequence of picking up, transporting, and passing items is logical, but it relies on implied movements (e.g., R4 returning to the bedroom at t=2 and moving to the kitchen at t=4) which causes minor state inconsistencies.",
+    "CQ_reason": "There is some collaboration, but role allocation is highly inefficient. R2 merely asks for help and does nothing, while R4 is burdened with all the moving and transporting tasks."
+   },
+   "baseline_independent": {
     "TF": 2,
     "GF": 1,
     "SC": 1,
     "CQ": 1,
-    "TF_reason": "Some required goals are achieved (bread, apple, laptop, pen), but there are notable hallucinations (backpack, notebook).",
-    "GF_reason": "Violations dominate the plan: R1 and R4 hold multiple objects simultaneously, hallucinated objects are used, and R1 passes objects to R4 who is in a completely different room.",
-    "SC_reason": "Critical violations block execution: R4 picks up items in the bedroom after already moving to the living room, and R1 passes items to R4 across different rooms.",
-    "CQ_reason": "Collaboration is mostly inappropriate: R2 requests items from a room it cannot observe, and R1 passes to R4 without R4 being in the kitchen."
-   },
-   "baseline_independent": {
-    "TF": 1,
-    "GF": 1,
-    "SC": 1,
-    "CQ": 1,
-    "TF_reason": "The deadline is clearly exceeded (takes 12 minutes), and the plan includes multiple hallucinated objects (snack bar, notebook, bag, home office).",
-    "GF_reason": "Violations dominate: vague actions ('find something quick'), hallucinated objects/rooms, R4 holds multiple items at once, and R1 (which cannot navigate) places a bag in the living room.",
-    "SC_reason": "Most of the sequence is disordered: R2 returns with items it never picked up, and R1 places a bag in the living room despite being unable to navigate.",
-    "CQ_reason": "Collaboration is largely absent when required (R1 needs help to move items but tries to do it alone), and multiple robots duplicate the same search tasks unnecessarily."
+    "TF_reason": "The plan fails the 10-minute deadline (ends at t=11, which is 12 minutes) and is too chaotic to effectively achieve the goals, with many actions not contributing to a successful outcome.",
+    "GF_reason": "There are multiple severe physical and environmental violations: R1 navigates to the living room despite lacking the 'can_navigate' capability, R2 goes to a non-existent 'home office', and several objects are hallucinated (snack bar, bag).",
+    "SC_reason": "The sequence is highly inconsistent. For example, at t=4 R2 places work items it never picked up, and at t=10 R1 puts items in a bag that was never acquired.",
+    "CQ_reason": "There is no effective coordination. All robots act independently and chaotically, leading to redundant tasks, conflicting actions, and a complete lack of meaningful collaboration."
    },
    "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan partially fulfills the task by successfully placing the laptop in the living room. However, the food (bread) is only picked up and held by R2, never actually being placed in the living room.",
+    "GF_reason": "The actions are mostly feasible and respect the environment and robot capabilities. R1 interacts with the bread locally, and R2 moves to the kitchen to collaborate. No major violations exist.",
+    "SC_reason": "The sequence of actions is logical and consistent, but the plan is incomplete as R2 receives the bread at t=2 but fails to execute a subsequent action to place it.",
+    "CQ_reason": "There is explicit collaboration between R1 and R2 to get the bread, but the collaboration is incomplete since R2 does not finish its part of the task. R4 works entirely independently."
+   },
+   "baseline_lamma_p": {
     "TF": 2,
     "GF": 2,
     "SC": 2,
     "CQ": 2,
-    "TF_reason": "Some required goals are achieved (laptop is placed in the living room), but there is a notable gap as the bread is never placed in the living room.",
-    "GF_reason": "Several violations undermine multiple steps: R1 attempts to move 'together with R2' while they start in different rooms, and R1 gives bread to R2 without R2 being in the kitchen.",
-    "SC_reason": "Several ordering violations exist: R1 gives bread to R2, but R2 has no corresponding receive action and never places the bread down.",
-    "CQ_reason": "One key required collaboration is missing/incomplete: R1 passes the bread to R2, but R2 never receives it or completes the transfer."
-   },
-   "baseline_lamma_p": {
-    "TF": 0,
-    "GF": 0,
-    "SC": 0,
-    "CQ": 0,
-    "TF_reason": "No required goal is achieved; the plan consists entirely of vague, abstract actions without concrete objects.",
-    "GF_reason": "The plan is entirely incompatible: all actions are vague ('Prepare the snack', 'Organize the living room') with no concrete way to carry them out.",
-    "SC_reason": "No real action sequence is given, just abstract high-level goals.",
-    "CQ_reason": "Collaboration is completely absent despite being clearly required for the task."
+    "TF_reason": "The plan is far too abstract ('Prepare the snack', 'Gather the work items') and lacks the specific actions required to meaningfully fulfill the task instructions.",
+    "GF_reason": "The actions are too vague to be grounded in the actual environment. It fails to specify which objects are being manipulated or how the robots are moving.",
+    "SC_reason": "There is a lack of sequential consistency and state tracking. For instance, R2 transports the snack at t=1 without ever explicitly receiving it from R1.",
+    "CQ_reason": "While roles are loosely assigned, the necessary interactions (like handoffs) are completely missing, making the collaboration ineffective."
    },
    "baseline_central": {
-    "TF": 2,
-    "GF": 1,
-    "SC": 1,
-    "CQ": 1,
-    "TF_reason": "Some required goals are achieved (apple, bread, laptop), but there is a hallucinated object (bag) and the plan relies on impossible cross-room transfers.",
-    "GF_reason": "Violations dominate: a hallucinated bag is used, and R1 passes objects to R2 who is in a different room (living room).",
-    "SC_reason": "Critical violations block execution: R1 and R4 pass objects to R2, but R2 has no receive actions and is not in the same room as R1.",
-    "CQ_reason": "Collaboration is mostly inappropriate throughout: missing receive steps for all passes, and transfers are attempted across different rooms without the robots meeting."
-   }
-  }
- },
- "abstract|1|1": {
-  "labels": {
-   "PLAN_A": "baseline_smart_llm",
-   "PLAN_B": "baseline_central",
-   "PLAN_C": "ours_cda",
-   "PLAN_D": "baseline_independent",
-   "PLAN_E": "baseline_lamma_p"
-  },
-  "scores": {
-   "baseline_smart_llm": {
-    "TF": 2,
-    "GF": 1,
-    "SC": 2,
-    "CQ": 1,
-    "TF_reason": "Some required goals are achieved (R4 places the laptop in the living room), but notable gaps exist as the food is never placed in the living room.",
-    "GF_reason": "Violations dominate the plan: R1 is a Gripper that cannot navigate but is instructed to 'Go to the bread', and R1 interacts with R2 who is in a completely different room.",
-    "SC_reason": "There is a moderately disruptive violation: R1 gives the bread to R2, but R2 has no corresponding RECEIVE action and does nothing with the bread.",
-    "CQ_reason": "Collaboration is mostly inappropriate: R1 passes an object to R2 without R2 receiving it, and the transfer is attempted across different rooms without R2 moving."
-   },
-   "baseline_central": {
-    "TF": 2,
-    "GF": 1,
-    "SC": 1,
-    "CQ": 1,
-    "TF_reason": "Some required goals are achieved, but there is a hallucinated object ('bag') and R1 passes objects to R2 across rooms without R2 moving to the kitchen.",
-    "GF_reason": "Violations dominate: 'bag' is a hallucinated object, R1 passes objects to R2 who is in a different room, and R2 holds multiple objects simultaneously.",
-    "SC_reason": "Most of the sequence is disordered: R1, R3, and R4 all PASS objects to R2, but R2 lacks a RECEIVE action for any of these transfers.",
-    "CQ_reason": "Collaboration is mostly inappropriate: missing RECEIVE steps for all PASS actions, cross-room passing, and redundant transfers (R3 and R4 could just place the items themselves since they move to the living room)."
-   },
-   "ours_cda": {
-    "TF": 2,
+    "TF": 4,
     "GF": 1,
     "SC": 2,
     "CQ": 2,
-    "TF_reason": "Some required goals are achieved, but notable hallucinations ('backpack', 'notebook') and cross-room passing exist.",
-    "GF_reason": "Violations dominate: hallucinated objects ('backpack', 'notebook'), R1 and R4 hold multiple objects simultaneously, and R1 passes to R4 across rooms.",
-    "SC_reason": "Several ordering violations exist: R4 teleports back to the bedroom at [t=2] to pick up items after already moving to the living room at [t=1].",
-    "CQ_reason": "Notable issues: unnecessary collaboration where R2 asks R4 to do tasks while R2 remains idle, piling the work on R4, and R1 passes to R4 across rooms."
-   },
-   "baseline_independent": {
-    "TF": 1,
-    "GF": 1,
-    "SC": 1,
-    "CQ": 1,
-    "TF_reason": "At most one required goal is achieved; the plan clearly exceeds the 10-minute deadline (takes 12 minutes) and contains multiple hallucinations.",
-    "GF_reason": "Violations dominate: vague expressions ('find something quick to eat'), hallucinated rooms/objects ('home office', 'bag', 'documents'), and R1 (cannot navigate) moves to the living room.",
-    "SC_reason": "Most of the sequence is disordered: R2 places work items without ever picking them up, R4 holds multiple objects, and R1 puts items in a bag it never picked up.",
-    "CQ_reason": "Collaboration is mostly inappropriate: massive duplication of roles (multiple robots getting food and work items redundantly) and R1 fails to use collaboration to overcome its navigation constraint."
-   },
-   "baseline_lamma_p": {
-    "TF": 0,
-    "GF": 0,
-    "SC": 0,
-    "CQ": 0,
-    "TF_reason": "No required goal is achieved with concrete actions on real objects; the plan is entirely abstract.",
-    "GF_reason": "The plan is entirely incompatible with grounded actions, consisting only of vague expressions with no concrete objects ('Prepare the snack', 'Organize the living room').",
-    "SC_reason": "No real action sequence is given; the plan lacks concrete pickups, movements, or placements.",
-    "CQ_reason": "Collaboration is completely absent or nonsensical; R2 transports a snack without any transfer from R1 who prepared it."
+    "TF_reason": "The plan addresses the main goals by gathering food (apple, bread) and work items (laptop) and placing them in the living room within the deadline, though it includes a hallucinated bag.",
+    "GF_reason": "The plan contains physically infeasible actions: R1 (in the kitchen, unable to navigate) passes items to R2 (waiting in the living room) across different rooms. It also hallucinates a 'bag' in the bedroom.",
+    "SC_reason": "There are major spatial inconsistencies in the handoffs. R1 passes items to R2 while they are in completely different rooms, violating the physical preconditions for passing/receiving.",
+    "CQ_reason": "The collaboration suffers from a 'Central Hub Bottleneck' where R2 just waits in the living room to receive everything, combined with physically impossible handoffs from R1."
    }
   }
  }

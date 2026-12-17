@@ -8,7 +8,7 @@
 #   bash judge_task.sh 1 abstract 1,2,3 4      # several tasks (each saved in its own folder)
 #   bash judge_task.sh 1 abstract all 4        # task1~10
 # Key: GEMINI_API_KEY if set, else ../LaMMA-P/gemini_api_key.txt. Methods with no result file are skipped.
-# Optional: REPS=1 (default 2), JUDGE_NAME=other.json (default judge.json).
+# Optional: REPS=2 (default 1; with more than one repetition the scores are means, so not integers), JUDGE_NAME=other.json (default judge.json).
 set -u
 cd "$(dirname "$0")"
 if [ $# -ne 4 ]; then
@@ -26,7 +26,7 @@ if [ -z "${GEMINI_API_KEY:-}" ] && [ ! -f ../LaMMA-P/gemini_api_key.txt ]; then
 fi
 
 ../.venv/bin/python judge_v19.py --kinds "$KIND" --tasks $TASKS --n-robots "$N" \
-  --reps "${REPS:-2}" --out-per-task --judge-name "${JUDGE_NAME:-judge.json}" --specs \
+  --reps "${REPS:-1}" --out-per-task --judge-name "${JUDGE_NAME:-judge.json}" --specs \
   baseline_central=run${RUN}:baseline_central \
   baseline_independent=run${RUN}:baseline_independent \
   baseline_smart_llm=run${RUN}:baseline_smart_llm \
@@ -52,5 +52,5 @@ for t in tasks:
     print(f"{'method':22}" + "  ".join(f"{c:>4}" for c in C) + "   mean")
     for m, s in sorted(agg.items(), key=lambda x: -sum(sum(v) / len(v) for v in x[1].values())):
         avg = [sum(s[c]) / len(s[c]) for c in C]
-        print(f"{m:22}" + "  ".join(f"{x:4.1f}" for x in avg) + f"   {sum(avg)/4:.2f}")
+        print(f"{m:22}" + "  ".join(f"{int(x):4d}" if x == int(x) else f"{x:4.1f}" for x in avg) + f"   {sum(avg)/4:.2f}")
 EOF

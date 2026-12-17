@@ -363,6 +363,7 @@ def build_agent_inputs(task_n: str, data: dict, mode: str = "multi_room", n_robo
                          fp, fp_for_image, data, mode, n_robots)
         agents[robot_label] = {
             "capability": a["capability"],
+            "mobile": a["mobile"],
             "images": a["images"],
             "hidden_info": a["hidden_info"],
             "fp": fp,

@@ -3,7 +3,7 @@
 # print the comparison table with the scores. Spec names = result file names (compare_run.py uses them).
 # Usage (from experiment/):
 #   export GEMINI_API_KEY=...
-#   bash run_judge.sh          # run 1, abstract task1~10, 2 repetitions
+#   bash run_judge.sh          # run 1, abstract task1~10, 1 repetition (integer scores)
 #   bash run_judge.sh 2        # another run number
 set -u
 cd "$(dirname "$0")"
@@ -16,7 +16,7 @@ if [ -z "${GEMINI_API_KEY:-}" ] && [ ! -f ../LaMMA-P/gemini_api_key.txt ]; then
   exit 1
 fi
 
-"$PY" judge_v19.py --kinds abstract --reps 2 --out "$OUT" --specs \
+"$PY" judge_v19.py --kinds abstract --reps 1 --out "$OUT" --specs \
   baseline_central=run${RUN}:baseline_central \
   baseline_independent=run${RUN}:baseline_independent \
   baseline_smart_llm=run${RUN}:baseline_smart_llm \

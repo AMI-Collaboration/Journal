@@ -5,11 +5,12 @@ Fixes over aggregate_results_jabung.judge_plan (one plan per call):
   same rubric and the same context apply to every method
 - the task text, agent configuration and object inventory are rebuilt for EACH task
 - scores must be integers 0-5; an answer with a missing label or an out-of-range score is asked again
-- each task is judged --reps times with a different label order; the per-method score is the mean
+- each task is judged --reps times (default 1, so scores stay integers); with more repetitions each uses a
+  different label order and the per-method score is the mean
 
 usage:
   python judge_v19.py --specs cda=run4:ours_cda lamma=run4:baseline_lamma_p cda6=run6:ours_cda \
-      --out /tmp/judge_v19.json --reps 2
+      --out /tmp/judge_v19.json
 A spec is NAME=RUN:FILE or NAME=RUN:ablation#VARIANT (file without .json, in
 results/final/RUN/4robot/{abstract,simple}/taskN/).
 Results are written to --out only; no result file in the repo is modified.
@@ -34,7 +35,8 @@ ap.add_argument("--out-per-task", action="store_true",
                      "the file is overwritten on every judging run (all --specs must come from the same run)")
 ap.add_argument("--judge-name", default="judge.json",
                 help="file name used by --out-per-task (must not start with baseline_ or ours_)")
-ap.add_argument("--reps", type=int, default=2)
+ap.add_argument("--reps", type=int, default=1,
+                help="judging repetitions per task; with more than 1 the per-method score is a mean (not an integer)")
 ap.add_argument("--n-robots", type=int, default=4)
 ap.add_argument("--template", default="judge_rubric_point_prompt.txt", help="prompt file in experiment/")
 ap.add_argument("--crit", nargs="+", default=["TF", "GF", "SC", "CQ"], help="criteria the template asks for")

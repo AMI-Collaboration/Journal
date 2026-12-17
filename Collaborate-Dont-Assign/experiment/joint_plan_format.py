@@ -91,8 +91,18 @@ def hidden_text(info: dict) -> str:
     return "\n".join(f"  - {ln}" for ln in lines) if lines else "  (none)"
 
 
+def mobility_text(info: dict) -> str:
+    """Same sentence as CDA Stage 1 (CDA-re/core.py Robot.mobility)."""
+    if info.get("mobile"):
+        return "mobility: you can move between rooms"
+    return "mobility: you are FIXED IN PLACE and cannot leave your spot"
+
+
 def robot_line(label: str, info: dict) -> str:
-    return f"- {label} in the {info['room_type'].replace('_', ' ')}: {info['capability']}"
+    """Same fields as the CDA Stage 1 robot header (CDA-re/stage1_offer.py robot_header):
+    id | room | MOBILE or FIXED | capability."""
+    tag = "MOBILE" if info.get("mobile") else "FIXED"
+    return f"- {label} | {info['room_type']} | {tag} | {info['capability']}"
 
 
 # ---------------------------------------------------------------- 형식 맞추기
