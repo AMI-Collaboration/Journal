@@ -40,14 +40,21 @@ def test_rule_problems_hands_and_put_down_without_pick():
     assert rule_problems(ok) == []
 
 
+def raw(verb, obj, start="bedroom", end=None, place="desk"):
+    """A Stage 2 step as the robot writes it (start_room / end_room / place always filled)."""
+    return {"type": "LOCAL", "verb": verb, "object": obj, "start_room": start, "end_room": end or start,
+            "place": place}
+
+
 def _plan_case(fix):
     cfg = TaskConfig("t", "Workout.", 10, [Robot("R4", "bedroom", True, "light")], ROOMS)
     offers = {"R4": Offer("R4", "bedroom", True, "light", ["pick up dumbbell"], [], ["dumbbell", "racket", "ball"])}
     bad = {"goals": ["gear"], "steps": [
-        {"type": "LOCAL", "verb": "pick up", "object": ["dumbbell", "racket"]},
-        {"type": "LOCAL", "verb": "pick up", "object": "ball"},
-        {"type": "LOCAL", "verb": "bring", "object": ["dumbbell", "racket"], "room": "living_room"},
-        {"type": "LOCAL", "verb": "bring", "object": "ball", "room": "living_room"}]}
+        raw("pick up", ["dumbbell", "racket"]),
+        raw("pick up", "ball"),
+        raw("bring", ["dumbbell", "racket"], end="living_room", place="living_room"),
+        raw("move", None, start="living_room", end="bedroom", place="bedroom"),
+        raw("bring", "ball", end="living_room", place="living_room")]}
     llm = MockLLM(script={"plan:R4": bad, "plan:R4:fix": fix})
     log = EventLog()
     return asyncio.run(make_plan(cfg, cfg.robots[0], offers, llm, log)), log
@@ -55,12 +62,14 @@ def _plan_case(fix):
 
 def test_stage2_rewrite_is_kept_when_it_fixes_the_rule():
     good = {"goals": ["gear"], "steps": [
-        {"type": "LOCAL", "verb": "pick up", "object": ["dumbbell", "racket"]},
-        {"type": "LOCAL", "verb": "bring", "object": ["dumbbell", "racket"], "room": "living_room"},
-        {"type": "LOCAL", "verb": "pick up", "object": "ball"},
-        {"type": "LOCAL", "verb": "bring", "object": "ball", "room": "living_room"}]}
+        raw("pick up", ["dumbbell", "racket"]),
+        raw("bring", ["dumbbell", "racket"], end="living_room", place="living_room"),
+        raw("move", None, start="living_room", end="bedroom", place="bedroom"),
+        raw("pick up", "ball"),
+        raw("bring", "ball", end="living_room", place="living_room")]}
     plan, log = _plan_case(good)
-    assert [s.verb for s in plan.steps] == ["pick_up", "bring", "pick_up", "bring"]
+    assert [s.verb for s in plan.steps] == ["pick_up", "bring", "move", "pick_up", "bring"]
+    assert plan.steps[2].is_move and (plan.steps[2].from_room, plan.steps[2].room) == ("living_room", "bedroom")
     assert not any(s.flags for s in plan.steps)
     assert [e["kept"] for e in log.of("stage2", "rule_fix")] == ["rewrite"]
 

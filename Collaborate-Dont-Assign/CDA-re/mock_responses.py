@@ -28,7 +28,7 @@ def _offer(key: str, system: str, user: str) -> dict:
     return {"reasoning": "mock offer",
             "can_do": ["wipe table", f"pick_up cup{k}"],
             "need_from_others": [],
-            "has_items": [f"cup{k}"]}
+            "has_items": [{"item": f"cup{k}", "place": "table"}]}
 
 
 def _plan(key: str, system: str, user: str) -> dict:
@@ -36,23 +36,33 @@ def _plan(key: str, system: str, user: str) -> dict:
     others = re.findall(r"^(R\d+) \| (\w+) \| (FIXED|MOBILE) \|", _section(user, "OTHER ROBOTS:"), re.M)
     rooms = [r.strip() for r in re.search(r"ROOMS IN THIS HOME: (.*)", user).group(1).split(",")]
     my_room = re.search(r"in the (\w+) of a home", system).group(1)
-    steps = [{"type": "LOCAL", "verb": "wipe", "object": "table", "room": None, "place": None,
+    here = {"start_room": my_room, "end_room": my_room}
+    steps = [{"type": "LOCAL", "verb": "wipe", "object": "table", **here, "place": "table",
               "target": None, "after": [], "enables": None, "serves": 0}]
     if others:
         giver = others[0][0]
         item = f"cup{giver[1:]}"
-        steps.append({"type": "RECEIVE", "verb": "receive", "object": item, "room": None, "place": None,
+        steps.append({"type": "RECEIVE", "verb": "receive", "object": item, **here, "place": "table",
                       "target": giver, "after": [0], "enables": 2, "serves": 0})
-        steps.append({"type": "LOCAL", "verb": "put_down", "object": item, "room": None,
+        steps.append({"type": "LOCAL", "verb": "put_down", "object": item, **here,
                       "place": "table", "target": None, "after": [1], "enables": None, "serves": 0})
     if _fixed(system):
         dest = next((r for r in rooms if r != my_room), my_room)
-        steps.append({"type": "ASK_HELP", "verb": "bring", "object": f"cup{me[1:]}", "room": dest,
-                      "place": None, "target": None, "after": [], "enables": None, "serves": 0})
+        steps.append({"type": "ASK_HELP", "verb": "bring", "object": f"cup{me[1:]}", "start_room": my_room,
+                      "end_room": dest, "place": dest, "target": None, "after": [], "enables": None,
+                      "serves": 0})
     else:
-        steps.append({"type": "ASK_HELP", "verb": "push", "object": "sofa", "room": None, "place": None,
+        steps.append({"type": "ASK_HELP", "verb": "push", "object": "sofa", **here, "place": my_room,
                       "target": others[0][0] if others else None, "after": [], "enables": None,
                       "serves": 0})
+        if len(rooms) > 1:          # a mobile robot also walks to another room and back
+            away = next(r for r in rooms if r != my_room)
+            steps.append({"type": "LOCAL", "verb": "move", "object": None, "start_room": my_room,
+                          "end_room": away, "place": away, "target": None, "after": [], "enables": None,
+                          "serves": 0})
+            steps.append({"type": "LOCAL", "verb": "wipe", "object": "floor", "start_room": away,
+                          "end_room": away, "place": away, "target": None, "after": [], "enables": None,
+                          "serves": 0})
     return {"goals": ["mock goal"], "steps": steps}
 
 
@@ -61,8 +71,8 @@ _REQ = re.compile(r"^(R\d+-\d+) \| from (R\d+) \((\w+), (FIXED|MOBILE)\) \| (REC
 
 def _propose(key: str, system: str, user: str) -> dict:
     fixed = _fixed(system)
-    has = re.search(r"has_items: (.*)", _section(user, "YOUR OFFER:"))
-    has = [h.strip() for h in has.group(1).split(";")] if has else []
+    has = re.search(r"has_items[^:]*: (.*)", _section(user, "YOUR OFFER:"))
+    has = [h.split("@")[0].strip() for h in has.group(1).split(";")] if has else []
     targeted, volunteer = [], []
     for rid, frm, room, _mob, typ, verb, obj in _REQ.findall(_section(user, "REQUESTS ADDRESSED TO YOU:")):
         if typ == "RECEIVE" and obj in has:

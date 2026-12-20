@@ -37,7 +37,10 @@ ap.add_argument("--n-robots", type=int, default=4)
 ap.add_argument("--kind", default="abstract", choices=["abstract", "simple", "matthor"])
 ap.add_argument("--tasks", type=int, nargs="+", default=list(range(1, 11)))
 ap.add_argument("--judge", help="judge_v19.py output (spec names = result file names)")
+ap.add_argument("--models", nargs="+", default=[],
+                help="also show CDA run with these models (ours_cda__<model>.json, see run_models.sh)")
 a = ap.parse_args()
+METHODS += [(f"CDA ({m})", f"ours_cda__{m}") for m in a.models]
 
 
 def task_dir(k) -> str:

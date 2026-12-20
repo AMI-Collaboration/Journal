@@ -17,6 +17,12 @@ PICK_VERBS = {"pick_up", "pick", "take", "grab", "gather", "collect", "lift", "h
 RELEASE_VERBS = {"put_down", "put", "place", "set", "set_down", "drop", "bring", "carry", "give", "hand",
                  "store", "put_away", "return", "hang", "pack", "deliver", "transport"}
 HANDLING_VERBS = PICK_VERBS | RELEASE_VERBS
+CARRY_VERBS = {"bring", "carry", "deliver", "transport"}   # take objects to another room
+# A robot walking to another room with nothing named as the object ("move" + no object). The step
+# has no object keys, so the object checks of Stage 4 ignore it.
+MOVE_VERBS = {"move", "move_to", "go", "go_to", "walk", "walk_to", "navigate", "navigate_to",
+              "travel", "travel_to", "return_to", "enter"}
+HELPER_GOAL = "help other robots"   # Stage 2 goal of a robot with no work of its own
 MAX_OBJECTS_IN_HANDS = 2
 PLAN_TYPES = ("LOCAL", "RECEIVE", "ASK_HELP")          # types a robot may write in Stage 2
 ANSWER_OF = {"RECEIVE": "PASS", "ASK_HELP": "HELP"}    # request type -> answer type
@@ -125,6 +131,8 @@ class Offer:
     need_from_others: list[str] = field(default_factory=list)
     has_items: list[str] = field(default_factory=list)
     reasoning: str = ""
+    item_places: dict[str, str] = field(default_factory=dict)   # has_items name -> where it is
+    out_of_reach: list[str] = field(default_factory=list)       # has_items a fixed robot cannot take itself
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -150,6 +158,7 @@ class Step:
     for_goal: int | None = None     # proposal: index of the target robot's goal it serves
     flags: list[str] = field(default_factory=list)   # Stage 2 format / capability notes (step is kept)
     objects: list[str] = field(default_factory=list)  # one or more objects; `object` is their display text
+    from_room: str | None = None    # Stage 2: room where the step starts (`room` is where it ends)
 
     def __post_init__(self):
         if not self.objects and self.object:
@@ -163,6 +172,11 @@ class Step:
     @property
     def is_request(self) -> bool:
         return self.type in REQUEST_TYPES
+
+    @property
+    def is_move(self) -> bool:
+        """The robot itself goes to another room (or spot); no object is handled."""
+        return self.type == "LOCAL" and norm_name(self.verb) in MOVE_VERBS and not self.keys
 
     def short(self) -> str:
         loc = f" @{self.room}" + (f"/{self.place}" if self.place else "")
@@ -178,6 +192,11 @@ class Plan:
     goals: list[str] = field(default_factory=list)
     steps: list[Step] = field(default_factory=list)       # Stage 2 steps in the robot's order
     answers: list[Step] = field(default_factory=list)     # Stage 3 answers (not in the order chain)
+
+    @property
+    def helper(self) -> bool:
+        """No work of its own for this task: its role in Stage 3 is to help the other robots."""
+        return not self.steps
 
     def all_steps(self) -> list[Step]:
         return self.steps + self.answers

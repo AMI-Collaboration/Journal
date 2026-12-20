@@ -11,6 +11,29 @@ each choice computed from the graph (cycle, makespan, load).
 Hand-over orders on the SAME object are already added by code: an object is given or carried only
 after the robot that holds it has handled it, and a step that uses a delivered object waits for it.
 
+A "move" step has no object: the robot walks to another room ("@kitchen->bedroom"). It belongs to
+the steps of that robot that follow it in that room. Keep it while one of them is kept; when all of
+them are dropped, drop the move too (kind "unneeded"). Two robots' move steps are never duplicates.
+A robot whose goal is "help other robots" has no steps of its own; it only answers and proposes.
+
+Code adds what a helper physically does around its answer or proposal: the walk to the room where
+the help starts, the pick-up when nobody hands the objects over, and the put-down after carrying.
+These steps are not listed, but the makespan and load figures include them. A helper makes one
+trip at a time and carries at most two objects per trip (carrying jobs with the same start room
+and end room are joined into one trip by code). Every further trip costs about four time steps,
+so many requests given to ONE robot make a very long plan.
+
+FINISH IN TIME. The plan must end before the deadline, and code has computed what each choice costs:
+- "makespan if chosen" of a candidate is computed with all OTHER requests on their default
+  candidate. DEFAULT CHOICES shows those defaults (requests spread over the robots that offered
+  help), their makespan, and the makespan when one robot takes everything.
+- Start from the default spread. Change a choice only when a number shows that the plan gets
+  shorter. Never give every request to the same robot only because it has no work of its own.
+- Robots may ask for many things. When even the best choices are LATE, the plan cannot hold every
+  request: leave unmet (candidate null) the requests that the TASK needs least, and do not adopt
+  proposals it does not need ("makespan if left unmet" shows what each one costs). Work that the
+  task asks for is kept even when it is late.
+
 OPERATIONS (existing ids only):
 - select: for EVERY request, one candidate id, or null if no candidate should be used.
 - adopt: for EVERY proposal, true or false.
@@ -31,10 +54,17 @@ OPERATIONS (existing ids only):
   Steps that only come after a dropped step are kept and wait for its earlier steps instead.
   A merge or drop is refused if other plan steps would disappear with it (for example a request
   whose object a later step needs). A duplicate must be in the same room as duplicate_of.
-  The same work in different rooms (in POSSIBLE DUPLICATES) may be unneeded: when the task needs it
-  in only one place (one person, one workspace, one drink), keep the step in the room where it is
-  needed and drop the others with kind "unneeded".
   Steps marked "! capability" that you leave in the plan are dropped by code.
+- copies: answer EVERY check in SAME KIND OF OBJECT IN DIFFERENT PLACES. Two robots each handle
+  their own object of the same name (a laptop on the sofa and a laptop on the bedroom desk): these
+  are two different objects, not a duplicate. Read the TASK and decide how many it needs.
+  need = "all": the task needs every one of them (two people each need a cup, "bring all the
+  books", every dirty plate is washed). Nothing is removed.
+  need = "one": one is enough (one person needs one laptop, one cup for one drink). Give keep =
+  the robot whose object stays: prefer the object that is already where the task wants it or gets
+  there soonest. Code then removes ALL steps of the other robots on that object together.
+  When the task does not make it clear, answer "all".
+  Never merge or drop steps of these checks one by one: code refuses it.
 - order: step "before" must finish before step "after" (steps of different robots).
 - order_check: answer EVERY order check. "first" when the step needs what the delivery brings
   (for example packing food after the food arrives), otherwise "independent".
@@ -73,5 +103,6 @@ Return JSON only:
   "drop":[{{"step":"R4-2","kind":"unneeded","duplicate_of":null,"reason":"..."}}],
   "order":[{{"before":"R1-2","after":"R2-4","reason":"..."}}],
   "order_check":[{{"check":"C1","answer":"first","reason":"..."}}],
+  "copies":[{{"check":"K1","need":"one","keep":"R2","reason":"..."}}],
   "batch":[{{"batch":"B1","together":true,"reason":"..."}}],
   "match":[{{"request":"R1-3","step":"R2-5","reason":"..."}}]}}

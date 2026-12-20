@@ -58,7 +58,9 @@ def make_answer(plan: Plan, provider: Robot, request: Step, after: str | None, o
 
 # ----------------------------------------------------------------------------- prompt text
 def _loc(s: Step) -> str:
-    return f"@{s.room}" + (f"/{s.place}" if s.place else "")
+    """@room/place; a step that changes room ("move", "bring") is written @start_room->end_room."""
+    rooms = f"{s.from_room}->{s.room}" if s.from_room and s.from_room != s.room else s.room
+    return f"@{rooms}" + (f"/{s.place}" if s.place else "")
 
 
 def request_line(cfg: TaskConfig, s: Step, plans: dict[str, Plan]) -> str:
@@ -87,6 +89,20 @@ def other_steps_text(cfg: TaskConfig, plans: dict[str, Plan], me: str) -> str:
     return "\n".join(rows) or "(none)"
 
 
+# A robot that wrote no steps in Stage 2 (goal "help other robots") gets this block in its prompt.
+HELPER_ROLE = """
+YOUR ROLE IN THIS TASK: HELPER
+You have no steps of your own for this task: your goal is to help the other robots. Be active.
+- Volunteer for EVERY request in OTHER REQUESTS that passes the checks below, even if it is
+  addressed to another robot. For you this replaces "If unsure, do not volunteer".
+- Then read every other robot's goals and steps, and propose every step that a goal still needs
+  and nobody does: carrying a prepared object to the room where it is needed, or doing work in a
+  room for a robot that cannot go there.
+- Work that is already written as a request is answered (targeted or volunteer), not proposed again.
+Return nothing only when no request and no goal passes the checks.
+"""
+
+
 # ----------------------------------------------------------------------------- one robot
 async def propose(cfg: TaskConfig, robot: Robot, offers: dict[str, Offer], plans: dict[str, Plan],
                   llm: BaseLLM, log: EventLog) -> list[dict]:
@@ -95,7 +111,7 @@ async def propose(cfg: TaskConfig, robot: Robot, offers: dict[str, Offer], plans
     addressed = [q for q in reqs if q.target == robot.id]
     others = [q for q in reqs if q.target != robot.id]
     system = prompt("propose_system", agent=robot.id, room=robot.room, mobility=robot.mobility,
-                    capability=robot.capability)
+                    capability=robot.capability, role=HELPER_ROLE if plans[robot.id].helper else "")
     user = prompt("propose_user", task=cfg.task, rooms=", ".join(cfg.rooms),
                   my_offer=offer_block(offers[robot.id], robot),
                   my_steps=steps_lines(plans[robot.id]),
@@ -138,6 +154,9 @@ async def propose(cfg: TaskConfig, robot: Robot, offers: dict[str, Offer], plans
                         ok, why = False, f"after={after_i} is not an index of your steps"
                 if typ != ANSWER_OF[q.type]:
                     ok, why = False, f"{q.type} must be answered with {ANSWER_OF[q.type]}"
+                far = {norm_name(x) for x in offers[robot.id].out_of_reach} if robot.id in offers else set()
+                if typ == "PASS" and far & ({norm_name(o) for o in as_objects(a.get("object"))} | q.keys):
+                    ok, why = False, "the object is out of this fixed robot's reach; it cannot hand it over"
                 if not ok:
                     rec.update(status="rejected", why=why)
                 else:
@@ -189,7 +208,8 @@ def handle_proposal(cfg: TaskConfig, robot: Robot, plans: dict[str, Plan], a: di
         after = str(a.get("after_step") or "").strip().upper()
         n = len(plans[robot.id].steps) + len(plans[robot.id].answers) + 1
         step = Step(f"{robot.id}-{n}", robot.id, "HELP", verb, ", ".join(objects), room,
-                    place=norm_name(a.get("place")) or None, target=who,
+                    place=(norm_name(a.get("place")) if norm_name(a.get("place")) not in ("null", "none") else None) or None,
+                    target=who,
                     after=[after] if after in all_ids else [], origin="stage3", reason=rec["reason"],
                     proposal=True, for_goal=goal, objects=objects)
         if after and after not in all_ids:

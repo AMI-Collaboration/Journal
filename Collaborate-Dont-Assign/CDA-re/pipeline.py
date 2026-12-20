@@ -52,7 +52,7 @@ async def run_pipeline(cfg: TaskConfig, llm: BaseLLM, share_offers: bool = True,
 
     text, rows = joint_plan(cfg, res)
     full = text + "\n\n" + provenance(res)
-    report = {k: res[k] for k in ("collaborations", "proposals", "order_checks", "auto_orders", "batches", "handovers", "held", "over_hands", "repair",
+    report = {k: res[k] for k in ("copies", "collaborations", "proposals", "order_checks", "auto_orders", "batches", "handovers", "held", "over_hands", "repair",
                                   "not_selected", "dropped", "unresolved", "coverage", "uncovered")}
     return {
         "joint_plan_text": text,

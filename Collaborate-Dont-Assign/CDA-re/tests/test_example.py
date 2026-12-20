@@ -27,19 +27,22 @@ EXPECTED = """### Joint Plan
 
 [t=1]
 - R1 [LOCAL] Fill the teapot.
-- R2 [ASK_HELP] Ask R4 to push the armchair.
 - R3 [LOCAL] Fold the blanket.
-- R4 [HELP] Push the armchair for R2 in the living room.
+- R4 [LOCAL] Move to the living room.
 
 [t=2]
+- R2 [ASK_HELP] Ask R4 to push the armchair.
+- R4 [HELP] Push the armchair for R2 in the living room.
+
+[t=3]
 - R1 [PASS] Give the teapot to R2.
 - R2 [RECEIVE] Receive the teapot from R1.
 
-[t=3]
+[t=4]
 - R2 [LOCAL] Put down the teapot on the coffee table."""
 
 GRAPH_LLM = {
-    "select": [{"request": "R2-2", "candidate": "R4-2", "reason": "makespan 4 instead of 6"},
+    "select": [{"request": "R2-2", "candidate": "R4-2", "reason": "makespan 5 instead of 7"},
                {"request": "R2-3", "candidate": "R1-3", "reason": "only candidate"},
                {"request": "R2-5", "candidate": None, "reason": "no candidate"}],
     "merge": [{"keep": "R2-1", "drop": ["R3-3"], "reason": "same work; R2 is in the living room"}],
@@ -103,7 +106,7 @@ def test_traversal():
     _, res = run()
     req = res["traversal"]["requests"]
     ms = {c["candidate"]: c["makespan"] for c in req["R2-2"]["candidates"]}
-    assert ms == {"R3-4": 6, "R4-2": 4}, ms
+    assert ms == {"R3-4": 7, "R4-2": 5}, ms      # the helper first walks to the living room (code-made move)
     assert [c["candidate"] for c in req["R2-3"]["candidates"]] == ["R1-3"]
     assert req["R2-3"]["candidates"][0]["targeted"] is True
     assert req["R2-5"]["candidates"] == [] and req["R2-5"]["lost_if_unmet"] == ["R2-6"]
@@ -122,7 +125,7 @@ def test_alignment():
     assert set(dropped) == {"R2-5", "R2-6", "R3-3"}, set(dropped)
     assert dropped["R3-3"]["covered_by"] == "R2-1"
     assert res["uncovered"] == []
-    assert res["scenario"].makespan == 4
+    assert res["scenario"].makespan == 5
     assert res["rejected_ops"] == []
 
 

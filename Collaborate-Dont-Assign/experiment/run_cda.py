@@ -28,6 +28,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--task", required=True)
 parser.add_argument("--model", default="gpt-4o")
 parser.add_argument("--temperature", type=float, default=0.5, help="same default as the baselines")
+parser.add_argument("--reasoning-effort", default="medium",
+                    help="reasoning models only (gpt-5, o3, ...): they take this instead of temperature")
 parser.add_argument("--deadline", type=int, default=20)
 parser.add_argument("--n-robots", type=int, default=4, choices=[2, 3, 4, 6, 8])
 parser.add_argument("--no-offer", action="store_true", help="ablation: Stage 2 does not see other offers")
@@ -38,6 +40,7 @@ parser.add_argument("--testing", action="store_true", help="results/final/testin
 parser.add_argument("--mock", action="store_true", help="MockLLM: no API call, no cost")
 parser.add_argument("--dry-run", action="store_true", help="loader만 테스트 (LLM 호출 없음)")
 parser.add_argument("--quiet", action="store_true")
+parser.add_argument("--out-dir", help="write only DIR/task<T>__<model>.json (no result folder, no io log, no usage log)")
 args = parser.parse_args()
 RUN = "testing" if args.testing else args.run
 
@@ -69,7 +72,7 @@ else:
             os.environ["OPENAI_API_KEY"] = open(api_key_path).read().strip()
         else:
             raise SystemExit("OPENAI_API_KEY 환경변수가 없고 api_key.txt도 없습니다.")
-    llm = OpenAILLM(model=args.model, temperature=args.temperature)
+    llm = OpenAILLM(model=args.model, temperature=args.temperature, reasoning_effort=args.reasoning_effort)
 
 _t0 = time.time()
 result = asyncio.run(run_pipeline(config, llm, share_offers=not args.no_offer,
@@ -101,12 +104,30 @@ result_record = {
     },
     # same shape as the baselines' "settings"
     "settings": {"model": "mock" if args.mock else args.model, "temperature": args.temperature,
-                 "image_detail": SETTINGS["image_detail"]},
+                 "image_detail": SETTINGS["image_detail"],
+                 **({"reasoning_effort": args.reasoning_effort, "temperature": None}
+                    if not args.mock and llm.is_reasoning else {})},
 }
 
 suffix = ("_no_offer" if args.no_offer else "") + ("_no_proposal" if args.no_proposal else "") \
     + ("_no_graph_llm" if args.no_graph_llm else "") + ("_mock" if args.mock else "")
-if suffix:
+# another model than the default: its own file (ours_cda__gpt-5.json), same shape as ours_cda.json
+model_tag = "" if args.mock or args.model == parser.get_default("model") else "__" + args.model.replace("/", "-")
+if args.out_dir:
+    os.makedirs(args.out_dir, exist_ok=True)
+    out_path = os.path.join(args.out_dir, f"{args.task}__{args.model.replace('/', '-')}.json")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump({"raw_result": result_record}, f, ensure_ascii=False)
+    print(f"📁 저장(임시): {out_path}")
+    sys.exit(0)
+if model_tag:
+    task_dir = final_task_dir(args.task, n_robots=args.n_robots, run=RUN)
+    out_path = os.path.join(task_dir, f"ours_cda{suffix}{model_tag}.json")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump({"method": "cda", "task_n": args.task, "raw_result": result_record, "llm_judge": None},
+                  f, ensure_ascii=False, indent=2)
+    io_log_path = os.path.join(task_dir, f"ours_cda{suffix}{model_tag}_io_log.json")
+elif suffix:
     task_dir = final_task_dir(args.task, n_robots=args.n_robots, run=RUN)
     out_path = os.path.join(task_dir, f"ours_cda{suffix}.json")
     with open(out_path, "w", encoding="utf-8") as f:

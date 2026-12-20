@@ -14,7 +14,7 @@ those operations the same way; problems that remain are reported as unresolved.
 """
 from __future__ import annotations
 
-from core import HANDLING_VERBS, Candidate, EventLog, Offer, Plan, TaskConfig, human, norm_name
+from core import HANDLING_VERBS, PICK_VERBS, RELEASE_VERBS, Candidate, EventLog, Offer, Plan, TaskConfig, human, norm_name
 from graph import CARRY_VERBS, PlanGraph, Removal, hands_over_limit, held_at_end, summary_text, traverse
 from llm import BaseLLM, prompt
 
@@ -27,7 +27,7 @@ class Aligner:
         self.cfg = cfg
         # what exists in the home, by the robots' own offers (has_items and can_do entries)
         self.offer_entries = [norm_name(x) for o in (offers or {}).values() for x in o.has_items + o.can_do]
-        self.g = PlanGraph(cfg, plans, candidates)
+        self.g = PlanGraph(cfg, plans, candidates, offers)
         self.log = log
         self.decisions = decisions
         self.selection: dict[str, str | None] = {}
@@ -42,6 +42,7 @@ class Aligner:
         self.batches: list[list[str]] = []
         self.capability_kept: list[dict] = []
         self.batch_answers: dict[str, dict] = {}        # batch id -> {together, reason, status}
+        self.copy_answers: dict[str, dict] = {}         # copies check id -> {need, keep, reason, status}
         self.rejected: list[dict] = []
         self.select_rejected: dict[str, str] = {}   # request -> why its SELECT was rejected
         self.applied: list[dict] = []
@@ -55,6 +56,7 @@ class Aligner:
         if cfg.deadline_min:
             self.summary = (f"DEADLINE: {cfg.deadline_min} minutes = time steps t=0..{cfg.deadline_min - 1}\n\n"
                             + self.summary)
+        self.copy_of = {i: c["id"] for c in self.info["copies"] for ch in c["chains"] for i in ch["steps"]}
         self.round = "first"
 
     # ------------------------------------------------------------------ helpers
@@ -198,6 +200,56 @@ class Aligner:
         self.log.add("stage4", "match", request=qid, step=sid, reason=reason)
         return True
 
+    # ------------------------------------------------------------------ COPIES (same kind of object, different places)
+    def _copy_guard(self, op: str, data: dict, ids: list[str]) -> bool:
+        """Steps on one of several physical objects of the same kind are never merged or dropped one
+        by one (that leaves a robot holding its object): the copies check decides for the whole chain."""
+        hit = [i for i in ids if i in self.copy_of]
+        if hit:
+            self._reject(op, data, f"{hit[0]} handles one of several objects of the same kind in different places: "
+                                   f"they are different objects. Answer copies check {self.copy_of[hit[0]]} instead")
+        return bool(hit)
+
+    def try_copies(self, cid: str, need: str, keep: str | None, reason: str) -> None:
+        data = {"check": cid, "need": need, "keep": keep}
+        c = next((x for x in self.info["copies"] if x["id"] == cid), None)
+        if c is None:
+            return self._reject("copies", data, "unknown copies check id")
+        if self.copy_answers.get(cid, {}).get("status") == "applied":
+            return self._reject("copies", data, "already answered")
+
+        def no(why):
+            self.copy_answers[cid] = {"need": need, "keep": keep, "reason": reason, "status": "rejected"}
+            self._reject("copies", data, why)
+        if need == "all":
+            self.copy_answers[cid] = {"need": "all", "keep": None, "reason": reason, "status": "applied"}
+            return
+        robots = [ch["robot"] for ch in c["chains"]]
+        if need != "one":
+            return no('need must be "all" or "one"')
+        if keep not in robots:
+            return no(f"keep must be one of {', '.join(robots)}")
+        ids = [i for ch in c["chains"] if ch["robot"] != keep for i in ch["steps"] if self._alive_now(i)]
+        multi = [i for i in ids if len(self.g.steps[i].keys) > 1]
+        if multi:
+            return no(f"{', '.join(multi)} also handle other objects")
+        for rid in {self.g.steps[i].robot for i in ids}:      # a robot left with nothing to do does not walk either
+            rest = [s for s in self.g.plans[rid].steps if self._alive_now(s.id) and s.id not in ids]
+            if all(s.is_move for s in rest):
+                ids += [s.id for s in rest]
+        rem = {i: Removal("dropped (one is enough)", i, bridge=True) for i in ids}
+        if self._current(extra_removed=rem).cycle:
+            return no("creates a cycle")
+        extra = self._also_removed(rem)
+        if extra:
+            return no(f"would also remove {', '.join(extra)}")
+        self.removed_ops.update(rem)
+        for i in ids:
+            self.drop_reasons[i] = reason
+        self.copy_answers[cid] = {"need": "one", "keep": keep, "reason": reason, "status": "applied", "removed": ids}
+        self.applied.append({"op": "copies", **data, "removed": ids, "reason": reason})
+        self.log.add("stage4", "copies", check=cid, object=c["object"], keep=keep, removed=ids, reason=reason)
+
     # ------------------------------------------------------------------ MERGE / DROP / ORDER
     def try_merge(self, keep: str, drop: list[str], reason: str) -> None:
         data = {"keep": keep, "drop": drop}
@@ -207,6 +259,8 @@ class Aligner:
             return self._reject("merge", data, "drop must list existing steps")
         if keep in drop:
             return self._reject("merge", data, "keep is also in drop")
+        if self._copy_guard("merge", data, [keep] + drop):
+            return
         k = self.g.steps[keep]
         for d in drop:
             s = self.g.steps[d]
@@ -242,6 +296,8 @@ class Aligner:
             return self._reject("drop", data, "Stage 3 answers and proposals are chosen with select / adopt")
         if kind not in DROP_KINDS:
             return self._reject("drop", data, f"kind must be one of {DROP_KINDS}")
+        if kind in ("duplicate", "unneeded") and self._copy_guard("drop", data, [sid]):
+            return
         cov = None
         if kind == "duplicate":
             if not dup_of or not self._alive_now(dup_of) or dup_of == sid:
@@ -357,6 +413,9 @@ class Aligner:
         for c in self.info["order_checks"]:
             if c["id"] not in self.check_answers:
                 self.check_answers[c["id"]] = {"answer": None, "reason": "", "status": "not answered"}
+        for c in self.info["copies"]:        # no answer: every object is kept (change as little as possible)
+            if c["id"] not in self.copy_answers:
+                self.copy_answers[c["id"]] = {"need": "all", "keep": None, "reason": "", "status": "not answered"}
         for qid in self.g.ordered_ids():
             if qid not in self.g.requests or qid in self.decided_by:
                 continue
@@ -421,6 +480,12 @@ class Aligner:
             if isinstance(op, dict):
                 self.try_match(str(op.get("request") or "").strip().upper(),
                                str(op.get("step") or "").strip().upper(), str(op.get("reason") or ""))
+        for op in lst("copies"):
+            if isinstance(op, dict):
+                keep = op.get("keep")
+                self.try_copies(str(op.get("check") or "").strip().upper(), str(op.get("need") or "").strip().lower(),
+                                None if keep in (None, "", "null") else str(keep).strip().upper(),
+                                str(op.get("reason") or ""))
         for op in lst("merge"):
             if isinstance(op, dict):
                 drop = op.get("drop") if isinstance(op.get("drop"), list) else [op.get("drop")]
@@ -469,19 +534,22 @@ class Aligner:
         out = []
         tl = lambda i: (f"{i} ({g.steps[i].robot} {g.steps[i].type} {g.steps[i].verb} {g.steps[i].object}"
                         f" @{g.steps[i].room}, t={sc.times[i]})")
+        copy_sets = [{i for ch in c["chains"] for i in ch["steps"]} for c in self.info["copies"]]
         groups: dict[tuple, list[str]] = {}
         for i in sc.alive:
             st = g.steps[i]
-            if st.type in ("LOCAL", "HELP") and st.origin != "handover" and st.keys:
+            if st.type in ("LOCAL", "HELP") and st.origin not in ("handover", "support") and st.keys:
                 groups.setdefault((norm_name(st.verb), tuple(sorted(st.keys))), []).append(i)
         for (verb, _), ids in sorted(groups.items()):
             robots = {g.steps[i].robot for i in ids}
+            if any(set(ids) <= cs for cs in copy_sets):     # different physical objects (see copies checks)
+                continue
             if len(ids) >= 2 and (len(robots) >= 2 or verb not in HANDLING_VERBS):
                 out.append({"kind": "duplicate", "steps": ids,
                             "text": "same work more than once: " + "; ".join(tl(i) for i in ids)})
         for i in sc.alive:
             st = g.steps[i]
-            if st.type in ("LOCAL", "HELP") and st.origin != "handover" and norm_name(st.verb) in CARRY_VERBS:
+            if st.type in ("LOCAL", "HELP") and st.origin not in ("handover", "support") and norm_name(st.verb) in CARRY_VERBS:
                 miss = [k for k in sorted(st.keys) if not self._exists(k, st, sc)]
                 if miss:
                     via = (f" (answer to {st.answers})" if st.answers else "") + (" (proposal)" if st.proposal else "")
@@ -493,7 +561,7 @@ class Aligner:
         arrivals: dict[str, list[str]] = {}
         for i in sorted(sc.alive, key=lambda i: (sc.times[i], g.prio[i])):
             st = g.steps[i]
-            if not st.keys or st.is_request or st.type == "RECEIVE" or st.origin == "handover":
+            if not st.keys or st.is_request or st.type == "RECEIVE" or st.origin in ("handover", "support"):
                 continue
             away = st.room != self.cfg.robot(st.robot).room
             moved = ((norm_name(st.verb) in CARRY_VERBS or st.type == "PASS") and away) or (st.type != "PASS" and any(
@@ -521,12 +589,44 @@ class Aligner:
             out.append({"kind": "held", "steps": [h["step"]],
                         "text": f"{h['robot']} still holds {', '.join(human(o) for o in h['objects'])} at the end "
                                 f"(picked up in {h['step']})"})
+        # a robot lets go of an object (gives, carries, puts down) that it does not hold: it let go of
+        # it before, or the step that picked it up is no longer in the plan
+        for rid, plan in g.plans.items():
+            own = [i for i in sorted(sc.alive, key=lambda i: (sc.times[i], g.prio[i])) if g.steps[i].robot == rid]
+            picks = {k for s in plan.steps if s.type == "LOCAL" and norm_name(s.verb) in PICK_VERBS for k in s.keys}
+            held, let_go = set(), {}
+            for i in own:
+                st, v = g.steps[i], norm_name(g.steps[i].verb)
+                keys = g.steps[sc.handovers[i]].keys if i in sc.handovers else st.keys
+                if st.type == "RECEIVE" or (st.type == "LOCAL" and v in PICK_VERBS):
+                    held |= keys
+                elif i in sc.handovers or st.type == "PASS" or (st.type in ("LOCAL", "HELP") and v in RELEASE_VERBS):
+                    for k in sorted(keys - held):
+                        why = (f"it let go of it in {let_go[k]}" if k in let_go else
+                               "the step that picked it up is not in the plan" if k in picks else None)
+                        if why:
+                            out.append({"kind": "not_held", "steps": [i],
+                                        "text": f"{tl(i)}: {rid} does not hold the {human(k)} then ({why})"})
+                    if v not in CARRY_VERBS or st.type == "PASS" or i in sc.handovers:   # carrying keeps it in hand
+                        for k in keys:
+                            let_go[k] = i
+                        held -= keys
         d = self.cfg.deadline_min
         late = sorted((i for i in sc.alive if d and sc.times[i] >= d and not g.steps[i].is_request),
                       key=lambda i: sc.times[i])
         if late:
+            # what code can compute: the same plan with the requests spread over the robots that offered help
+            hint = ""
+            base = self.g.default_selection()
+            alt = {q: (base[q] if a else None) for q, a in self.selection.items()}
+            if alt != self.selection:
+                sc2 = self._current(extra_sel=alt)
+                if not sc2.cycle and sc2.makespan < sc.makespan:
+                    hint = (f". Makespan now {sc.makespan}; with " + ", ".join(
+                        f"{q} -> {a}" for q, a in alt.items() if a and a != self.selection.get(q))
+                        + f" it is {sc2.makespan}")
             out.append({"kind": "deadline", "steps": late,
-                        "text": f"after the deadline ({d} minutes = t=0..{d - 1}): " + "; ".join(tl(i) for i in late)})
+                        "text": f"after the deadline ({d} minutes = t=0..{d - 1}): " + "; ".join(tl(i) for i in late) + hint})
         return out
 
     def plan_text(self) -> str:
@@ -536,7 +636,8 @@ class Aligner:
             st = g.steps[i]
             note = (f" (answers {st.answers})" if st.answers else "") + \
                    (f" (proposal for {st.target})" if st.proposal else "") + \
-                   (" (hand-over)" if st.origin == "handover" else "")
+                   (" (hand-over)" if st.origin == "handover" else "") + \
+                   (" (added by code)" if st.origin == "support" else "")
             tgt = f" -> {st.target}" if st.type in ("PASS", "HELP") and st.target else ""
             rows.append(f"t={sc.times[i]} {i} {st.robot} {st.type} {st.verb} {st.object}{tgt} @{st.room}{note}")
         return "\n".join(rows) or "(empty)"
@@ -569,19 +670,25 @@ class Aligner:
     def apply_repair(self, out: dict) -> None:
         self.round = "repair"
         n = len(self.applied)
+        late = any(p["kind"] == "deadline" for p in self.problems())
         for op in out.get("select") if isinstance(out.get("select"), list) else []:
             if not isinstance(op, dict):
                 continue
             qid = str(op.get("request") or "").strip().upper()
             cand = op.get("candidate")
             cand = None if cand in (None, "", "null") else str(cand).strip().upper()
-            if cand and self.decided_by.get(qid) == "unresolved":   # only requests nobody decided
+            if late and qid in self.g.requests and qid in self.decided_by and cand != self.selection.get(qid):
+                # the plan is late: a decided request may get another answer, or none
+                old = (self.selection.get(qid), self.decided_by.pop(qid), self.select_reason.get(qid, ""))
+                if not self.try_select(qid, cand, str(op.get("reason") or ""), "graph_llm"):
+                    self.selection[qid], self.decided_by[qid], self.select_reason[qid] = old
+            elif cand and self.decided_by.get(qid) == "unresolved":   # only requests nobody decided
                 self.decided_by.pop(qid)
                 if not self.try_select(qid, cand, str(op.get("reason") or ""), "graph_llm"):
                     self.decided_by[qid] = "unresolved"
             else:
                 self._reject("select", {"request": qid, "candidate": cand}, "repair select is only for an undecided request")
-        allowed = {k: out.get(k) for k in ("drop", "merge", "order", "match")}
+        allowed = {k: out.get(k) for k in ("copies", "drop", "merge", "order", "match")}
         self.apply_llm(allowed)
         for op in out.get("unselect") if isinstance(out.get("unselect"), list) else []:
             if isinstance(op, dict):
@@ -624,7 +731,7 @@ class Aligner:
         not_selected, dropped = [], []
         for sid, r in final.removed.items():
             s = g.steps[sid]
-            if s.origin == "handover":          # follows its HELP answer; never reported on its own
+            if s.origin in ("handover", "support"):   # follows its HELP answer; never reported on its own
                 continue
             row = {"step": sid, "robot": s.robot, "text": f"{s.type} {s.verb} {s.object}", "why": r.why,
                    "covered_by": r.covered_by, "reason": self.drop_reasons.get(sid, "")}
@@ -686,7 +793,11 @@ class Aligner:
                 serving = [s.id for s in p.steps if s.serves == gi]
                 live = [i for i in serving if i in alive]
                 row = {"robot": r.id, "goal": gi, "text": goal}
-                if live:
+                if p.helper:     # goal "help other robots": met by its answers / proposals in the plan
+                    helps = [a.id for a in p.answers if a.id in alive]
+                    row["status"] = "helping" if helps else "no help used"
+                    row["helps"] = helps
+                elif live:
                     row["status"] = "covered"
                 else:
                     cov = next((g.covered(i, final.removed) for i in serving
@@ -699,7 +810,11 @@ class Aligner:
                         uncovered.append(row)
                 coverage.append(row)
 
-        return {"scenario": final, "collaborations": collaborations, "not_selected": not_selected,
+        copies = [{**c, **self.copy_answers.get(c["id"], {"need": "all", "keep": None, "reason": "",
+                                                           "status": "not answered"})}
+                  for c in self.info["copies"]]
+        self._current()      # the hand-over objects written on the graph are those of the final plan
+        return {"scenario": final, "copies": copies, "collaborations": collaborations, "not_selected": not_selected,
                 "proposals": proposals, "order_checks": checks, "auto_orders": final.auto_orders,
                 "batches": batches, "handovers": final.handovers, "held": held, "over_hands": over_hands,
                 "dropped": dropped, "unresolved": unresolved, "coverage": coverage,

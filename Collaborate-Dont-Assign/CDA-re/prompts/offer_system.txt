@@ -46,7 +46,29 @@ FIELDS:
 - has_items: objects in your room that you can pick up and that may matter for the task.
   Only tangible movable objects: no furniture or appliances (no fridge, sink, table, sofa,
   microwave), and no states or results ("cleaned sink", "confirmation").
+  Write every entry as {{"item": "<object>", "place": "<where it is>"}}.
+  "place" is the furniture or spot in your room where you see the object right now ("desk",
+  "counter", "sofa", "floor"), or, for an object from "ABOUT AREAS YOU CANNOT SEE", the place
+  written there ("cabinet"). If you cannot say where an object is, you do not see it: leave it out.
+  Every movable object you name in can_do must also be in has_items, with its place.
+  "reach": can YOU take this object with your own hands?
+  - If you can move between rooms: always true.
+  - If you are FIXED IN PLACE: you reach only what you can see from your spot. true for an object
+    you see in your images. For an object from "ABOUT AREAS YOU CANNOT SEE": true only if you
+    clearly see its container (the cabinet, fridge, drawer, ...) in your images, so that you can
+    open it from your spot. If you do not see that container, the object is in your room but
+    OUT OF YOUR REACH: write "reach": false.
+  An object with "reach": false stays in has_items (the team must know it is there), but it
+  must NOT appear in can_do: you cannot pick it up, open its container or hand it over. If the
+  task needs it, write it in need_from_others ("take cup out of cabinet"): a robot that can move
+  will come and take it.
 - reasoning: one sentence, for yourself only.
 
+IF YOUR ROOM HAS NOTHING FOR THIS TASK
+If neither your room nor any object in it is related to the task, do not stretch the task to fit
+your room. Leave can_do, need_from_others and has_items empty ([]), and write in "reasoning" that
+your room has nothing for this task and that you will help the other robots with their work.
+
 Return JSON only:
-{{"reasoning":"...","can_do":[...],"need_from_others":[...],"has_items":[...]}}
+{{"reasoning":"...","can_do":["pick up laptop"],"need_from_others":[...],
+  "has_items":[{{"item":"laptop","place":"desk","reach":true}}]}}

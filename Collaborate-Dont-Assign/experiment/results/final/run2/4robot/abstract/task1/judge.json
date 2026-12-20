@@ -1,0 +1,63 @@
+{
+ "abstract|1|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan gathers food (bread, apple) and work items (laptop, phone, notebook, pen) to the living room within the 10-minute deadline, fulfilling the main objectives, though with execution flaws.",
+    "GF_reason": "There are major spatial constraint violations: R3 receives items from R1 without ever moving to the kitchen from the bathroom, and R4 picks up a notebook and pen (located in the bedroom) at t=3 while currently in the living room.",
+    "SC_reason": "Significant missing navigation steps cause state inconsistencies, such as R3 interacting with R1 across rooms and R4 picking up bedroom items without returning to the bedroom.",
+    "CQ_reason": "There is poor role allocation and redundancy, as both R2 and R4 pick up a laptop. R3 is used for a handoff but lacks the necessary movement to make the collaboration possible."
+   },
+   "baseline_independent": {
+    "TF": 4,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan successfully gathers food and work items to the living room within the deadline, but R1's prepared sandwich is left on the counter and never transported.",
+    "GF_reason": "The actions are physically feasible and respect robot capabilities, though multiple robots picking up generic 'snacks' and 'work items' is slightly ambiguous but acceptable.",
+    "SC_reason": "The sequence of actions is mostly logical, but there is a synchronization issue where R1 waits for R2 at t=7 to take the sandwich, while R2 is already in the living room and does not return.",
+    "CQ_reason": "There is extreme redundancy and lack of coordination. R2, R3, and R4 all perform the exact same sequence of moving to the kitchen, then living room, then bedroom. R1 prepares food that no one transports."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 2,
+    "TF_reason": "The plan gathers the laptop to the living room, but fails to bring any food to the living room, missing a major part of the task instruction.",
+    "GF_reason": "All actions are physically feasible and respect the capabilities and starting locations of the robots.",
+    "SC_reason": "The sequence of actions is completely logical and consistent.",
+    "CQ_reason": "R1 (who cannot navigate) picks up bread but receives no help from the mobile robots to transport it to the living room, showing a lack of necessary collaboration to complete the task."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan exceeds the 10-minute deadline (takes 13 minutes). Additionally, the pen is packed after the bag has already been taken to the living room.",
+    "GF_reason": "Actions are generally feasible. R1 (cannot navigate) is instructed to 'Go to the bread/egg', which is acceptable as moving within the same room.",
+    "SC_reason": "There are severe synchronization issues. R2 picks up the packed bag at t=8 and takes it to the living room at t=9, but R4 brings the pen to the bag area at t=11 and puts it in at t=12, when the bag is no longer there.",
+    "CQ_reason": "There is an attempt at role division (R1 and R4 packing, R2 transporting), but the timing is poorly synchronized, leading to a failed handoff of the pen."
+   },
+   "baseline_central": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan successfully gathers food (apple, bread) and work items (laptop) to the living room within the deadline.",
+    "GF_reason": "R3 moves to the living room at t=2, but at t=3 and t=5, R1 (in the kitchen) hands items to R3. This is physically infeasible as they are in different rooms.",
+    "SC_reason": "R3's location state is inconsistent. R3 moves to the living room but continues to receive items directly from R1 in the kitchen without returning.",
+    "CQ_reason": "R3 is assigned to help R1 transport items, which is a good use of capabilities, but R2 is left completely idle in the living room, and the interaction timing/location is flawed."
+   }
+  }
+ }
+}

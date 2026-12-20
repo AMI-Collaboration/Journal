@@ -7,6 +7,7 @@ room / mobile / capability are filled by code, never by the LLM. Nothing the rob
 from __future__ import annotations
 
 import asyncio
+import re
 
 from core import SETTINGS, EventLog, Offer, Robot, TaskConfig
 from llm import BaseLLM, prompt
@@ -31,10 +32,17 @@ def offer_block(offer: Offer, robot: Robot, with_reasoning: bool = False, public
         return lines[0]
     lines += [f"  can_do: {_list(offer.can_do)}",
               f"  need_from_others: {_list(offer.need_from_others)}",
-              f"  has_items: {_list(offer.has_items)}"]
+              f"  has_items (object @ where it is): {_list(items_text(offer))}"]
     if with_reasoning:
         lines.append(f"  reasoning: {offer.reasoning or '(none)'}")
     return "\n".join(lines)
+
+
+def items_text(offer: Offer) -> list[str]:
+    """has_items with the place of each object: "laptop @ desk". An object without a place is
+    written alone."""
+    return [(f"{h} @ {offer.item_places[h]}" if offer.item_places.get(h) else h)
+            + (" (OUT OF REACH of this robot)" if h in offer.out_of_reach else "") for h in offer.has_items]
 
 
 def _clean_entries(raw, field: str, robot: str, log: EventLog) -> list[str]:
@@ -48,13 +56,31 @@ def _clean_entries(raw, field: str, robot: str, log: EventLog) -> list[str]:
     return out
 
 
-def _clean_items(raw, robot: str, log: EventLog) -> list[str]:
-    items = []
+def _clean_items(raw, robot: str, log: EventLog) -> tuple[list[str], dict[str, str], list[str]]:
+    """has_items -> (object names, name -> place). An entry is {"item": ..., "place": ...}; a plain
+    name ("laptop", "laptop @ desk", "laptop (desk)") is also read. Every object is kept; one
+    written without a place is kept too and noted in the log."""
+    items, places, far = [], {}, []
     for e in raw if isinstance(raw, list) else []:
-        name = " ".join(str(e).split())
-        if name and name not in items:
-            items.append(name)
-    return items
+        reach = True
+        if isinstance(e, dict):
+            reach = e.get("reach") not in (False, "false", "False", "no", 0)
+            name = e.get("item") or e.get("object") or e.get("name") or ""
+            place = e.get("place") or e.get("location") or ""
+        else:
+            m = re.match(r"^(.*?)\s*(?:@\s*(.+)|\((.+)\))\s*$", str(e))
+            name, place = (m.group(1), m.group(2) or m.group(3)) if m else (str(e), "")
+        name, place = " ".join(str(name).split()), " ".join(str(place).split())
+        if not name or name in items:
+            continue
+        items.append(name)
+        if not reach:
+            far.append(name)
+        if place and place.lower() not in ("null", "none", "unknown"):
+            places[name] = place
+        else:
+            log.add("stage1", "item_without_place", robot=robot, item=name)
+    return items, places, far
 
 
 async def make_offer(cfg: TaskConfig, robot: Robot, llm: BaseLLM, log: EventLog) -> Offer:
@@ -70,7 +96,10 @@ async def make_offer(cfg: TaskConfig, robot: Robot, llm: BaseLLM, log: EventLog)
         return offer
     offer.can_do = _clean_entries(out.get("can_do"), "can_do", robot.id, log)
     offer.need_from_others = _clean_entries(out.get("need_from_others"), "need_from_others", robot.id, log)
-    offer.has_items = _clean_items(out.get("has_items"), robot.id, log)
+    offer.has_items, offer.item_places, far = _clean_items(out.get("has_items"), robot.id, log)
+    offer.out_of_reach = [] if robot.mobile else far      # only a fixed robot has a reach limit
+    for name in offer.out_of_reach:
+        log.add("stage1", "item_out_of_reach", robot=robot.id, item=name, place=offer.item_places.get(name))
     offer.reasoning = str(out.get("reasoning") or "")
     return offer
 

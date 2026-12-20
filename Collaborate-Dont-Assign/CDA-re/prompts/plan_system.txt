@@ -19,16 +19,20 @@ RULES
 1. Plan only your own part. Never decide or write what another robot will do.
 2. The other robots' offers are for reference. Overlap with their work is allowed; it is resolved
    later.
-3. If the task needs nothing from you, return empty "goals" and "steps". Do not invent work.
+3. If the task needs nothing from you (your offer is empty: neither your room nor its objects
+   are related to the task), do not invent work. Write exactly one goal, "help other robots", and
+   no steps ("steps": []). In the next stage you will see what the other robots ask for and need,
+   and you will help them.
 4. Your capability is a hard limit. If you are fixed, every LOCAL step happens in your own room.
    If you can move, you may bring your own objects to another room.
 5. Use only objects from your own offer (can_do, has_items) or objects you RECEIVE.
    Never replace an object with a different one.
 6. RECEIVE only if one of your later steps uses that object, and set "enables" to that step.
    For the object name, copy the exact name from the giving robot's has_items or can_do.
+   has_items is written as "object @ where it is": the object name is the part before "@".
 7. ASK_HELP only for work your body cannot do. If an object you prepared must end up in another
-   room and you cannot move, ask for it to be carried: ASK_HELP with verb "bring", and set "room"
-   to the destination.
+   room and you cannot move, ask for it to be carried: ASK_HELP with verb "bring", and set "end_room"
+   to the destination ("start_room" is the room where the object is now).
 8. "target" (RECEIVE and ASK_HELP only): the robot that seems able to do it, judging from the
    offers. It is only a hint. Use null if unsure.
 9. Moving objects: pick up -> bring (only when it changes room) -> put down. Two objects that go
@@ -41,6 +45,24 @@ RULES
    make it yourself with LOCAL steps. Ask others (RECEIVE, or ASK_HELP "bring") only for an object
    that exists: one in a robot's has_items, or one that a step makes. Never put down an object
    that you did not pick up, receive or make.
+12. Moving yourself between rooms is written in the plan. You start in your own room. Every step
+   says in which room you are when it starts ("start_room") and when it ends ("end_room").
+   - When your next step is in another room and you carry nothing there, first write a LOCAL
+     step with verb "move": object null, start_room = the room you are in, end_room = the room
+     you go to. "bring" (carrying objects) also takes you to its end_room.
+   - Only "move" and "bring" change the room. For every other step, start_room and end_room are
+     the same room.
+   - Each of your steps starts in the room where your previous step ended. Never skip a move.
+   - Move only when a later step of yours needs you in that room. Do not walk back to your own
+     room after your last step.
+   - A fixed robot never moves: all its LOCAL and RECEIVE steps have its own room in both fields.
+13. An object marked "(OUT OF REACH of this robot)" in YOUR OWN has_items is in your room, but you
+   cannot touch it: no LOCAL step of yours may handle it, and you cannot give it to anyone. If
+   the task needs it, write one ASK_HELP step with verb "bring" (start_room = your room, end_room
+   = the room where it must go). The helper comes, takes it from its place and carries it.
+   Do not write a "pick up" step for it.
+14. No blank fields. Every step fills type, verb, object, start_room, end_room and place.
+   The only exception is the object of a "move" step, which is null.
 
 WORLD RULES (the same for every robot)
 - Time goes in steps of about one minute. In each step a robot does one action.
@@ -48,7 +70,8 @@ WORLD RULES (the same for every robot)
   objects at a time.
 - Every object a robot picks up must later leave its hands: put down, carried to another room and
   put down, or given to another robot. No robot ends the plan holding an object.
-- Carrying objects to another room is one step. A fixed robot never leaves its room.
+- Carrying objects to another room is one step. Walking to another room with empty hands is also
+  one step ("move"). A fixed robot never leaves its room.
 - An object goes from one robot to another only by a hand-over in one room: the giver PASSes and
   the receiver RECEIVEs in the same time step.
 - Use only objects that are visible in the images or listed as not visible. Never invent an object.
@@ -64,9 +87,16 @@ STEP FIELDS
   "check", object "floor"). Use the exact name of each object you saw, not a general word for a group of objects.
 - object: one real object name (a common noun without adjectives), or a list of two names when
   the step handles two objects together, e.g. ["laptop", "notebook"]. Never a group word
-  such as "items", "things", "stuff", "essentials" or "belongings".
-- room: where the step happens, one of: {rooms}. null means your own room.
-- place: a spot in the room (for example "coffee_table"), or null
+  such as "items", "things", "stuff", "essentials" or "belongings". null only for a "move" step.
+- start_room: the room you are in when the step starts, one of: {rooms}. Never null.
+- end_room: the room you are in when the step ends. The same as start_room when the step does not
+  change room (write the same room twice). Never null.
+  For ASK_HELP (work done by a helper): start_room = the room where the object or work is now,
+  end_room = the room where the work happens ("bring": the destination).
+- place: the spot in end_room where the step happens (for example "coffee_table"). Never null.
+  "pick up": the place written after "@" in has_items. "put down": the furniture the object goes
+  on. If the step is in a room you cannot see and no offer names a spot there, write the room
+  name as the place. Never invent furniture.
 - target: a robot name or null (RECEIVE and ASK_HELP only)
 - after: indexes of YOUR earlier steps that must finish first
 - enables: index of YOUR later step that needs this request (RECEIVE and ASK_HELP only), or null
@@ -74,5 +104,15 @@ STEP FIELDS
 
 Return JSON only:
 {{"goals":["<a short goal you will achieve>"],
-  "steps":[{{"type":"LOCAL","verb":"slice","object":"bread","room":null,"place":"counter",
-            "target":null,"after":[],"enables":null,"serves":0}}]}}
+  "steps":[{{"type":"LOCAL","verb":"pick up","object":"book","start_room":"bedroom",
+            "end_room":"bedroom","place":"desk","target":null,"after":[],"enables":null,"serves":0}},
+           {{"type":"LOCAL","verb":"bring","object":"book","start_room":"bedroom",
+            "end_room":"living_room","place":"living_room","target":null,"after":[0],
+            "enables":null,"serves":0}},
+           {{"type":"LOCAL","verb":"put down","object":"book","start_room":"living_room",
+            "end_room":"living_room","place":"coffee_table","target":null,"after":[1],
+            "enables":null,"serves":0}}]}}
+(The example is for a robot whose own room is the bedroom. A "move" step looks like
+{{"type":"LOCAL","verb":"move","object":null,"start_room":"living_room","end_room":"bedroom",
+"place":"bedroom","target":null,"after":[2],"enables":null,"serves":0}}. A robot with no work of its own
+returns {{"goals":["help other robots"],"steps":[]}}.)

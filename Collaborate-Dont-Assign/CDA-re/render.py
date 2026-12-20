@@ -45,12 +45,21 @@ PLACE_PREPS = ("away", "near", "next", "under", "inside", "into", "onto", "on", 
                "above", "below", "by", "to", "from", "around", "between", "against", "off", "out")
 
 
+# places an object is inside of, not on
+CONTAINERS = {"fridge", "refrigerator", "cabinet", "cupboard", "drawer", "closet", "wardrobe", "box", "bag",
+              "basket", "sink", "sink_basin", "sinkbasin", "bathtub", "bathtub_basin", "bathtubbasin",
+              "microwave", "oven", "dishwasher", "safe", "pantry", "trash_can", "garbage_can", "pot", "pan",
+              "bowl", "cup", "mug"}
+
+
 def _place(place: str, cfg: TaskConfig) -> tuple[str, bool]:
     """Place phrase and whether it already names the room. "coffee_table" -> " on the coffee table";
     "away_from_table" -> " away from table"; a room name ("living_room") -> " in the living room"."""
     p = norm_name(place)
     if p in cfg.rooms:
         return f" in {_the(p)}", True
+    if p in CONTAINERS:
+        return f" in {_the(p)}", False
     if p.split("_")[0] in PLACE_PREPS:
         return " " + human(p), False
     return f" on {_the(p)}", False
@@ -75,13 +84,17 @@ def step_sentence(s: Step, cfg: TaskConfig, partner: dict[str, str]) -> str:
         where = f"to {_the(s.room)}" if to_room else f"in {_the(s.room)}"
         return f"{_cap(_phrase(s))} for {s.target} {where}."
     objs = _objs(s)
-    if not objs and verb.lower().endswith(" to"):      # e.g. "move to" with no object: the room is the goal
-        return f"{verb} {_the(s.place or s.room)}" + (f" in {_the(s.room)}" if s.place else "") + "."
+    if s.is_move:                        # the robot walks to another room: "Move to the bedroom."
+        spot = norm_name(s.place) if s.place else ""
+        if spot and spot != s.room and spot not in cfg.rooms:
+            return f"Move to {_the(spot)} in {_the(s.room)}."
+        return f"Move to {_the(s.room)}."
     text = _cap(_phrase(s))
     named_room = False
     if s.place:
         ptxt, named_room = _place(s.place, cfg)
-        text += ptxt
+        if not (to_room and named_room):     # "bring" with a room as its place: say the room once
+            text += ptxt
     if to_room:
         text += f" to {_the(s.room)}"
     elif s.room != cfg.robot(s.robot).room and not named_room:
@@ -104,12 +117,15 @@ def joint_plan(cfg: TaskConfig, result: dict) -> tuple[str, list[dict]]:
         if s.type == "LOCAL" and sid in partner:     # matched by the Graph LLM to another robot's request
             s = replace(s, type="HELP", target=partner[sid])
         if sid in sc.handovers:          # the holder hands its objects to the helper (same t, same room)
-            s = replace(s, type="PASS", target=g.steps[sc.handovers[sid]].robot, room=cfg.robot(s.robot).room)
+            hs = g.steps[sc.handovers[sid]]
+            s = replace(s, type="PASS", target=hs.robot, room=cfg.robot(s.robot).room,
+                        object=hs.object, objects=list(hs.objects))
         if sid in batch_of:              # one robot does the same action on several objects in one t
             b = batch_of[sid]
             if sid != b[0]:
                 continue
-            objects = [o for i in b for o in (g.steps[i].objects or [g.steps[i].object])]
+            src = lambda i: g.steps[sc.handovers[i]] if i in sc.handovers else g.steps[i]
+            objects = [o for i in b for o in (src(i).objects or [src(i).object]) if o]
             s = replace(s, object=", ".join(objects), objects=objects)
             rows.append({"t": t, "robot": s.robot, "tag": s.type, "text": step_sentence(s, cfg, partner),
                          "id": sid, "batch": b})
