@@ -1,0 +1,358 @@
+{
+  "method": "lamma_p",
+  "task_n": "mat_compound_2",
+  "raw_result": {
+    "task_n": "mat_compound_2",
+    "method": "lamma_p",
+    "task_text": "Put the watch and Keychain inside the drawer, and turn on TV",
+    "input_file": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/mat_compound_2_n4_run1.json",
+    "log_folder": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Put_the_watch_and_Keychain_inside_the_drawer,_and_turn_on_TV_plans_12-22-2026-02-07-55",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 102.7331485748291,
+      "prompt_tokens": 36554,
+      "completion_tokens": 3425,
+      "llm_calls": 7,
+      "llm_calls_with_images": 5,
+      "convert_wall_time_sec": 3.6455254554748535,
+      "convert_prompt_tokens": 503,
+      "convert_completion_tokens": 268,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Put the watch and Keychain inside the drawer, and turn on TV\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': [], 'robot2': [], 'robot3': [], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'living room', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot3', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To complete the task of putting the watch and keychain inside the drawer and turning on the TV, we can decompose the task into subtasks and assign them to the robots based on their capabilities and the objects they can see.\n\n### Task Decomposition\n\n**Subtask 1: Put the Watch Inside the Drawer**\n- **Skills Required:** GoToObject, PickupObject, PutObject, OpenObject, CloseObject\n\n**Subtask 2: Put the Keychain Inside the Drawer**\n- **Skills Required:** GoToObject, PickupObject, PutObject, OpenObject, CloseObject\n\n**Subtask 3: Turn On the TV**\n- **Skills Required:** GoToObject, SwitchOn\n\n### Assigning Subtasks to Robots\n\n#### Subtask 1: Put the Watch Inside the Drawer\n1. **GoToObject**: Robot goes to the watch.\n   - Preconditions: (not (inaction ?robot))\n   - Effects: (at ?robot ?watch), (not (inaction ?robot))\n\n2. **PickupObject**: Robot picks up the watch.\n   - Preconditions: (at-location ?watch ?location), (at ?robot ?location), (not (inaction ?robot))\n   - Effects: (holding ?robot ?watch), (not (inaction ?robot))\n\n3. **GoToObject**: Robot goes to the drawer.\n   - Preconditions: (not (inaction ?robot))\n   - Effects: (at ?robot ?drawer), (not (inaction ?robot))\n\n4. **OpenObject**: Robot opens the drawer.\n   - Preconditions: (not (inaction ?robot)), (at ?robot ?drawer)\n   - Effects: (object-open ?robot ?drawer), (not (inaction ?robot))\n\n5. **PutObject**: Robot puts the watch inside the drawer.\n   - Preconditions: (holding ?robot ?watch), (at ?robot ?drawer), (not (inaction ?robot))\n   - Effects: (at-location ?watch ?drawer), (not (holding ?robot ?watch)), (not (inaction ?robot))\n\n6. **CloseObject**: Robot closes the drawer.\n   - Preconditions: (not (inaction ?robot)), (at ?robot ?drawer)\n   - Effects: (object-close ?robot ?drawer), (not (inaction ?robot))\n\n#### Subtask 2: Put the Keychain Inside the Drawer\n- Follow the same steps as Subtask 1, but replace the watch with the keychain.\n\n#### Subtask 3: Turn On the TV\n1. **GoToObject**: Robot goes to the TV.\n   - Preconditions: (not (inaction ?robot))\n   - Effects: (at ?robot ?tv), (not (inaction ?robot))\n\n2. **SwitchOn**: Robot turns on the TV.\n   - Preconditions: (not (inaction ?robot)), (at ?robot ?tv)\n   - Effects: (switch-on ?robot ?tv), (not (inaction ?robot))\n\n### Robot Assignment\n- **Robot1 or Robot2** can handle Subtask 1 and Subtask 2 as they are in the living room and have the necessary skills.\n- **Robot3 or Robot4** can handle Subtask 3 due to their mobility and ability to interact with the TV.\n\n### Execution\n- Parallelize the subtasks where possible, particularly Subtask 1 and Subtask 2, as they do not depend on each other.\n- Ensure that the robots are initialized as not inaction and are at their respective starting locations.",
+    "allocated_plan_py": "To complete the task of putting the watch and keychain inside the drawer and turning on the TV, we need to allocate tasks to robots based on their capabilities and visibility of objects. Here's how we can proceed:\n\n### Task Decomposition\n\n**Subtask 1: Put the Watch Inside the Drawer**\n- **Skills Required:** GoToObject, PickupObject, PutObject, OpenObject, CloseObject\n\n**Subtask 2: Put the Keychain Inside the Drawer**\n- **Skills Required:** GoToObject, PickupObject, PutObject, OpenObject, CloseObject\n\n**Subtask 3: Turn On the TV**\n- **Skills Required:** GoToObject, SwitchOn\n\n### Observations from Images\n- The watch is visible in images from Robot1 and Robot2.\n- The keychain is visible in images from Robot1 and Robot2.\n- The TV is visible in images from all robots.\n\n### Assigning Subtasks to Robots\n\n#### Subtask 1: Put the Watch Inside the Drawer\n- **Robot1 or Robot2** can handle this subtask as they have visibility of both objects and possess necessary skills.\n\n#### Subtask 2: Put the Keychain Inside the Drawer\n- **Robot1 or Robot2** can also handle this subtask for similar reasons as above.\n\n#### Subtask 3: Turn On the TV\n- **Robot3 or Robot4** can handle this subtask due to their mobility and ability to interact with objects across rooms.\n\n### Task Allocation Solution\n\n1. **Assign Subtasks in Parallel Where Possible:**\n   - Use **Robot1** for Subtask 1 (Put Watch) since it has visibility.\n   - Use **Robot2** for Subtask 2 (Put Keychain) since it also has visibility.\n   \n2. **Sequential Task Execution for Turning on TV:**\n   - Use either **Robot3 or Robot4** for Subtask 3 (Turn On TV). Both have mobility and skills required.\n\n### Summary\nBy using available resources efficiently:\n- Assign fixed-position robots (Robot1 & Robot2) tasks based on object visibility within their reach.\n- Utilize mobile robots (Robot3 & Robot4) for tasks requiring movement across different zones if needed.\n\nThis allocation ensures parallel execution where possible while adhering to skill requirements.",
+    "combined_plan_py": "To merge the subtasks into a single plan using timed durative actions in PDDL format, we'll make sure to parallelize Subtask 1 and Subtask 2, as they can be executed simultaneously by different robots. Subtask 3 will be executed after both Subtasks 1 and 2 are complete. We'll also ensure that location variables are correctly formatted. Here's how the PDDL plan might look:\n\n```lisp\n; PDDL Plan for Task Execution\n\n; Time 0.0 - Start Subtask 1: Put the Watch Inside the Drawer by Robot1\n0.0: (start-go-to-object Robot1 Watch)\n0.5: (end-go-to-object Robot1 Watch)\n0.5: (start-pickup-object Robot1 Watch)\n1.0: (end-pickup-object Robot1 Watch)\n1.0: (start-go-to-object Robot1 Drawer)\n1.5: (end-go-to-object Robot1 Drawer)\n1.5: (start-open-object Robot1 Drawer)\n2.0: (end-open-object Robot1 Drawer)\n2.0: (start-put-object Robot1 Watch Drawer)\n2.5: (end-put-object Robot1 Watch Drawer)\n2.5: (start-close-object Robot1 Drawer)\n3.0: (end-close-object Robot1 Drawer)\n\n; Time 0.0 - Start Subtask 2: Put the Keychain Inside the Drawer by Robot2\n0.0: (start-go-to-object Robot2 Keychain)\n0.5: (end-go-to-object Robot2 Keychain)\n0.5: (start-pickup-object Robot2 Keychain)\n1.0: (end-pickup-object Robot2 Keychain)\n1.0: (start-go-to-object Robot2 Drawer)\n1.5: (end-go-to-object Robot2 Drawer)\n1.5: (start-open-object Robot2 Drawer)\n2.0: (end-open-object Robot2 Drawer)\n2.0: (start-put-object Robot2 Keychain Drawer)\n2.5: (end-put-object Robot2 Keychain Drawer)\n2.5: (start-close-object Robot2 Drawer)\n3.0: (end-close-object Robot2 Drawer)\n\n; Time 3.0 - Start Subtask 3: Turn On the TV by Robot3\n3.0: (start-go-to-object Robot3 TV)\n3.5: (end-go-to-object Robot3 TV)\n3.5: (start-switch-on Robot3 TV)\n4.0: (end-switch-on Robot3 TV)\n```\n\n### Explanation:\n\n1. **Subtask 1 and Subtask 2**: Both tasks are initiated at time 0.0 and executed in parallel by Robot1 and Robot2, respectively. Each step (e.g., `go-to-object`, `pickup-object`) is defined as a durative action with a start and end time.\n\n2. **Subtask 3**: This task starts at time 3.0, after both Subtask 1 and Subtask 2 have been completed. It's executed by Robot3, which is responsible for turning on the TV.\n\n3. **Timed Durative Actions**: Each action has a start and end point, representing the duration it takes to complete. This is crucial for parallel execution and ensuring that tasks are synchronized correctly.\n\nThis plan ensures that the tasks are executed efficiently and in parallel where possible, respecting the dependencies between them.",
+    "code_planpddl_py": "```lisp\n; Corrected PDDL Plan for Task Execution\n\n; Time 0.0 - Start Subtask 1: Put the Watch Inside the Drawer by Robot1\n0.0: (start-go-to-object Robot1 Watch)\n0.5: (end-go-to-object Robot1 Watch)\n0.5: (start-pickup-object Robot1 Watch)\n1.0: (end-pickup-object Robot1 Watch)\n1.0: (start-go-to-object Robot1 Drawer)\n1.5: (end-go-to-object Robot1 Drawer)\n1.5: (start-open-object Robot1 Drawer)\n2.0: (end-open-object Robot1 Drawer)\n2.0: (start-put-object Robot1 Watch Drawer)\n2.5: (end-put-object Robot1 Watch Drawer)\n2.5: (start-close-object Robot1 Drawer)\n3.0: (end-close-object Robot1 Drawer)\n\n; Time 0.0 - Start Subtask 2: Put the Keychain Inside the Drawer by Robot2\n0.0: (start-go-to-object Robot2 Keychain)\n0.5: (end-go-to-object Robot2 Keychain)\n0.5: (start-pickup-object Robot2 Keychain)\n1.0: (end-pickup-object Robot2 Keychain)\n1.0: (start-go-to-object Robot2 Drawer)\n1.5: (end-go-to-object Robot2 Drawer)\n1.5: (start-open-object Robot2 Drawer)\n2.0: (end-open-object Robot2 Drawer)\n2.0: (start-put-object Robot2 Keychain Drawer)\n2.5: (end-put-object Robot2 Keychain Drawer)\n2.5: (start-close-object Robot2 Drawer)\n3.0: (end-close-object Robot2 Drawer)\n\n; Time 3.0 - Start Subtask 3: Turn On the TV by Robot3\n3.0: (start-go-to-object Robot3 TV)\n3.5: (end-go-to-object Robot3 TV)\n3.5: (start-switch-on Robot3 TV)\n4.0: (end-switch-on Robot3 TV)\n```\n\nThis corrected PDDL plan ensures that all variable locations are formatted correctly as variables themselves, maintaining the appropriate structure for execution.",
+    "validated_plan_py": "",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the watch.\n- R2: Go to the keychain.\n\n[t=1]\n- R1: Arrive at the watch.\n- R2: Arrive at the keychain.\n\n[t=2]\n- R1: Pick up the watch.\n- R2: Pick up the keychain.\n\n[t=3]\n- R1: Pick up the watch.\n- R2: Pick up the keychain.\n- R3: Go to the TV.\n\n[t=4]\n- R1: Go to the drawer.\n- R2: Go to the drawer.\n- R3: Arrive at the TV.\n\n[t=5]\n- R1: Arrive at the drawer.\n- R2: Arrive at the drawer.\n- R3: Switch on the TV.\n\n[t=6]\n- R1: Open the drawer.\n- R2: Open the drawer.\n- R3: Switch on the TV.\n\n[t=7]\n- R1: Open the drawer.\n- R2: Open the drawer.\n\n[t=8]\n- R1: Put the watch in the drawer.\n- R2: Put the keychain in the drawer.\n\n[t=9]\n- R1: Put the watch in the drawer.\n- R2: Put the keychain in the drawer.\n\n[t=10]\n- R1: Close the drawer.\n- R2: Close the drawer.\n\n[t=11]\n- R1: Close the drawer.\n- R2: Close the drawer.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the watch.",
+        "source": "(start-go-to-object Robot1 Watch)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the keychain.",
+        "source": "(start-go-to-object Robot2 Keychain)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Arrive at the watch.",
+        "source": "(end-go-to-object Robot1 Watch)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the watch.",
+        "source": "(start-pickup-object Robot1 Watch)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Arrive at the keychain.",
+        "source": "(end-go-to-object Robot2 Keychain)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the keychain.",
+        "source": "(start-pickup-object Robot2 Keychain)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the watch.",
+        "source": "(end-pickup-object Robot1 Watch)"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the drawer.",
+        "source": "(start-go-to-object Robot1 Drawer)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the keychain.",
+        "source": "(end-pickup-object Robot2 Keychain)"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the drawer.",
+        "source": "(start-go-to-object Robot2 Drawer)"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Arrive at the drawer.",
+        "source": "(end-go-to-object Robot1 Drawer)"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Open the drawer.",
+        "source": "(start-open-object Robot1 Drawer)"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Arrive at the drawer.",
+        "source": "(end-go-to-object Robot2 Drawer)"
+      },
+      {
+        "t": 6,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the drawer.",
+        "source": "(start-open-object Robot2 Drawer)"
+      },
+      {
+        "t": 7,
+        "robot": "R1",
+        "tag": null,
+        "text": "Open the drawer.",
+        "source": "(end-open-object Robot1 Drawer)"
+      },
+      {
+        "t": 8,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the watch in the drawer.",
+        "source": "(start-put-object Robot1 Watch Drawer)"
+      },
+      {
+        "t": 7,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the drawer.",
+        "source": "(end-open-object Robot2 Drawer)"
+      },
+      {
+        "t": 8,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the keychain in the drawer.",
+        "source": "(start-put-object Robot2 Keychain Drawer)"
+      },
+      {
+        "t": 9,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the watch in the drawer.",
+        "source": "(end-put-object Robot1 Watch Drawer)"
+      },
+      {
+        "t": 10,
+        "robot": "R1",
+        "tag": null,
+        "text": "Close the drawer.",
+        "source": "(start-close-object Robot1 Drawer)"
+      },
+      {
+        "t": 9,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the keychain in the drawer.",
+        "source": "(end-put-object Robot2 Keychain Drawer)"
+      },
+      {
+        "t": 10,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the drawer.",
+        "source": "(start-close-object Robot2 Drawer)"
+      },
+      {
+        "t": 11,
+        "robot": "R1",
+        "tag": null,
+        "text": "Close the drawer.",
+        "source": "(end-close-object Robot1 Drawer)"
+      },
+      {
+        "t": 11,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the drawer.",
+        "source": "(end-close-object Robot2 Drawer)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the TV.",
+        "source": "(start-go-to-object Robot3 TV)"
+      },
+      {
+        "t": 4,
+        "robot": "R3",
+        "tag": null,
+        "text": "Arrive at the TV.",
+        "source": "(end-go-to-object Robot3 TV)"
+      },
+      {
+        "t": 5,
+        "robot": "R3",
+        "tag": null,
+        "text": "Switch on the TV.",
+        "source": "(start-switch-on Robot3 TV)"
+      },
+      {
+        "t": 6,
+        "robot": "R3",
+        "tag": null,
+        "text": "Switch on the TV.",
+        "source": "(end-switch-on Robot3 TV)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(start-go-to-object Robot1 Watch)"
+        },
+        {
+          "id": 2,
+          "raw": "(start-go-to-object Robot2 Keychain)"
+        },
+        {
+          "id": 3,
+          "raw": "(end-go-to-object Robot1 Watch)"
+        },
+        {
+          "id": 4,
+          "raw": "(start-pickup-object Robot1 Watch)"
+        },
+        {
+          "id": 5,
+          "raw": "(end-go-to-object Robot2 Keychain)"
+        },
+        {
+          "id": 6,
+          "raw": "(start-pickup-object Robot2 Keychain)"
+        },
+        {
+          "id": 7,
+          "raw": "(end-pickup-object Robot1 Watch)"
+        },
+        {
+          "id": 8,
+          "raw": "(start-go-to-object Robot1 Drawer)"
+        },
+        {
+          "id": 9,
+          "raw": "(end-pickup-object Robot2 Keychain)"
+        },
+        {
+          "id": 10,
+          "raw": "(start-go-to-object Robot2 Drawer)"
+        },
+        {
+          "id": 11,
+          "raw": "(end-go-to-object Robot1 Drawer)"
+        },
+        {
+          "id": 12,
+          "raw": "(start-open-object Robot1 Drawer)"
+        },
+        {
+          "id": 13,
+          "raw": "(end-go-to-object Robot2 Drawer)"
+        },
+        {
+          "id": 14,
+          "raw": "(start-open-object Robot2 Drawer)"
+        },
+        {
+          "id": 15,
+          "raw": "(end-open-object Robot1 Drawer)"
+        },
+        {
+          "id": 16,
+          "raw": "(start-put-object Robot1 Watch Drawer)"
+        },
+        {
+          "id": 17,
+          "raw": "(end-open-object Robot2 Drawer)"
+        },
+        {
+          "id": 18,
+          "raw": "(start-put-object Robot2 Keychain Drawer)"
+        },
+        {
+          "id": 19,
+          "raw": "(end-put-object Robot1 Watch Drawer)"
+        },
+        {
+          "id": 20,
+          "raw": "(start-close-object Robot1 Drawer)"
+        },
+        {
+          "id": 21,
+          "raw": "(end-put-object Robot2 Keychain Drawer)"
+        },
+        {
+          "id": 22,
+          "raw": "(start-close-object Robot2 Drawer)"
+        },
+        {
+          "id": 23,
+          "raw": "(end-close-object Robot1 Drawer)"
+        },
+        {
+          "id": 24,
+          "raw": "(end-close-object Robot2 Drawer)"
+        },
+        {
+          "id": 25,
+          "raw": "(start-go-to-object Robot3 TV)"
+        },
+        {
+          "id": 26,
+          "raw": "(end-go-to-object Robot3 TV)"
+        },
+        {
+          "id": 27,
+          "raw": "(start-switch-on Robot3 TV)"
+        },
+        {
+          "id": 28,
+          "raw": "(end-switch-on Robot3 TV)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the watch.\", \"2\": \"Go to the keychain.\", \"3\": \"Arrive at the watch.\", \"4\": \"Pick up the watch.\", \"5\": \"Arrive at the keychain.\", \"6\": \"Pick up the keychain.\", \"7\": \"Pick up the watch.\", \"8\": \"Go to the drawer.\", \"9\": \"Pick up the keychain.\", \"10\": \"Go to the drawer.\", \"11\": \"Arrive at the drawer.\", \"12\": \"Open the drawer.\", \"13\": \"Arrive at the drawer.\", \"14\": \"Open the drawer.\", \"15\": \"Open the drawer.\", \"16\": \"Put the watch in the drawer.\", \"17\": \"Open the drawer.\", \"18\": \"Put the keychain in the drawer.\", \"19\": \"Put the watch in the drawer.\", \"20\": \"Close the drawer.\", \"21\": \"Put the keychain in the drawer.\", \"22\": \"Close the drawer.\", \"23\": \"Close the drawer.\", \"24\": \"Close the drawer.\", \"25\": \"Go to the TV.\", \"26\": \"Arrive at the TV.\", \"27\": \"Switch on the TV.\", \"28\": \"Switch on the TV.\"}}"
+      ],
+      "n_actions": 28,
+      "n_steps": 28
+    }
+  },
+  "llm_judge": null
+}

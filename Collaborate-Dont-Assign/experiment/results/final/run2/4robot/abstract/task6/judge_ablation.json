@@ -1,0 +1,52 @@
+{
+  "abstract|6|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_graph_llm",
+      "PLAN_C": "no_proposal"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan successfully clears the space (R2 moves furniture), sets out the workout gear (R4 brings the dumbbell), and prepares a drink (R1 and R3 prepare and deliver a glass) within the 10-minute deadline. However, it completely ignores the goal of getting the bathroom ready for a shower.",
+        "GF_reason": "The plan includes ungrounded objects: R2 interacts with a hallucinated 'water bottle' on the floor in the living room, and R4 interacts with a hallucinated 'water bottle' on a hallucinated 'ironing board' in the bedroom.",
+        "SC_reason": "The overall action order is reasonable and temporal dependencies are mostly respected. However, there are minor inconsistencies, such as R2 picking up a hallucinated water bottle and immediately putting it down on the coffee table for no apparent reason.",
+        "CQ_reason": "The main collaborative relationships are formed effectively. R1 and R3 collaborate well to fill the glass and bring it to the living room, while R2 clears the space and R4 brings the dumbbell. Role allocation is generally appropriate."
+      },
+      "no_graph_llm": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 1,
+        "CQ": 2,
+        "TF_reason": "The plan fails the 10-minute deadline, taking 14 minutes to complete. While it attempts to clear space and prep the bathroom, the drink preparation is invalid, and the delivery of the workout gear is duplicated and confused, leaving main goals unachieved.",
+        "GF_reason": "R4 interacts with a hallucinated 'water bottle' in the bedroom. Furthermore, R2 attempts to fill a glass with water in the living room at [t=6], which is physically infeasible as there is no water source (faucet) in that room.",
+        "SC_reason": "The action order is highly jumbled and state changes are ignored. R4 picks up the dumbbell at [t=0], but R2 goes to the bedroom at [t=8] to pick up the same dumbbell from the desk. Additionally, R4 brings the dumbbell to the living room at [t=11] despite already being there since [t=4].",
+        "CQ_reason": "Collaboration is poor due to duplicated roles and conflicting actions. Both R2 and R4 attempt to fetch and deliver the same dumbbell, which creates confusion and hinders the efficiency of the shared goal."
+      },
+      "no_proposal": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 3,
+        "CQ": 3,
+        "TF_reason": "The plan clears the space, brings the dumbbell, and does minimal bathroom preparation (putting soap in the sink) within the deadline. However, the drink is filled but left on the kitchen counter, failing the goal to 'set out' what is needed for the workout.",
+        "GF_reason": "The plan relies on an ungrounded object: R4 picks up a hallucinated 'water bottle' from the floor in the bedroom.",
+        "SC_reason": "There is a major temporal inconsistency at [t=7] where R1 picks up the water bottle from the kitchen counter in the exact same step that R3 puts it down, violating prerequisites by not using a proper pass/receive action.",
+        "CQ_reason": "Collaboration is highly inefficient. R4 brings the water bottle to the living room, only for R2 to pick it up and hand it to R3, who then takes it all the way to the kitchen for R1 to fill. This creates unnecessary handovers and violates bottleneck reduction."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 3,
+        "CQ": 4,
+        "TF_reason": "R2가 거실의 가구들을 치워 공간을 확보하고, R4가 아령을 거실로 옮기며, R1이 물을 채운 컵을 R4를 통해 거실로 전달하는 등 주요 목표를 전반적으로 달성했으나, 침실의 물병과 욕실의 세면대 등 일부 환각된 물체와 위치에 의존한 부수적 목표 누락이 있음.",
+        "GF_reason": "대부분의 행동이 실제 환경과 로봇의 능력에 부합하지만, 침실에 없는 물병을 집거나 욕실에 없는 수납장(cabinet)과 세면대(sink basin)를 다루는 등 주요 환경 정보 오류가 존재함.",
+        "SC_reason": "R1이 물을 채우고 R4에게 전달하는 과정은 시간적 의존 관계가 잘 맞으나, R4가 테이블에 놓은 물병을 R2가 바닥에서 집어 드는 등 일부 상태 불일치가 존재함.",
+        "CQ_reason": "이동이 불가능한 R1(Capability-Aware Assignment)이 부엌에서 물을 준비하면 이동 가능한 R4가 이를 받아 거실로 전달(Explicit Collaboration, Matched Interaction Timing)하고, 그 동안 R2가 거실을 치우는(Parallel Execution) 등 역할 분담과 협업이 매우 효율적으로 이루어짐."
+      }
+    },
+    "ours_cda_copied_from": "judge.json"
+  }
+}

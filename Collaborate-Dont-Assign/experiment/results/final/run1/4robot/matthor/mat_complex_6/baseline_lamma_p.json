@@ -1,0 +1,149 @@
+{
+  "method": "lamma_p",
+  "task_n": "mat_complex_6",
+  "raw_result": {
+    "task_n": "mat_complex_6",
+    "method": "lamma_p",
+    "task_text": "slice the potato, then put in fridge",
+    "input_file": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/mat_complex_6_n4_run1.json",
+    "log_folder": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/slice_the_potato,_then_put_in_fridge_plans_12-22-2026-02-51-42",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 128.46549892425537,
+      "prompt_tokens": 32608,
+      "completion_tokens": 4259,
+      "llm_calls": 9,
+      "llm_calls_with_images": 5,
+      "convert_wall_time_sec": 1.9263241291046143,
+      "convert_prompt_tokens": 284,
+      "convert_completion_tokens": 85,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "slice the potato, then put in fridge\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)'], 'robot2': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)'], 'robot3': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)'], 'robot4': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)']}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 2",
+    "decomposed_plan_py": "To accomplish the task of slicing a potato and putting it in the fridge, we need to identify which robot can see or access the potato and the fridge. Based on the images and the capabilities of each robot, we can assign the task accordingly.\n\n### Task Decomposition\n\n#### SubTask 1: Slice the Potato\n1. **Identify Robot with Access to Potato:**\n   - Check which robot can see or access the potato from the images.\n   - Robot 3 has access to the potato based on the images.\n\n2. **Actions:**\n   - **GoToObject:** Move to the potato location.\n     - Preconditions: `(not (inaction ?robot))`\n     - Effects: `(at ?robot ?potato)`, `(not (inaction ?robot))`\n   - **PickupObject:** Pick up the potato.\n     - Preconditions: `(at-location ?potato ?table)`, `(at ?robot ?table)`, `(not (inaction ?robot))`\n     - Effects: `(holding ?robot ?potato)`, `(not (inaction ?robot))`\n   - **GoToObject:** Move to the knife location.\n     - Preconditions: `(not (inaction ?robot))`\n     - Effects: `(at ?robot ?knife)`, `(not (inaction ?robot))`\n   - **PickupObject:** Pick up the knife.\n     - Preconditions: `(at-location ?knife ?table)`, `(at ?robot ?table)`, `(not (inaction ?robot))`\n     - Effects: `(holding ?robot ?knife)`, `(not (inaction ?robot))`\n   - **SliceObject:** Slice the potato.\n     - Preconditions: `(holding ?robot ?knife)`, `(holding ?robot ?potato)`, `(not (inaction ?robot))`\n     - Effects: `(sliced ?potato)`, `(not (inaction ?robot))`\n\n#### SubTask 2: Put Sliced Potato in the Fridge\n1. **Identify Robot with Access to Fridge:**\n   - Check which robot can see or access the fridge from the images.\n   - Robot 3 has access to the fridge based on the images.\n\n2. **Actions:**\n   - **GoToObject:** Move to the fridge location.\n     - Preconditions: `(not (inaction ?robot))`\n     - Effects: `(at ?robot ?fridge)`, `(not (inaction ?robot))`\n   - **OpenObject:** Open the fridge.\n     - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?fridge)`\n     - Effects: `(object-open ?robot ?fridge)`, `(not (inaction ?robot))`\n   - **PutObject:** Put the sliced potato in the fridge.\n     - Preconditions: `(holding ?robot ?potato)`, `(at ?robot ?fridge)`, `(not (inaction ?robot))`\n     - Effects: `(at-location ?potato ?fridge)`, `(not (holding ?robot ?potato))`, `(not (inaction ?robot))`\n   - **CloseObject:** Close the fridge.\n     - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?fridge)`\n     - Effects: `(object-close ?robot ?fridge)`, `(not (inaction ?robot))`\n\n### Execution Plan\n1. Robot 3 performs SubTask 1 to slice the potato.\n2. Robot 3 performs SubTask 2 to put the sliced potato in the fridge.\n\nThis task is accomplished by utilizing Robot 3, which has the necessary access and capabilities to perform all required actions.",
+    "allocated_plan_py": "To accomplish the task of slicing a potato and putting it in the fridge, let's allocate tasks based on the robots' capabilities and visibility from the images.\n\n### Task Decomposition\n\n#### SubTask 1: Slice the Potato\n1. **Identify Robot with Access to Potato:**\n   - From the images, Robot 3 can see a potato on the table.\n\n2. **Actions for SubTask 1:**\n   - **GoToObject:** Move to the potato location.\n   - **PickupObject:** Pick up the potato.\n   - **GoToObject:** Move to knife location (Robot 3 has visibility of a knife).\n   - **PickupObject:** Pick up the knife.\n   - **SliceObject:** Slice the potato.\n\n#### SubTask 2: Put Sliced Potato in Fridge\n1. **Identify Robot with Access to Fridge:**\n   - From images, Robot 2 has access to and can open/close objects like a fridge.\n\n2. **Actions for SubTask 2:**\n   - **GoToObject:** Move to fridge location.\n   - **OpenObject:** Open the fridge.\n   - **PutObject:** Put sliced potato in fridge.\n   - **CloseObject:** Close the fridge.\n\n### Execution Plan\n- Use Robot 3 for SubTask 1 (slicing) since it can access both potato and knife.\n- Use Robot 2 for SubTask 2 (placing sliced items into fridge) since it can interact with objects like fridges.\n\n### Allocation Summary\n- **Robot 3** performs slicing due to its ability to see and interact with necessary objects (potato, knife).\n- **Robot 2** completes storing tasks because it has mobility and access capabilities required for handling fridges.\n\nThis plan ensures efficient use of robots based on their skills and current positions as per image observations.",
+    "combined_plan_py": "To correct the subplans based on the initial plan examination and allocation examination, we need to ensure that the correct robots are assigned to each task based on their capabilities and access. According to the allocation examination, Robot 3 should slice the potato, and Robot 2 should put the sliced potato in the fridge. We will adjust the subtasks accordingly and then merge them into a single plan using timed durative actions format.\n\n### Corrected Subplans and Merged Plan\n\n```lisp\n; PDDL Plan with Timed Durative Actions\n\n; SubTask 1: Slice the Potato by Robot 3\n0.0: (GoToObject Robot3 Potato)\n0.1: (PickupObject Robot3 Potato)\n0.2: (GoToObject Robot3 Knife)\n0.3: (PickupObject Robot3 Knife)\n0.4: (SliceObject Robot3 Potato)\n\n; SubTask 2: Put Sliced Potato in the Fridge by Robot 2\n0.0: (GoToObject Robot2 Fridge)\n0.5: (OpenObject Robot2 Fridge)\n0.6: (PutObject Robot2 Potato Fridge)\n0.7: (CloseObject Robot2 Fridge)\n\n; Explanation of Actions:\n; - (GoToObject ?robot ?object): Move the robot to the object's location.\n; - (PickupObject ?robot ?object): Robot picks up the specified object.\n; - (SliceObject ?robot ?object): Robot slices the object it is holding.\n; - (OpenObject ?robot ?object): Robot opens the specified object (e.g., fridge).\n; - (PutObject ?robot ?object ?location): Robot puts the object in the specified location.\n; - (CloseObject ?robot ?object): Robot closes the specified object (e.g., fridge).\n\n; Note: The timing of actions is adjusted so that tasks that can be performed in parallel are executed simultaneously.\n```\n\n### Explanation\n\n- **Robot 3** is responsible for slicing the potato. It first moves to the potato, picks it up, moves to the knife, picks up the knife, and then slices the potato.\n- **Robot 2** is responsible for putting the sliced potato in the fridge. It moves to the fridge, opens it, places the sliced potato inside, and then closes the fridge.\n- The actions are timed such that Robot 3 and Robot 2 can perform their actions concurrently where possible, optimizing the task completion time.\n- The variable names like `?robot`, `?object`, and `?location` are used to generalize the actions, and specific instances like `Robot3`, `Potato`, `Knife`, `Fridge` are used in the plan.",
+    "code_planpddl_py": "```lisp\n; Corrected PDDL Plan with Timed Durative Actions\n\n; SubTask 1: Slice the Potato by Robot3\n0.0: (GoToObject Robot3 Potato)\n0.1: (PickupObject Robot3 Potato)\n0.2: (GoToObject Robot3 Knife)\n0.3: (PickupObject Robot3 Knife)\n0.4: (SliceObject Robot3 Potato)\n\n; SubTask 2: Put Sliced Potato in the Fridge by Robot2\n0.0: (GoToObject Robot2 Fridge)\n0.5: (OpenObject Robot2 Fridge)\n0.6: (PutObject Robot2 Potato Fridge)\n0.7: (CloseObject Robot2 Fridge)\n\n; Explanation of Actions:\n; - (GoToObject ?robot ?object): Move the robot to the object's location.\n; - (PickupObject ?robot ?object): Robot picks up the specified object.\n; - (SliceObject ?robot ?object): Robot slices the object it is holding.\n; - (OpenObject ?robot ?object): Robot opens the specified object (e.g., fridge).\n; - (PutObject ?robot ?object ?location): Robot puts the object in the specified location.\n; - (CloseObject ?robot ?object): Robot closes the specified object (e.g., fridge).\n\n; Note: The timing of actions is adjusted so that tasks that can be performed in parallel are executed simultaneously.\n```",
+    "validated_plan_py": "The problem file you've provided seems to be mostly correct, but let's validate it against the domain file to ensure that all preconditions are satisfied and the syntax is correct.\n\n1. **Objects Declaration**: \n   - The objects declared in the problem file are `robot3`, `potato`, `knife`, and `table`. These are correctly declared and match the types defined in the domain (`robot` and `object`).\n\n2. **Initial State**:\n   - The initial state includes `(at robot3 table)`, `(at-location potato table)`, `(at-location knife table)`, and `(not (inaction robot3))`. All these predicates are correctly defined in the domain.\n\n3. **Goal State**:\n   - The goal state is `(sliced potato)`. This predicate is also correctly defined in the domain.\n\n4. **Syntax Check**:\n   - Parentheses and syntax appear to be correct for both the initial state and goal state.\n\n5. **Preconditions Validation**:\n   - The actions that could lead to achieving the goal `(sliced potato)` include `GoToObject` to move robot3 to a location, `PickupObject` to pick up an object like a knife, and then possibly `SliceObject` which requires the robot to be at the same location as both the knife and potato.\n\nGiven this analysis, here is your validated problem file:\n\n```lisp\n(define (problem slice_potato_problem)\n  (:domain robot3)\n  (:objects\n    robot3 - robot\n    potato - object\n    knife - object\n    table - object\n  )\n  (:init\n    (at robot3 table)\n    (at-location potato table)\n    (at-location knife table)\n    (not (inaction robot3))\n  )\n  (:goal\n    (and\n      (sliced potato)\n    )\n  )\n)\n```\n\nThis problem file should work correctly with your domain file as all preconditions are met, objects are properly declared, and syntax is correct.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R2: Go to the fridge.\n- R3: Go to the potato.\n\n[t=1]\n- R2: Open the fridge.\n- R3: Pick up the potato.\n\n[t=2]\n- R2: Put the potato in the fridge.\n- R3: Go to the knife.\n\n[t=3]\n- R2: Close the fridge.\n- R3: Pick up the knife.\n\n[t=4]\n- R3: Slice the potato.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the potato.",
+        "source": "(GoToObject Robot3 Potato)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the fridge.",
+        "source": "(GoToObject Robot2 Fridge)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the potato.",
+        "source": "(PickupObject Robot3 Potato)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the knife.",
+        "source": "(GoToObject Robot3 Knife)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the knife.",
+        "source": "(PickupObject Robot3 Knife)"
+      },
+      {
+        "t": 4,
+        "robot": "R3",
+        "tag": null,
+        "text": "Slice the potato.",
+        "source": "(SliceObject Robot3 Potato)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the fridge.",
+        "source": "(OpenObject Robot2 Fridge)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the potato in the fridge.",
+        "source": "(PutObject Robot2 Potato Fridge)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the fridge.",
+        "source": "(CloseObject Robot2 Fridge)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject Robot3 Potato)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject Robot2 Fridge)"
+        },
+        {
+          "id": 3,
+          "raw": "(PickupObject Robot3 Potato)"
+        },
+        {
+          "id": 4,
+          "raw": "(GoToObject Robot3 Knife)"
+        },
+        {
+          "id": 5,
+          "raw": "(PickupObject Robot3 Knife)"
+        },
+        {
+          "id": 6,
+          "raw": "(SliceObject Robot3 Potato)"
+        },
+        {
+          "id": 7,
+          "raw": "(OpenObject Robot2 Fridge)"
+        },
+        {
+          "id": 8,
+          "raw": "(PutObject Robot2 Potato Fridge)"
+        },
+        {
+          "id": 9,
+          "raw": "(CloseObject Robot2 Fridge)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the potato.\", \"2\": \"Go to the fridge.\", \"3\": \"Pick up the potato.\", \"4\": \"Go to the knife.\", \"5\": \"Pick up the knife.\", \"6\": \"Slice the potato.\", \"7\": \"Open the fridge.\", \"8\": \"Put the potato in the fridge.\", \"9\": \"Close the fridge.\"}}"
+      ],
+      "n_actions": 9,
+      "n_steps": 9
+    }
+  },
+  "llm_judge": null
+}

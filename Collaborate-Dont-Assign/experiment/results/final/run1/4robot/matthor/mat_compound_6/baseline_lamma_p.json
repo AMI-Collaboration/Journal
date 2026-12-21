@@ -1,0 +1,149 @@
+{
+  "method": "lamma_p",
+  "task_n": "mat_compound_6",
+  "raw_result": {
+    "task_n": "mat_compound_6",
+    "method": "lamma_p",
+    "task_text": "Break the Cellphone and the Television and clear the coffee table",
+    "input_file": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/mat_compound_6_n4_run1.json",
+    "log_folder": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Break_the_Cellphone_and_the_Television_and_clear_the_coffee_table_plans_12-22-2026-02-21-26",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 137.37417316436768,
+      "prompt_tokens": 36196,
+      "completion_tokens": 4268,
+      "llm_calls": 10,
+      "llm_calls_with_images": 6,
+      "convert_wall_time_sec": 2.790342330932617,
+      "convert_prompt_tokens": 292,
+      "convert_completion_tokens": 87,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Break the Cellphone and the Television and clear the coffee table\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': [], 'robot2': [], 'robot3': [], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'bedroom', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 2",
+    "decomposed_plan_py": "To accomplish the task of breaking the cellphone and television, and clearing the coffee table, we can decompose it into subtasks. Here's a plan based on the provided PDDL domain and capabilities of the robots:\n\n### Task Decomposition\n\n#### SubTask 1: Break the Cellphone\n- **Skills Required:** GoToObject, PickupObject, BreakObject\n\n1. **GoToObject:** Robot goes to the cellphone.\n   - **Parameters:** `?robot`, `?cellphone`\n   - **Preconditions:** `(not (inaction ?robot))`\n   - **Effects:** `(at ?robot ?cellphone)`, `(not (inaction ?robot))`\n\n2. **PickupObject:** Robot picks up the cellphone.\n   - **Parameters:** `?robot`, `?cellphone`, `?location`\n   - **Preconditions:** `(at-location ?cellphone ?location)`, `(at ?robot ?location)`, `(not (inaction ?robot))`\n   - **Effects:** `(holding ?robot ?cellphone)`, `(not (inaction ?robot))`\n\n3. **BreakObject:** Robot breaks the cellphone.\n   - **Parameters:** `?robot`, `?cellphone`\n   - **Preconditions:** `(holding ?robot ?cellphone)`, `(not (inaction ?robot))`\n   - **Effects:** `(break ?robot ?cellphone)`, `(not (inaction ?robot))`\n\n#### SubTask 2: Break the Television\n- **Skills Required:** GoToObject, BreakObject\n\n1. **GoToObject:** Robot goes to the television.\n   - **Parameters:** `?robot`, `?television`\n   - **Preconditions:** `(not (inaction ?robot))`\n   - **Effects:** `(at ?robot ?television)`, `(not (inaction ?robot))`\n\n2. **BreakObject:** Robot breaks the television.\n   - **Parameters:** `?robot`, `?television`\n   - **Preconditions:** `(at ?robot ?television)`, `(not (inaction ?robot))`\n   - **Effects:** `(break ?robot ?television)`, `(not (inaction ?robot))`\n\n#### SubTask 3: Clear the Coffee Table\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n1. **GoToObject:** Robot goes to the coffee table.\n   - **Parameters:** `?robot`, `?coffeeTable`\n   - **Preconditions:** `(not (inaction ?robot))`\n   - **Effects:** `(at ?robot ?coffeeTable)`, `(not (inaction ?robot))`\n\n2. **PickupObject:** Robot picks up items on the coffee table.\n   - **Parameters:** `?robot`, `?item`, `?coffeeTable`\n   - **Preconditions:** `(at-location ?item ?coffeeTable)`, `(at ?robot ?coffeeTable)`, `(not (inaction ?robot))`\n   - **Effects:** `(holding ?robot ?item)`, `(not (inaction ?robot))`\n\n3. **PutObject:** Robot puts items in a designated location (e.g., trash).\n   - **Parameters:** `?robot`, `?item`, `?location`\n   - **Preconditions:** `(holding ?robot ?item)`, `(at ?robot ?location)`, `(not (inaction ?robot))`\n   - **Effects:** `(at-location ?item ?location)`, `(not (holding ?robot ?item))`, `(not (inaction ?robot))`\n\n### Parallelization\n- **SubTask 1** and **SubTask 2** can be executed in parallel since they are independent.\n- **SubTask 3** can be initiated once either SubTask 1 or 2 is completed, assuming the robot is free to clear the table.\n\n### Robot Selection\n- Choose a robot based on mobility and capability:\n  - **Robot3** or **Robot4** are ideal due to mobility and ability to perform household tasks.\n\n### Execution Plan\n1. Assign **Robot3** to break the cellphone and television.\n2. Assign **Robot4** to clear the coffee table.\n\nThis plan optimizes task execution by utilizing the robots' capabilities and allowing parallel processing of independent tasks.",
+    "allocated_plan_py": "To accomplish the task of breaking the cellphone and television, and clearing the coffee table, we'll allocate tasks based on robot capabilities and skills:\n\n### Task Decomposition\n\n#### SubTask 1: Break the Cellphone\n- **Skills Required:** GoToObject, PickupObject, BreakObject\n\n#### SubTask 2: Break the Television\n- **Skills Required:** GoToObject, BreakObject\n\n#### SubTask 3: Clear the Coffee Table\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n### Robot Selection Criteria\n- **Robot3** and **Robot4** are mobile and can move between rooms.\n- Both have required skills for performing household tasks.\n\n### Task Allocation\n\n1. **SubTask 1 (Break the Cellphone):**\n   - Assign to **Robot3** because it is mobile and can handle objects.\n   - Robot3 has skills: `GoToObject`, `PickupObject`, `BreakObject`.\n\n2. **SubTask 2 (Break the Television):**\n   - Assign to **Robot4**, which is also mobile.\n   - Robot4 has skills: `GoToObject`, `BreakObject`.\n\n3. **SubTask 3 (Clear the Coffee Table):**\n   - Assign to either **Robot3** or **Robot4**, depending on availability after completing their initial tasks.\n   - Both robots have skills: `GoToObject`, `PickupObject`, `PutObject`.\n\n### Execution Plan\n\n- Execute SubTasks 1 and 2 in parallel as they are independent.\n- Once either Robot3 or Robot4 completes its task, proceed with SubTask 3.\n\nThis allocation ensures efficient use of resources by utilizing robots' mobility and skill sets while allowing parallel execution where possible.",
+    "combined_plan_py": "To correct the subplans and merge the subtasks into a single plan using timed durative actions, we need to ensure that the tasks are properly structured for parallel execution and adhere to PDDL syntax. Here's how you can represent the plan:\n\n```lisp\n; PDDL Plan with Timed Durative Actions\n\n; Durative Action for Breaking the Cellphone\n(:durative-action BreakCellphone\n  :parameters (?robot - Robot ?cellphone - Object)\n  :duration (= ?duration 5) ; Assume it takes 5 time units\n  :condition (and \n              (at start (not (inaction ?robot)))\n              (at start (at ?robot ?cellphone))\n              (at start (holding ?robot ?cellphone)))\n  :effect (and\n           (at end (break ?robot ?cellphone))\n           (at end (not (inaction ?robot)))))\n\n; Durative Action for Breaking the Television\n(:durative-action BreakTelevision\n  :parameters (?robot - Robot ?television - Object)\n  :duration (= ?duration 5) ; Assume it takes 5 time units\n  :condition (and \n              (at start (not (inaction ?robot)))\n              (at start (at ?robot ?television)))\n  :effect (and\n           (at end (break ?robot ?television))\n           (at end (not (inaction ?robot)))))\n\n; Durative Action for Clearing the Coffee Table\n(:durative-action ClearCoffeeTable\n  :parameters (?robot - Robot ?coffeeTable - Object ?item - Object ?location - Object)\n  :duration (= ?duration 10) ; Assume it takes 10 time units\n  :condition (and \n              (at start (not (inaction ?robot)))\n              (at start (at ?robot ?coffeeTable))\n              (at start (at-location ?item ?coffeeTable)))\n  :effect (and\n           (at end (holding ?robot ?item))\n           (at end (at-location ?item ?location))\n           (at end (not (holding ?robot ?item)))\n           (at end (not (inaction ?robot)))))\n\n; Plan Execution\n; Robot3 and Robot4 perform tasks in parallel\n\n0: (GoToObject Robot3 Cellphone)\n0: (GoToObject Robot4 Television)\n\n5: (PickupObject Robot3 Cellphone)\n5: (BreakTelevision Robot4 Television)\n\n10: (BreakCellphone Robot3 Cellphone)\n\n15: (GoToObject Robot3 CoffeeTable)\n15: (ClearCoffeeTable Robot4 CoffeeTable Item Location)\n\n20: (PickupObject Robot3 Item CoffeeTable)\n25: (PutObject Robot3 Item Location)\n```\n\n### Explanation:\n- **Durative Actions**: These represent the tasks with a specified duration. Preconditions ensure the robot is not in action and is at the correct location or holding the correct object. Effects include breaking the object or clearing the coffee table.\n- **Parallel Execution**: The tasks for breaking the cellphone and television can start at time 0 and run in parallel. Clearing the coffee table can begin once a robot is free.\n- **Variable Correction**: The `?location` parameter is corrected to be specific to the context, ensuring that the variable itself represents the location.\n\nThis plan optimizes the use of robots by allowing parallel execution and sequential task completion, ensuring efficient task management.",
+    "code_planpddl_py": "Here's the corrected PDDL plan with the variable names properly structured:\n\n```lisp\n; PDDL Plan with Timed Durative Actions\n\n; Durative Action for Breaking the Cellphone\n(:durative-action BreakCellphone\n  :parameters (?robot - Robot ?cellphone - Cellphone)\n  :duration (= ?duration 5) ; Assume it takes 5 time units\n  :condition (and \n              (at start (not (inaction ?robot)))\n              (at start (at ?robot ?cellphone))\n              (at start (holding ?robot ?cellphone)))\n  :effect (and\n           (at end (break ?robot ?cellphone))\n           (at end (not (inaction ?robot)))))\n\n; Durative Action for Breaking the Television\n(:durative-action BreakTelevision\n  :parameters (?robot - Robot ?television - Television)\n  :duration (= ?duration 5) ; Assume it takes 5 time units\n  :condition (and \n              (at start (not (inaction ?robot)))\n              (at start (at ?robot ?television)))\n  :effect (and\n           (at end (break ?robot ?television))\n           (at end (not (inaction ?robot)))))\n\n; Durative Action for Clearing the Coffee Table\n(:durative-action ClearCoffeeTable\n  :parameters (?robot - Robot ?coffeeTable - CoffeeTable ?item - Item ?location - Location)\n  :duration (= ?duration 10) ; Assume it takes 10 time units\n  :condition (and \n              (at start (not (inaction ?robot)))\n              (at start (at ?robot ?coffeeTable))\n              (at start (at-location ?item ?coffeeTable)))\n  :effect (and\n           (at end (holding ?robot ?item))\n           (at end (at-location ?item ?location))\n           (at end (not (holding ?robot ?item)))\n           (at end (not (inaction ?robot)))))\n\n; Plan Execution\n; Robot3 and Robot4 perform tasks in parallel\n\n0: (GoToObject Robot3 Cellphone)\n0: (GoToObject Robot4 Television)\n\n5: (PickupObject Robot3 Cellphone)\n5: (BreakTelevision Robot4 Television)\n\n10: (BreakCellphone Robot3 Cellphone)\n\n15: (GoToObject Robot3 CoffeeTable)\n15: (ClearCoffeeTable Robot4 CoffeeTable Item Location)\n\n20: (PickupObject Robot3 Item CoffeeTable)\n25: (PutObject Robot3 Item Location)\n```\n\n### Explanation:\n- **Variable Correction**: The variable names are now specific to their context, such as `?cellphone` for the cellphone and `?television` for the television.\n- **Parallel Execution**: Tasks are structured for efficient parallel execution, with robots performing actions simultaneously where possible.",
+    "validated_plan_py": "The problem file needs some adjustments to ensure that it aligns with the domain's requirements and syntax. Let's validate and correct it:\n\n1. **Preconditions Check**: The `break` predicate is mentioned in the goal but is not associated with any action in the domain. We need to ensure that an action exists for `break` or adjust the goal.\n\n2. **Syntax and Parentheses**: We need to check if all parentheses are correctly matched and if the syntax follows PDDL conventions.\n\nHere's a revised version of the problem file, assuming we want to maintain the goal as breaking the television:\n\n```lisp\n(define (problem break_television_problem)\n  (:domain robot4)\n  (:objects\n    robot4 - robot\n    television - object\n    livingRoom - object\n  )\n  (:init\n    (at robot4 livingRoom)\n    (at-location television livingRoom)\n    ; Removed (inaction robot4) as it's not compatible with any actions due to its negative precondition usage.\n  )\n  (:goal\n    ; As there is no action for 'break' in the domain, this goal cannot be achieved.\n    ; Therefore, we should adjust or define an appropriate action in the domain.\n    (and\n      ; Example alternative goals or actions might be needed here:\n      ; (cleaned robot4 television) ; Assuming cleaning is a valid task instead of breaking.\n      ; However, without modifying domain actions, achieving 'break' is not possible.\n      ;; The break predicate should be defined in an action within the domain for this to be achievable.\n    )\n  )\n)\n```\n\n### Key Points:\n- The `inaction` predicate was removed from `:init` because none of the actions can start with `inaction` being true due to their preconditions requiring `(not(inaction ?robot))`.\n- The goal condition `(break robot4 television)` cannot be achieved as there is no corresponding action defined in the domain that has `break` as its effect. You would typically need a defined action like `BreakObject` with appropriate preconditions and effects in your domain file.\n- If you intend to modify your domain file, consider adding an action for breaking objects.\n\nPlease ensure that any changes you make align with both your intended logic and PDDL syntax standards.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R3: Go to the cellphone.\n- R4: Go to the television.\n\n[t=1]\n- R3: Pick up the cellphone.\n- R4: Break the television.\n\n[t=2]\n- R3: Break the cellphone.\n\n[t=3]\n- R3: Go to the coffee table.\n- R4: Clear the coffee table.\n\n[t=4]\n- R3: Pick up the item.\n\n[t=5]\n- R3: Put the item in the location.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the cellphone.",
+        "source": "(GoToObject Robot3 Cellphone)"
+      },
+      {
+        "t": 0,
+        "robot": "R4",
+        "tag": null,
+        "text": "Go to the television.",
+        "source": "(GoToObject Robot4 Television)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the cellphone.",
+        "source": "(PickupObject Robot3 Cellphone)"
+      },
+      {
+        "t": 1,
+        "robot": "R4",
+        "tag": null,
+        "text": "Break the television.",
+        "source": "(BreakTelevision Robot4 Television)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Break the cellphone.",
+        "source": "(BreakCellphone Robot3 Cellphone)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the coffee table.",
+        "source": "(GoToObject Robot3 CoffeeTable)"
+      },
+      {
+        "t": 3,
+        "robot": "R4",
+        "tag": null,
+        "text": "Clear the coffee table.",
+        "source": "(ClearCoffeeTable Robot4 CoffeeTable Item Location)"
+      },
+      {
+        "t": 4,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the item.",
+        "source": "(PickupObject Robot3 Item CoffeeTable)"
+      },
+      {
+        "t": 5,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put the item in the location.",
+        "source": "(PutObject Robot3 Item Location)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject Robot3 Cellphone)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject Robot4 Television)"
+        },
+        {
+          "id": 3,
+          "raw": "(PickupObject Robot3 Cellphone)"
+        },
+        {
+          "id": 4,
+          "raw": "(BreakTelevision Robot4 Television)"
+        },
+        {
+          "id": 5,
+          "raw": "(BreakCellphone Robot3 Cellphone)"
+        },
+        {
+          "id": 6,
+          "raw": "(GoToObject Robot3 CoffeeTable)"
+        },
+        {
+          "id": 7,
+          "raw": "(ClearCoffeeTable Robot4 CoffeeTable Item Location)"
+        },
+        {
+          "id": 8,
+          "raw": "(PickupObject Robot3 Item CoffeeTable)"
+        },
+        {
+          "id": 9,
+          "raw": "(PutObject Robot3 Item Location)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the cellphone.\", \"2\": \"Go to the television.\", \"3\": \"Pick up the cellphone.\", \"4\": \"Break the television.\", \"5\": \"Break the cellphone.\", \"6\": \"Go to the coffee table.\", \"7\": \"Clear the coffee table.\", \"8\": \"Pick up the item.\", \"9\": \"Put the item in the location.\"}}"
+      ],
+      "n_actions": 9,
+      "n_steps": 9
+    }
+  },
+  "llm_judge": null
+}

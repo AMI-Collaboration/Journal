@@ -1,0 +1,52 @@
+{
+  "abstract|2|0": {
+    "labels": {
+      "PLAN_A": "no_proposal",
+      "PLAN_B": "no_graph_llm",
+      "PLAN_C": "no_offer"
+    },
+    "scores": {
+      "no_proposal": {
+        "TF": 2,
+        "GF": 3,
+        "SC": 3,
+        "CQ": 2,
+        "TF_reason": "The plan partially addresses the warm drink goal, but R2 only brings an empty mug. The goals of preparing for the bath and bringing items for after the bath are completely ignored. R3's actions (e.g., 'Check the bathtub') are verification-only steps that do not change the state. The plan finishes at [t=4], which is within the 5-minute deadline.",
+        "GF_reason": "R1 and R2 interact with grounded objects (CoffeeMachine, Mug). However, R3's actions like 'Check the floor on the floor' and 'Check the sink in the sink' are underspecified and ambiguous.",
+        "SC_reason": "R1 makes coffee at [t=0], but there is no action to pour the coffee into the mug before R2 picks it up at [t=1], leading to a state inconsistency where an empty mug is delivered.",
+        "CQ_reason": "R1 and R2 collaborate to bring the mug, but R3 spends the entire plan performing verification-only steps, failing to contribute to the shared goals."
+      },
+      "no_graph_llm": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan misses the 5-minute deadline by ending at [t=5] (6 minutes). It fails to prepare for the bath. R3's safety checks are verification-only steps, and R3 redundantly brings a towel to the bathroom where it already is.",
+        "GF_reason": "R2 picks up 'coffee', which is an ungrounded object (should be a mug or cup). R3's action to 'Bring the towel to the bathroom' is a major spatial error since R3 and the towel are already in the bathroom.",
+        "SC_reason": "R2 picks up 'coffee' without any prior action of pouring it into a container. R3's action of bringing the towel to the bathroom at [t=5] is logically inconsistent since it is already there.",
+        "CQ_reason": "R3 mostly performs verification-only steps and a redundant action. The collaboration between R1 and R2 involves an ungrounded object, making the joint work ineffective."
+      },
+      "no_offer": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan exceeds the 5-minute deadline by ending at [t=6] (7 minutes). It completely ignores preparing for the bath and bringing items for after the bath. R3 only performs verification-only steps.",
+        "GF_reason": "R1 asks R2 to bring the mug to the kitchen, but the mug is already in the kitchen. R2 picks up a 'warm drink', which is an ungrounded object. R2 moves to the kitchen at [t=2] despite already being there.",
+        "SC_reason": "R1 boils the kettle, but there is no action to pour water or make a drink before R2 picks up the 'warm drink'. R2 brings the mug to the kitchen at [t=1] and then redundantly moves to the kitchen at [t=2].",
+        "CQ_reason": "R3 only performs verification-only steps. The collaboration between R1 and R2 is highly inefficient and illogical, as R1 asks R2 to bring a mug to the kitchen when it is already located there."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 4,
+        "SC": 3,
+        "CQ": 2,
+        "TF_reason": "The plan reflects some goals such as preparing a warm drink and checking bathroom safety, but it fails to deliver the drink to the bathroom and does not bring items needed after the bath.",
+        "GF_reason": "Most actions are feasible and align with the environment. R3 picking up 'shampoo' is a minor hallucination or acceptable synonym for the SoapBottle, but R1 correctly operates within its non-navigable constraints.",
+        "SC_reason": "There are sequence issues, such as R1 boiling the kettle at [t=0] before filling it, and then pouring into the kettle and mug at [t=2].",
+        "CQ_reason": "There is almost no necessary collaboration. R1 cannot navigate, so another robot must deliver the drink to the bathroom, but this crucial collaboration is missing."
+      }
+    },
+    "ours_cda_copied_from": "judge.json"
+  }
+}

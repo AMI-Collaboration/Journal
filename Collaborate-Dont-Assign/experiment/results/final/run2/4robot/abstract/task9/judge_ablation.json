@@ -1,0 +1,52 @@
+{
+  "abstract|9|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan meets the 5-minute deadline (ends at [t=4]) and achieves some goals like dimming the lights (R4 dims lamp, R2 dims lights) and tidying the bedroom (R4 puts away laptop and pillows). However, the warm drink goal fails because R1 tries to use an ungrounded 'kettle', and tidying the living room fails because R2 tries to pick up an ungrounded 'book'.",
+        "GF_reason": "The 'kettle' does not exist in the kitchen, and the 'book' does not exist in the living room (it is in the bedroom). Since the main goal of preparing a warm drink depends on the ungrounded kettle, the score is 2.",
+        "SC_reason": "There are major sequential contradictions. At [t=1], R1 fills the mug in the sink while R3 simultaneously picks up the mug in the sink. Then at [t=2], R1 puts down the mug that R3 supposedly just picked up.",
+        "CQ_reason": "The collaboration is confused and conflicts with individual actions. R1 asks R3 to bring the mug at [t=3], but R3 already picked it up at [t=1] and R1 interacted with it at [t=2]."
+      },
+      "no_proposal": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan fails the 5-minute deadline by ending at [t=5] (6 minutes). It also fails the warm drink goal by using an ungrounded 'kettle' and fails tidying by using an ungrounded 'book' in the living room. Almost no main goals are successfully completed.",
+        "GF_reason": "The 'kettle' in the kitchen and 'book' in the living room are ungrounded objects. Additionally, 'warm drink' is incorrectly used as an object name at [t=3] and [t=4].",
+        "SC_reason": "The sequence is highly illogical. R3 moves to the kitchen at [t=0], brings the mug to the kitchen at [t=1] (where it already is), and moves to the kitchen again at [t=2]. Furthermore, R1 pours from the kettle at [t=2] without specifying a target object.",
+        "CQ_reason": "At [t=1], R1 asks R3 to bring the mug to the kitchen, even though both robots and the mug are already in the kitchen. This is an unnecessary and confused collaboration."
+      },
+      "no_graph_llm": {
+        "TF": 2,
+        "GF": 1,
+        "SC": 2,
+        "CQ": 3,
+        "TF_reason": "The plan completely fails the 5-minute deadline, taking 11 minutes (ends at [t=10]). While it dims the lights, the tidying actions are underspecified and the warm drink goal fails due to invalid actions.",
+        "GF_reason": "There are multiple underspecified actions that lack target objects ('Tidy the sofa on the sofa', 'Tidy the coffee table on the coffee table', 'Tidy the floor'). Additionally, 'Boil the water in the sink' at [t=0] is physically infeasible.",
+        "SC_reason": "The action order and state changes are poorly considered, such as R1 boiling water in the sink and pouring into the mug in the sink. The plan also includes completely irrelevant actions at the end (R1 picking up and putting away bread and tomato from [t=7] to [t=10]) that waste time.",
+        "CQ_reason": "There is some valid collaboration where R1 asks R2 to bring the mug to the bedroom at [t=6], which R2 fulfills. This correctly utilizes R2's mobility since R1 cannot navigate. However, the collaboration is delayed and the overall plan is highly inefficient."
+      },
+      "ours_cda": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 3,
+        "CQ": 3,
+        "TF_reason": "The plan attempts to fulfill the tasks within the deadline, but major goals rely on ungrounded objects (boiling a hallucinated kettle, putting a laptop on a hallucinated desk).",
+        "GF_reason": "Hallucinates a Kettle in the kitchen, a Desk in the bedroom, and a Basket in the living room. 'Dim the lights' is also underspecified without targeting a specific lamp.",
+        "SC_reason": "R3 picks up the mug and then separately picks up a 'warm drink'. R2 picks up a pillow and puts it down on the same sofa, which does not meaningfully change the state.",
+        "CQ_reason": "R1 correctly asks R3 for help to transport the drink since R1 cannot navigate, showing capability-aware collaboration, though other robots act independently with errors."
+      }
+    },
+    "ours_cda_copied_from": "judge.json"
+  }
+}

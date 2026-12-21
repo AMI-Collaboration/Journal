@@ -1,0 +1,160 @@
+{
+  "method": "lamma_p",
+  "task_n": "mat_complex_9",
+  "raw_result": {
+    "task_n": "mat_complex_9",
+    "method": "lamma_p",
+    "task_text": "Put the book in the box, turn on the mobile phone, and clear the desk",
+    "input_file": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/mat_complex_9_n4_run1.json",
+    "log_folder": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Put_the_book_in_the_box,_turn_on_the_mobile_phone,_and_clear_the_desk_plans_12-22-2026-02-59-14",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 146.37812161445618,
+      "prompt_tokens": 36951,
+      "completion_tokens": 4657,
+      "llm_calls": 11,
+      "llm_calls_with_images": 6,
+      "convert_wall_time_sec": 1.9350335597991943,
+      "convert_prompt_tokens": 316,
+      "convert_completion_tokens": 102,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Put the book in the box, turn on the mobile phone, and clear the desk\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': [], 'robot2': [], 'robot3': [], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'bedroom', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 3",
+    "decomposed_plan_py": "To complete the task of putting the book in the box, turning on the mobile phone, and clearing the desk, we'll decompose the task into subtasks and assign them to the appropriate robots based on their capabilities and the objects they can access.\n\n### Task Decomposition\n\n#### SubTask 1: Put the Book in the Box\n- **Skills Required:** GoToObject, PickupObject, PutObject\n- **Initial Conditions:** \n  - Robot not holding the book.\n  - Robot not at the book location.\n  - Box is open and accessible.\n\n**Steps:**\n1. **GoToObject:** Robot goes to the book.\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?book)`\n\n2. **PickupObject:** Robot picks up the book.\n   - Preconditions: `(at-location ?book ?location)`, `(at ?robot ?location)`, `(not (inaction ?robot))`\n   - Effects: `(holding ?robot ?book)`\n\n3. **GoToObject:** Robot goes to the box.\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?box)`\n\n4. **PutObject:** Robot puts the book in the box.\n   - Preconditions: `(holding ?robot ?book)`, `(at ?robot ?box)`, `(not (inaction ?robot))`\n   - Effects: `(at-location ?book ?box)`, `(not (holding ?robot ?book))`\n\n#### SubTask 2: Turn On the Mobile Phone\n- **Skills Required:** GoToObject, SwitchOn\n- **Initial Conditions:** \n  - Robot not at the mobile phone location.\n\n**Steps:**\n1. **GoToObject:** Robot goes to the mobile phone.\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?mobile)`\n\n2. **SwitchOn:** Robot turns on the mobile phone.\n   - Preconditions: `(at ?robot ?mobile)`, `(not (inaction ?robot))`\n   - Effects: `(switch-on ?robot ?mobile)`\n\n#### SubTask 3: Clear the Desk\n- **Skills Required:** GoToObject, PickupObject, PutObject\n- **Initial Conditions:** \n  - Robot not holding any desk items.\n  - Robot not at the desk location.\n\n**Steps:**\n1. **GoToObject:** Robot goes to the desk.\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?desk)`\n\n2. **PickupObject:** Robot picks up an item from the desk.\n   - Preconditions: `(at-location ?item ?desk)`, `(at ?robot ?desk)`, `(not (inaction ?robot))`\n   - Effects: `(holding ?robot ?item)`\n\n3. **PutObject:** Robot puts the item in a designated location (e.g., a bin or shelf).\n   - Preconditions: `(holding ?robot ?item)`, `(at ?robot ?location)`, `(not (inaction ?robot))`\n   - Effects: `(at-location ?item ?location)`, `(not (holding ?robot ?item))`\n\n### Robot Assignment\n- **Robot1 and Robot2:** Fixed position, can perform tasks within their reach.\n- **Robot3 and Robot4:** Mobile, can move to different locations to complete tasks.\n\n**Assignment:**\n- **Robot3:** Put the book in the box and turn on the mobile phone.\n- **Robot4:** Clear the desk.\n\nBy decomposing the tasks and leveraging the capabilities of each robot, we can efficiently complete the overall task.",
+    "allocated_plan_py": "To complete the tasks of putting the book in the box, turning on the mobile phone, and clearing the desk, we need to allocate robots based on their capabilities and room access. Here's how we can approach this:\n\n### Task Decomposition and Allocation\n\n#### SubTask 1: Put the Book in the Box\n- **Skills Required:** GoToObject, PickupObject, PutObject\n- **Visible Objects:** Books and boxes are visible in images from robots 2, 3, and 4.\n\n**Assignment:**\n- **Robot4:** Since Robot4 is mobile and has access to both books and boxes (as seen in its images), it can perform this task:\n  - Go to book location.\n  - Pick up a book.\n  - Go to box location.\n  - Place the book in the box.\n\n#### SubTask 2: Turn On the Mobile Phone\n- **Skills Required:** GoToObject, SwitchOn\n- **Visible Objects:** A laptop (potentially mistaken for a mobile device) is visible on desks from robots 1, 2, and 3.\n\n**Assignment:**\n- **Robot3:** Robot3 is mobile and can reach different areas. It can be assigned to turn on any electronic device resembling a phone or laptop:\n  - Go to device location (desk).\n  - Turn on device.\n\n#### SubTask 3: Clear the Desk\n- **Skills Required:** GoToObject, PickupObject, PutObject\n- **Visible Objects:** Items like mugs or pens are visible on desks from robots' views.\n\n**Assignment:**\n- **Robot1/Robot2 (Fixed Position):** Either of these can clear items within reach since they are fixed but have all necessary skills:\n  - Pick up items from desk.\n  - Place them in a designated area (e.g., drawer or shelf).\n\n### Summary\n\n1. **Robot4** will handle placing books into boxes due to its mobility and visibility of both objects.\n2. **Robot3** will turn on electronic devices due to its mobility across rooms.\n3. **Robot1/Robot2** will clear their respective desks using their fixed position capabilities.\n\nThis allocation ensures tasks are completed efficiently by leveraging each robot's strengths while considering object visibility within their respective rooms.",
+    "combined_plan_py": "To address the task requirements and optimize the execution using timed durative actions, we'll correct the subplans, merge the subtasks, and ensure that parallel tasks are executed simultaneously. The PDDL plan format will be used to represent the solution. The variables like `?robot`, `?book`, `?box`, `?mobile`, `?desk`, and `?item` will be used directly to denote both the object and its location when applicable.\n\nHere's the corrected and merged plan in PDDL format:\n\n```lisp\n; PDDL Plan\n; Time 0.0 is the start of the plan\n\n; SubTask 1: Put the Book in the Box\n0.0: (GoToObject ?robot3 ?book)\n1.0: (PickupObject ?robot3 ?book)\n2.0: (GoToObject ?robot3 ?box)\n3.0: (PutObject ?robot3 ?book ?box)\n\n; SubTask 2: Turn On the Mobile Phone\n0.0: (GoToObject ?robot3 ?mobile)\n1.0: (SwitchOn ?robot3 ?mobile)\n\n; SubTask 3: Clear the Desk\n0.0: (GoToObject ?robot4 ?desk)\n1.0: (PickupObject ?robot4 ?item ?desk)\n2.0: (GoToObject ?robot4 ?location)\n3.0: (PutObject ?robot4 ?item ?location)\n\n; Explanation:\n; - Robot3 will perform tasks related to the book and mobile phone.\n; - Robot4 will perform tasks related to clearing the desk.\n; - Tasks are scheduled to start at time 0.0, with sequential steps for each subtask.\n; - Parallelism is achieved by starting SubTask 2 and SubTask 3 at the same time as SubTask 1.\n\n; Note: The specific timing and order of actions within each subtask ensure that the preconditions are met before each action is executed.\n```\n\nThis plan assumes that the robots can perform actions simultaneously, and the tasks are decomposed and executed in parallel where possible. The timing for each action is set sequentially within each subtask but starts at the same time across different subtasks to utilize the robots' capabilities efficiently.",
+    "code_planpddl_py": "Here's the corrected PDDL plan with the variables adjusted to include their locations:\n\n```lisp\n; PDDL Plan\n; Time 0.0 is the start of the plan\n\n; SubTask 1: Put the Book in the Box\n0.0: (GoToObject ?robot3 ?book)\n1.0: (PickupObject ?robot3 ?book)\n2.0: (GoToObject ?robot3 ?box)\n3.0: (PutObject ?robot3 ?book ?box)\n\n; SubTask 2: Turn On the Mobile Phone\n0.0: (GoToObject ?robot3 ?mobile)\n1.0: (SwitchOn ?robot3 ?mobile)\n\n; SubTask 3: Clear the Desk\n0.0: (GoToObject ?robot4 ?desk)\n1.0: (PickupObject ?robot4 ?item ?desk)\n2.0: (GoToObject ?robot4 ?location)\n3.0: (PutObject ?robot4 ?item ?location)\n\n; Explanation:\n; - Robot3 will perform tasks related to the book and mobile phone.\n; - Robot4 will perform tasks related to clearing the desk.\n; - Tasks are scheduled to start at time 0.0, with sequential steps for each subtask.\n; - Parallelism is achieved by starting SubTask 2 and SubTask 3 at the same time as SubTask 1.\n\n; Note: The specific timing and order of actions within each subtask ensure that the preconditions are met before each action is executed.\n```\n\nThis plan ensures that the variables are correctly used to denote both the object and its location when applicable, maintaining the intended parallel execution of tasks.",
+    "validated_plan_py": "The problem file needs some adjustments to ensure that it aligns with the domain's requirements and syntax rules. Here's the validated problem file:\n\n```pddl\n(define (problem put_book_in_box_problem)\n  (:domain robot4)\n  (:objects\n    robot4 - robot\n    book - object\n    box - object\n    shelf - object\n    floor - object\n  )\n  (:init\n    (at robot4 shelf)\n    (at-location book shelf)\n    (at-location box floor)\n    (object-open robot4 box)\n  )\n  (:goal\n    (and\n      (at-location book box)\n    )\n  )\n)\n```\n\n### Key Changes Made:\n\n1. **Removed `(inaction robot4)` from `:init`:** The domain specifies actions with the precondition `(not(inaction ?robot))`, implying that the robots should not be in an inaction state to perform actions. Therefore, initializing `robot4` as inaction would prevent any actions from being executed.\n\n2. **Syntax and Parentheses:** The structure of the problem definition was correct, and no changes were needed for parentheses or syntax errors.\n\nThis revised problem file should work correctly with the provided domain definition.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R3: Go to the book.\n- R4: Go to the desk.\n\n[t=1]\n- R3: Go to the mobile.\n- R4: Pick up the item from the desk.\n\n[t=2]\n- R3: Pick up the book.\n- R4: Go to the location.\n\n[t=3]\n- R3: Switch on the mobile.\n- R4: Put the item in the location.\n\n[t=4]\n- R3: Go to the box.\n\n[t=5]\n- R3: Put the book in the box.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the book.",
+        "source": "(GoToObject ?robot3 ?book)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the mobile.",
+        "source": "(GoToObject ?robot3 ?mobile)"
+      },
+      {
+        "t": 0,
+        "robot": "R4",
+        "tag": null,
+        "text": "Go to the desk.",
+        "source": "(GoToObject ?robot4 ?desk)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the book.",
+        "source": "(PickupObject ?robot3 ?book)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Switch on the mobile.",
+        "source": "(SwitchOn ?robot3 ?mobile)"
+      },
+      {
+        "t": 1,
+        "robot": "R4",
+        "tag": null,
+        "text": "Pick up the item from the desk.",
+        "source": "(PickupObject ?robot4 ?item ?desk)"
+      },
+      {
+        "t": 4,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the box.",
+        "source": "(GoToObject ?robot3 ?box)"
+      },
+      {
+        "t": 2,
+        "robot": "R4",
+        "tag": null,
+        "text": "Go to the location.",
+        "source": "(GoToObject ?robot4 ?location)"
+      },
+      {
+        "t": 5,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put the book in the box.",
+        "source": "(PutObject ?robot3 ?book ?box)"
+      },
+      {
+        "t": 3,
+        "robot": "R4",
+        "tag": null,
+        "text": "Put the item in the location.",
+        "source": "(PutObject ?robot4 ?item ?location)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject ?robot3 ?book)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject ?robot3 ?mobile)"
+        },
+        {
+          "id": 3,
+          "raw": "(GoToObject ?robot4 ?desk)"
+        },
+        {
+          "id": 4,
+          "raw": "(PickupObject ?robot3 ?book)"
+        },
+        {
+          "id": 5,
+          "raw": "(SwitchOn ?robot3 ?mobile)"
+        },
+        {
+          "id": 6,
+          "raw": "(PickupObject ?robot4 ?item ?desk)"
+        },
+        {
+          "id": 7,
+          "raw": "(GoToObject ?robot3 ?box)"
+        },
+        {
+          "id": 8,
+          "raw": "(GoToObject ?robot4 ?location)"
+        },
+        {
+          "id": 9,
+          "raw": "(PutObject ?robot3 ?book ?box)"
+        },
+        {
+          "id": 10,
+          "raw": "(PutObject ?robot4 ?item ?location)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the book.\", \"2\": \"Go to the mobile.\", \"3\": \"Go to the desk.\", \"4\": \"Pick up the book.\", \"5\": \"Switch on the mobile.\", \"6\": \"Pick up the item from the desk.\", \"7\": \"Go to the box.\", \"8\": \"Go to the location.\", \"9\": \"Put the book in the box.\", \"10\": \"Put the item in the location.\"}}"
+      ],
+      "n_actions": 10,
+      "n_steps": 10
+    }
+  },
+  "llm_judge": null
+}

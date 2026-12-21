@@ -1,0 +1,52 @@
+{
+  "abstract|10|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 4,
+        "GF": 5,
+        "SC": 4,
+        "CQ": 5,
+        "TF_reason": "The plan successfully clears the desk (R4 removes the laptop and pen), turns on the desk lamp for lighting, and brings coffee. However, removing the laptop when the user is about to work from home contradicts the intent of setting up a workspace, and the goal of ensuring the user is not disturbed is not addressed.",
+        "GF_reason": "All objects and locations match the environment perfectly. R1 correctly uses its cooking capability to make coffee on the counter, and R2 and R4 operate within their physical constraints to navigate and manipulate objects.",
+        "SC_reason": "The overall sequence is logical and state changes are respected, but there is a minor temporal inconsistency: R2 picks up the coffee at [t=1], but R1 asks R2 to bring it at [t=2], meaning the request happens after the action has already begun.",
+        "CQ_reason": "The plan demonstrates excellent capability complementarity and parallel execution. R1 (which cannot navigate) makes the coffee and delegates transportation to R2, while R4 prepares the bedroom in parallel. Role allocation is flexible and efficient."
+      },
+      "no_proposal": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 3,
+        "TF_reason": "The plan brings coffee and turns on the lamp, reflecting some main goals. However, R4 picks up the laptop and mug but never puts them down, meaning the desk clearing task is incomplete and the workspace is not properly set up.",
+        "GF_reason": "R4 picks up both the laptop and the mug in a single step and subsequently turns on the lamp while presumably still holding them. This violates physical capability constraints for a mobile robot.",
+        "SC_reason": "There are missing state changes since R4 never puts down the objects it picked up. Additionally, R1 asks R3 to bring the coffee at [t=2] after R3 has already picked it up at [t=1].",
+        "CQ_reason": "Collaboration between R1 and R3 is functional for bringing the coffee, but R4's parallel execution is flawed and incomplete, reducing the overall effectiveness of the joint work."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan turns on the lamp and brings coffee, reflecting some goals. However, R4 never puts down the laptop, leaving the desk uncleared, and R2 brings an unrequested apple and an ungrounded drink, failing to properly set up the workspace.",
+        "GF_reason": "The plan includes an ungrounded object, as R2 picks up a generic 'drink' in the kitchen at [t=7], which does not match any specific item in the environment list. R4 also fails to put down the laptop.",
+        "SC_reason": "R4 never puts down the laptop, leaving a missing state change. Furthermore, R4 asks R2 to bring the drink at [t=8], which is the exact same time R2 is already executing the action, showing poor temporal dependency.",
+        "CQ_reason": "The plan lacks batching efficiency, as R2 makes multiple redundant trips between the kitchen and bedroom to bring the apple/coffee and then the drink. The collaboration is poorly synchronized and inefficient."
+      },
+      "ours_cda": {
+        "TF": 4,
+        "GF": 3,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "책상 위의 노트북과 머그잔을 치우고(책상 정리), 책상 램프를 켜며(조명), 커피를 만들어 가져오는(음료) 등 주요 목표를 전반적으로 달성함. 단, '방해받지 않게 해달라'는 세부 목표에 대한 조치가 누락됨.",
+        "GF_reason": "점검 1에서 환경에 존재하는 물체(Laptop, Mug, DeskLamp, CoffeeMachine 등)를 적절히 활용함. 그러나 R4가 노트북과 머그잔을 들고 있는 상태에서 주방으로 이동해 커피까지 추가로 집어 드는 등 로봇의 물리적 적재 용량을 고려하지 않은 모호성이 존재함.",
+        "SC_reason": "R1이 커피를 만들고 R4가 이를 가져가는 시간적 의존 관계와 순서가 합리적임. 다만 R4가 물건을 내려놓지 않고 계속 집는 상태 변화의 누락이 있음.",
+        "CQ_reason": "이동이 불가능한 R1이 주방에서 커피를 만들고, 이동 가능한 R3와 R4가 물건을 운반하는 등 로봇의 능력을 보완하는 명시적 협업(Explicit Collaboration)과 역할 분담이 잘 이루어짐."
+      }
+    },
+    "ours_cda_copied_from": "judge.json"
+  }
+}
