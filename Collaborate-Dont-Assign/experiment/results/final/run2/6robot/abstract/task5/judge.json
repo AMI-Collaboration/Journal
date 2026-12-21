@@ -1,0 +1,63 @@
+{
+ "abstract|5|0": {
+  "labels": {
+   "PLAN_A": "baseline_central",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_smart_llm",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals like turning on the TV and preparing coffee, but many actions are underspecified (e.g., 'Ensure the living room is tidy', 'Assist in arranging') and some goals rely on ungrounded objects.",
+    "GF_reason": "There are major errors: R2 moves to the living room at [t=0] but grabs coffee from R1 in the kitchen at [t=1] without moving back. Also, 'curtains' and a 'scented candle' in the living room do not exist (the candle is in the bathroom).",
+    "SC_reason": "Some of the action order is appropriate, but there is a major prerequisite violation: R2 moves to the living room at [t=0] but then grabs coffee from R1 in the kitchen at [t=1] without moving back.",
+    "CQ_reason": "Collaboration is physically infeasible between R1 and R2 due to location errors. Additionally, R3, R4, R5, and R6 perform underspecified 'assist' actions at [t=3], showing poor role division."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals properly due to ungrounded objects and underspecified actions. Furthermore, the tea prepared by R1 is left on the counter at [t=9] and never brought to the living room.",
+    "GF_reason": "Many actions do not match the environment: 'popcorn maker', 'popcorn kernels', and 'curtains' do not exist. R4 and R3 bring unspecified 'snacks and drinks'.",
+    "SC_reason": "The action order and state changes are insufficiently considered. Multiple robots repeatedly turn on the TV and dim the lights between [t=1] and [t=2], and R1 prepares tea but leaves it on the counter at [t=9].",
+    "CQ_reason": "The necessary collaboration does not take place at all. There are duplicated roles (everyone turning on the TV and dimming lights) and chaotic, redundant actions instead of efficient teamwork."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan achieves some goals like turning on the TV, dimming the lamp, and bringing bread and coffee, but relies on ungrounded objects for the rest of the snacks and drinks.",
+    "GF_reason": "There are major errors in environment information: 'chips bag', 'soda can', and 'blanket' do not exist in the specified rooms.",
+    "SC_reason": "Some of the action order is appropriate, but there is a major state inconsistency: at [t=4] R2 passes snacks and drinks to R3, yet at [t=5] R2 puts them down on the sofa, which is impossible if R3 already has them.",
+    "CQ_reason": "Some collaboration exists (R1 passes bread to R5), but the effect is insufficient because the handoff between R2 and R3 is inconsistent, and the plan relies on ungrounded objects for R2's tasks."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most goals properly because almost all actions are underspecified (e.g., 'snacks', 'drinks', 'lights'), failing to target specific objects.",
+    "GF_reason": "The plan relies heavily on underspecified actions ('Go to the snacks', 'Pick up the drinks') that are not grounded to actual objects in the environment, making them unexecutable.",
+    "SC_reason": "The overall action order is reasonable, but the actions themselves are vague and lack concrete state changes, leading to missing state changes.",
+    "CQ_reason": "Conflicts between actions and duplicated roles make achieving the shared goal difficult: R3 and R4 do everything 'together' (switching lights, turning on TV), which is duplicated work, while R2 handles all objects alone."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 3,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect the goals properly due to underspecified objects ('snacks', 'drinks') and relies on a robot that cannot complete the tasks.",
+    "GF_reason": "There is a major violation of capability constraints: R1 is a Gripper that CANNOT navigate, yet it is planned to 'Go to the fridge' at [t=3] and 'Go to the living room' at [t=6].",
+    "SC_reason": "Some of the action order is appropriate, but there are major prerequisite violations since R1 cannot move between rooms to execute the sequence of going to the fridge and living room.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 is assigned tasks it cannot physically perform, while the mobile robots (R2-R6) are completely ignored, showing a complete lack of role division."
+   }
+  }
+ }
+}

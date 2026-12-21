@@ -1,0 +1,63 @@
+{
+ "abstract|8|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_central",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to set up the bedroom for isolation, but the main goal of providing water is not achieved because the water is never actually transported to the bedroom. Additionally, many actions are verification-only steps that do not change the state of the environment.",
+    "GF_reason": "There are major errors: R2 attempts to take a mug from the sink basin at [t=0] but R1 already took the only mug. R6 places a non-existent glass of water at [t=1]. R5 and R6 perform mostly verification-only steps (e.g., 'Ensure the bed is tidy', 'Check the room temperature').",
+    "SC_reason": "The action order and state changes are inconsistent. R2 moves to the bedroom empty-handed at [t=2], but then places a mug of water on the bedside table at [t=3], even though R1 left the filled mug on the kitchen counter.",
+    "CQ_reason": "There is no effective collaboration to transport the water. R1 and R2 have conflicts over the same mug in the kitchen. R5 and R6 perform almost entirely verification-only actions, contributing little to the shared goal."
+   },
+   "baseline_smart_llm": {
+    "TF": 0,
+    "GF": 0,
+    "SC": 0,
+    "CQ": 0,
+    "TF_reason": "No plan is presented.",
+    "GF_reason": "No plan is presented.",
+    "SC_reason": "No plan is presented.",
+    "CQ_reason": "No plan is presented."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan sets up the living room, but fails to provide water to the isolated person. R1 fills the mug and leaves it on the kitchen counter, and no other robot brings it to the living room.",
+    "GF_reason": "There are major spatial violations: R4 moves to the kitchen at [t=0] but tries to take a paper towel roll from the bathroom cabinet at [t=1]. R2 and R5 move to the living room at [t=0] but try to bring items from the bedroom at [t=1] without navigating there. A 'blanket' is also hallucinated.",
+    "SC_reason": "The plan ignores spatial constraints and prerequisites, as robots interact with objects in rooms they are not currently located in (e.g., R4 in the kitchen interacting with the bathroom).",
+    "CQ_reason": "There is no effective collaboration. R1 prepares the water but no mobile robot takes it to the isolation room, leaving the main task incomplete."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The goal of providing water is not achieved. R1 fills the glass but it is never transported to the bedroom. R2 brings an ungrounded 'water bottle' instead of the filled glass.",
+    "GF_reason": "The plan includes ungrounded objects: R2 picks up a 'water bottle' which does not exist in the kitchen, and R6 picks up a 'blanket' which is not listed in the bedroom.",
+    "SC_reason": "The responses to requests are completely inconsistent. At [t=1], R1 asks R4 to bring the glass, but R4 brings a towel instead. At [t=2], R1 asks R2 to bring an apple, but R2 brings a water bottle and snacks.",
+    "CQ_reason": "Collaboration requests are made but ignored or fulfilled incorrectly. R4 and R2 do not follow R1's specific requests, leading to a failure in teamwork and goal achievement."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan consists almost entirely of underspecified actions (e.g., 'Locate the jug', 'Place the essentials') and fails to achieve the goals of the Task Instruction.",
+    "GF_reason": "Almost all actions are underspecified and lack concrete target objects. Furthermore, R1 is a gripper robot that cannot navigate, but is tasked to 'Deliver the water' at [t=3], violating its physical constraints.",
+    "SC_reason": "The lack of concrete actions makes the sequence and state changes meaningless, and it is impossible to execute the plan in order.",
+    "CQ_reason": "There is no explicit collaboration or division of roles. The robots act independently with vague, underspecified actions."
+   }
+  }
+ }
+}
