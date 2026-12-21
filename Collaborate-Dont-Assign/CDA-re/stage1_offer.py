@@ -88,7 +88,7 @@ async def make_offer(cfg: TaskConfig, robot: Robot, llm: BaseLLM, log: EventLog)
     system = prompt("offer_system", agent=robot.id, room=robot.room, mobility=robot.mobility,
                     capability=robot.capability, other_robots=others,
                     can_do_max=SETTINGS["can_do_max"], need_max=SETTINGS["need_max"])
-    user = prompt("offer_user", task=cfg.task, instruction=hidden_text(robot), n_img=len(robot.images))
+    user = prompt("offer_user", task=cfg.task, main_room=cfg.main_room_line, instruction=hidden_text(robot), n_img=len(robot.images))
     out = await llm.complete(system, user, key=f"offer:{robot.id}", images=robot.images)
     offer = Offer(robot.id, robot.room, robot.mobile, robot.capability)
     if out is None:

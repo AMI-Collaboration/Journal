@@ -3,12 +3,9 @@ experiment 공통 로더.
 task/, scene/, robot/, image/ 데이터를 읽어
 C-DA의 TaskConfig 형식으로 변환한다.
 """
-import base64
-import io
 import json
 import os
 import re
-import sys
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 EXPERIMENT_DIR = BASE
@@ -22,7 +19,6 @@ EXPERIMENT_DIR = BASE
 # read-merge-write that preserves whichever half it isn't touching.
 METHOD_FILE_NAME = {
     "cda": "ours_cda.json",
-    "cda_retry": "ours_cda_retry.json",          # CDA-retry (experimental Graph LLM retry)
     "central": "baseline_central.json",
     "independent": "baseline_independent.json",
     "lamma_p": "baseline_lamma_p.json",
@@ -30,18 +26,8 @@ METHOD_FILE_NAME = {
 }
 
 
-def next_run_n() -> int:
-    """Next sequential run number under results/final/ (run1, run2, ...): max existing + 1, or 1 if
-    there is none yet. Does not count the "testing" folder."""
-    base = os.path.join(EXPERIMENT_DIR, "results", "final")
-    nums = [int(m.group(1)) for name in (os.listdir(base) if os.path.isdir(base) else [])
-            for m in [re.fullmatch(r"run(\d+)", name)] if m]
-    return max(nums, default=0) + 1
-
-
 def final_task_dir(task_n: str, n_robots: int = 4, run: "int | str" = 1) -> str:
-    """run="testing": a separate results/final/testing/ tree for throwaway test runs, never counted
-    by next_run_n() and never mixed with the numbered run{N} results."""
+    """run="testing": a separate results/final/testing/ tree for throwaway test runs, never mixed with the numbered run{N} results."""
     run_dir = "testing" if run == "testing" else f"run{run}"
     if task_n.startswith("mat_"):          # MatThor: one folder per task (mat_compound, mat_compound_9, ...)
         out_dir = os.path.join(EXPERIMENT_DIR, "results", "final", run_dir, f"{n_robots}robot", "matthor", task_n)
@@ -93,41 +79,6 @@ def save_method_judge(task_n: str, method: str, judge: dict, n_robots: int = 4, 
 def load_method_raw_result(task_n: str, method: str, n_robots: int = 4, run: int = 1):
     doc = _read_json(final_method_path(task_n, method, n_robots, run))
     return doc.get("raw_result")
-
-
-def final_ablation_path(task_n: str, n_robots: int = 4, run: int = 1) -> str:
-    return os.path.join(final_task_dir(task_n, n_robots, run), "ablation.json")
-
-
-def save_ablation_raw(task_n: str, variant: str, raw_result: dict, n_robots: int = 4, run: int = 1) -> str:
-    path = final_ablation_path(task_n, n_robots, run)
-    doc = _read_json(path)
-    doc.setdefault("task_n", task_n)
-    doc.setdefault("variants", {})
-    doc["variants"].setdefault(variant, {})
-    doc["variants"][variant]["raw_result"] = raw_result
-    doc["variants"][variant].setdefault("llm_judge", None)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
-    return path
-
-
-def load_ablation_raw(task_n: str, variant: str, n_robots: int = 4, run: int = 1):
-    doc = _read_json(final_ablation_path(task_n, n_robots, run))
-    return doc.get("variants", {}).get(variant, {}).get("raw_result")
-
-
-def save_ablation_judge(task_n: str, variant: str, judge: dict, n_robots: int = 4, run: int = 1) -> str:
-    path = final_ablation_path(task_n, n_robots, run)
-    doc = _read_json(path)
-    doc.setdefault("task_n", task_n)
-    doc.setdefault("variants", {})
-    doc["variants"].setdefault(variant, {})
-    doc["variants"][variant]["llm_judge"] = judge
-    doc["variants"][variant].setdefault("raw_result", None)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
-    return path
 
 
 def load_all():
@@ -260,7 +211,7 @@ def build_cda_task_config(task_n: str, data: dict, mode: str = "multi_room",
     robot_list = task["configs"][n_str]
 
     # main_room 찾기 (single_room 모드용)
-    main_fp = next(fp for fp, info in task["rooms"].items() if info["main_room"])
+    main_fp = next((fp for fp, info in task["rooms"].items() if info["main_room"]), None)   # None: no main room
 
     for i, robot_ref in enumerate(robot_list, 1):
         robot_label = f"R{i}"
@@ -283,7 +234,7 @@ def build_cda_task_config(task_n: str, data: dict, mode: str = "multi_room",
         "deadline_min": deadline_min,
         "agents": agents,
         # the main room: the task text says "the room" / "my desk" / "me" without naming it
-        "main_room": fp_to_room_type(main_fp),
+        "main_room": fp_to_room_type(main_fp) if main_fp else "",
     }
 
 
@@ -294,20 +245,10 @@ def _build_agent(task_n, task, robot_label, robot_type, fp, fp_for_image, data, 
     mobile = "can_navigate" in can
     robot_name = robot_type["robot_name"]
 
-    payload_map = {"Mobile_Heavy": 20.0, "Mobile_Light": 5.0, "Gripper": None}
-    payload_kg = payload_map.get(robot_name)
-
-    mobility_note = ""
-    if not mobile:
-        mobility_note = (
-            " To pass an item to another robot, that other robot must come to "
-            "this robot's own room first."
-        )
-
     # The prompt shows robot.json's natural-language "description" (humanoid robots; only the limits
     # are stated, 2026-12-07 decision). The CAN/CANNOT lists stay in robot.json for the
     # SMART-LLM/LaMMA-P skill mapping (external_inputs.SKILL_MAP) and the judge.
-    capability = f"{robot_name}. {robot_type['description']}{mobility_note}"
+    capability = f"{robot_name}. {robot_type['description']}"
 
     # hidden_objects: scene/room.json의 방(floorplan)별 hidden_objects만 사용한다 (data["rooms"][fp]).
     # 로봇이 이미지로 볼 수 없는 객체(닫힌 서랍/냉장고 안 등)를 알려주는 유일한 경로이며,
@@ -321,15 +262,6 @@ def _build_agent(task_n, task, robot_label, robot_type, fp, fp_for_image, data, 
                 hidden_lines.append(f"{data['objects'][oid]['object_name']} (in {container})")
     hidden_info = "\n".join(hidden_lines)
 
-    # object_catalog: this room's real object list (ground truth), so Stage 1 can be told to
-    # name has_items/see_items/env_state items only from this set -- the same list the external
-    # LLM judge already checks hallucination against (see aggregate_results_jabung.py). This is the
-    # room's FULL object list (room.json "object_n"), unlike hidden_objects above (only the objects
-    # a robot cannot see). Only CDA-1116_SHJ reads it; CDA_stage deliberately ignores it.
-    object_catalog = sorted({data["objects"][oid]["object_name"]
-                             for oid in data["rooms"].get(fp, {}).get("object_n", [])
-                             if oid in data["objects"]})
-
     images = get_image_paths(task_n, robot_label, fp_for_image, mode=mode, n_robots=n_robots,
                              robot_name=robot_name)
 
@@ -337,10 +269,8 @@ def _build_agent(task_n, task, robot_label, robot_type, fp, fp_for_image, data, 
         "room": fp_to_room_type(fp),
         "mobile": mobile,
         "capability": capability,
-        "payload_kg": payload_kg,
         "images": images,
         "hidden_info": hidden_info,
-        "object_catalog": object_catalog,
     }
 
 
@@ -351,13 +281,13 @@ def build_agent_inputs(task_n: str, data: dict, mode: str = "multi_room", n_robo
 
     n_str = str(n_robots)
     robot_list = task["configs"][n_str]
-    main_fp = next(fp for fp, info in task["rooms"].items() if info["main_room"])
+    main_fp = next((fp for fp, info in task["rooms"].items() if info["main_room"]), None)   # None: no main room
 
     for i, robot_ref in enumerate(robot_list, 1):
         robot_label = f"R{i}"
         robot_type = data["robots"][robot_ref["robot_n"]]
         fp = robot_ref["room"]
-        fp_for_image = main_fp if mode == "single_room" else fp
+        fp_for_image = (main_fp or fp) if mode == "single_room" else fp
 
         a = _build_agent(task_n, task, robot_label, robot_type,
                          fp, fp_for_image, data, mode, n_robots)
@@ -370,38 +300,6 @@ def build_agent_inputs(task_n: str, data: dict, mode: str = "multi_room", n_robo
             "room_type": a["room"],
         }
     return agents
-
-
-ROBOT_CODE_MAP = {
-    "Gripper": 29,
-    "Mobile_Heavy": 9,
-    "Mobile_Light": 8,
-}
-
-
-def build_lamma_p_input(task_n: str, data: dict, n_robots: int = 4) -> dict:
-    """LaMMA-P / SMART-LLM 입력 생성."""
-    task = data["tasks"][task_n]
-    main_fp = next(fp for fp, info in task["rooms"].items() if info["main_room"])
-    robot_list = task["configs"][str(n_robots)]
-
-    robot_codes = []
-    for robot_ref in robot_list:
-        robot_type = data["robots"][robot_ref["robot_n"]]
-        robot_name = robot_type["robot_name"]
-        code = ROBOT_CODE_MAP.get(robot_name)
-        if code is None:
-            raise ValueError(f"ROBOT_CODE_MAP에 없는 로봇 타입: {robot_name}")
-        robot_codes.append(code)
-
-    return {
-        "task": task["task"],
-        "robot list": robot_codes,
-        "object_states": [],
-        "trans": 0,
-        "max_trans": 0,
-        "_main_room_fp": main_fp,
-    }
 
 
 def log_usage_from_metrics(method: str, task_n: str, metrics: dict):

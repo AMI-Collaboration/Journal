@@ -56,6 +56,7 @@ class Aligner:
         if cfg.deadline_min:
             self.summary = (f"DEADLINE: {cfg.deadline_min} minutes = time steps t=0..{cfg.deadline_min - 1}\n\n"
                             + self.summary)
+        self.summary = cfg.main_room_line + "\n\n" + self.summary
         self.copy_of = {i: c["id"] for c in self.info["copies"] for ch in c["chains"] for i in ch["steps"]}
         self.round = "first"
 
@@ -843,7 +844,7 @@ async def run_stage4(cfg: TaskConfig, plans: dict[str, Plan], candidates: list[C
             dl = (f"{cfg.deadline_min} minutes = time steps t=0..{cfg.deadline_min - 1}"
                   if cfg.deadline_min else "none given")
             out2 = await llm.complete(prompt("repair_system"),
-                                      prompt("repair_user", task=cfg.task, deadline=dl, plan=al.plan_text(),
+                                      prompt("repair_user", task=cfg.task, deadline=dl, main_room=cfg.main_room_line, plan=al.plan_text(),
                                              problems="\n".join(f"P{k}. [{p['kind']}] {p['text']}"
                                                                  for k, p in enumerate(found, 1))),
                                       key="repair")

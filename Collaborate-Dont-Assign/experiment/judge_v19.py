@@ -117,6 +117,20 @@ def plan_text(path, variant=None):
     return normalize(r.get("joint_plan_text"))
 
 
+def room_objects_text(ns, task):
+    """Objects of every room (scene/room.json), plus which of them are out of view and where in this
+    task (task.json hidden_objects). The same text for every plan."""
+    lines = []
+    for fp, info in TASKS[task]["rooms"].items():
+        room = ns["room_map"].get(fp, {})
+        names = [ns["obj_map"][o] for o in room.get("object_n", []) if o in ns["obj_map"]]
+        line = f"- {fp} ({room.get('floorplan_type', fp)}): {', '.join(names)}"
+        hidden = "; ".join(f"{place}: {', '.join(ns['obj_map'].get(o, o) for o in objs)}"
+                           for place, objs in (info.get("hidden_objects") or {}).items())
+        lines.append(line + (f" | out of view -- {hidden}" if hidden else ""))
+    return "\n".join(lines)
+
+
 def agent_config(ns, task, n_robots):
     """The upstream AGENT_CONFIG reads task['robot'], which does not exist (it is empty). Build it from
     configs[n]: labels R1..Rn follow the config order, which is also the label order of every plan."""
@@ -163,7 +177,7 @@ def judge_task(kind, t, rep):
     labels = {f"PLAN_{chr(65 + i)}": n for i, n in enumerate(names)}
     block = "\n\n".join(f"### {lab}\n{plans[n]}" for lab, n in labels.items())
     prompt = TEMPLATE.format(task_text=ns["task_text"], AGENT_CONFIG=ns["AGENT_CONFIG"],
-                             ROOM_OBJECTS_TEXT=ns["ROOM_OBJECTS_TEXT"], plans_block=block)
+                             ROOM_OBJECTS_TEXT=room_objects_text(ns, task), plans_block=block)
     if a.lenient:
         prompt = CALIBRATION + prompt
     elif a.strict:

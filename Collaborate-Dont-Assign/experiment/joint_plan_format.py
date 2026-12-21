@@ -41,19 +41,9 @@ Write the joint plan in exactly this format:
 [t=1]
 - R<n>: <one short English sentence>
 
-When robots work together (for example one robot gives an object to another, or helps another
-robot), say so in the sentence and name the other robot.
+t is a time step of about one minute. A robot does one action at each t.
 
-Time rules:
-- t is a time step of about one minute. Every step is one action and takes exactly one time step.
-- A robot does only one step at each t.
-- A step that needs another step to be finished first must have a larger t than that step.
-- Steps that do not depend on each other can happen at the same t.
-
-Rules:
-- Within each [t=...] block, list robots in order (R1, R2, ...).
-- Do not write step numbers, durations, or "(after ...)" notes.
-- Output ONLY the plan, starting with "### Joint Plan"."""
+Output ONLY the plan, starting with "### Joint Plan"."""
 
 
 # ---------------------------------------------------------------- 입력 도우미
@@ -146,11 +136,3 @@ def render(steps: list) -> str:
             lines.append(f"- {s['robot']} [{s['tag']}] {s['text']}" if s.get("tag") else f"- {s['robot']}: {s['text']}")
     return "\n".join(lines)
 
-
-def normalize(text: str):
-    """LLM이 쓴 Joint Plan을 공통 형식으로 다시 렌더링한다.
-    반환: (정리된 텍스트, 읽은 step 목록). 한 줄도 못 읽으면 원문을 그대로 돌려준다."""
-    steps = parse_plan(text)
-    if not steps:
-        return (text or "").strip(), []
-    return render(steps), steps

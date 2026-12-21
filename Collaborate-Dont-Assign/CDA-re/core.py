@@ -90,6 +90,7 @@ class TaskConfig:
     deadline_min: int
     robots: list[Robot]
     rooms: list[str]
+    main_room: str = ""       # room the user is in ("me", "the room" in the task); "" = none
 
     @classmethod
     def from_loader(cls, cfg: dict, rooms: list[str] | None = None) -> "TaskConfig":
@@ -103,7 +104,15 @@ class TaskConfig:
                                 list(a.get("images", [])), hid))
         all_rooms = [norm_name(r) for r in (rooms or [])] + [r.room for r in robots]
         return cls(cfg["task_id"], cfg["task"], cfg.get("deadline_min", 0), robots,
-                   list(dict.fromkeys(all_rooms)))
+                   list(dict.fromkeys(all_rooms)), norm_name(cfg.get("main_room") or ""))
+
+    @property
+    def main_room_line(self) -> str:
+        """The MAIN ROOM line of the Stage 1 / 2 / 4 messages. A task without a main room is about every room."""
+        if not self.main_room:
+            return "MAIN ROOM: none (the TASK is about every room of the home, so every room needs its own plan)"
+        return (f"MAIN ROOM: {self.main_room} (the user is in this room: \"me\", \"the room\" and places "
+                f"the TASK does not put in a room mean the {self.main_room})")
 
     @property
     def ids(self) -> list[str]:

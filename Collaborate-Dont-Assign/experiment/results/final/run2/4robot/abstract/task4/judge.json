@@ -1,0 +1,63 @@
+{
+ "abstract|4|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "Check 3: R3 and R4 perform verification-only steps ('check seating', 'ensure tidy') which do not change the state. R1 prepares food and R2 arranges seating, partially fulfilling the task, but the lack of actual contribution from half the team limits success.",
+    "GF_reason": "Check 2: R3 and R4's actions are underspecified. Check 3: R2 magically acquires snacks at [t=4] without R1 passing them, making the action ungrounded in physical reality.",
+    "SC_reason": "R2 returns to the living room with snacks at [t=4] while R1 is still slicing the apple and hasn't passed anything, showing a breakdown in Action Synchronization and sequential logic.",
+    "CQ_reason": "Verification-only steps by R3 and R4 mean they do not contribute to the joint goal. The collaboration between R1 and R2 fails due to a missing handoff action, leading to a breakdown in Explicit Collaboration."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 4,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "Check 1 & 2: R1 successfully prepares food, but the seating arrangement and welcoming atmosphere goals are completely ignored. The task is only partially addressed.",
+    "GF_reason": "Check 1: All objects interacted with by R1 (CoffeeMachine, Tomato, Lettuce, Bread) exist in the kitchen and the actions are physically feasible for R1.",
+    "SC_reason": "R1 repeats the exact same sequence of actions from [t=10] to [t=19] as it did from [t=0] to [t=9], attempting to slice already sliced vegetables and place them again, which is logically inconsistent.",
+    "CQ_reason": "There is absolutely no collaboration. R2, R3, and R4 are completely idle and missing from the plan, leaving R1 to work alone."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 1,
+    "TF_reason": "Check 1: R2 attempts to interact with ungrounded objects ('light switch', 'thermostat', 'heater') which do not exist in the living room. Check 2: Many actions are underspecified ('Prepare refreshments', 'Create a welcoming atmosphere').",
+    "GF_reason": "Check 1: R2's actions involve ungrounded objects (thermostat, heater). Check 2: Underspecified actions at the start of the plan make it physically infeasible to execute as written.",
+    "SC_reason": "While R1's sequence of preparing food is logical, R2's sequence is broken by attempting to interact with non-existent objects, disrupting the overall consistency.",
+    "CQ_reason": "There is no collaboration between the robots. R1 and R2 work entirely independently, and R3 and R4 are completely excluded from the plan."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 5,
+    "TF_reason": "Check 1, 2, 3: All actions are specific, state-changing, and use existing objects. R1 prepares food/drinks, R2 arranges seating, and R3 assists with transport, fulfilling the main task requirements efficiently.",
+    "GF_reason": "Check 1: All objects exist. Capability-Aware Assignment is demonstrated as R1 (cannot navigate) delegates transport to R3, and R2 (Mobile_Heavy) handles moving the heavy furniture (ArmChair, Chair).",
+    "SC_reason": "Action Synchronization is excellent. R1 asks for help at [t=2], and R3 immediately responds and completes the transport at [t=3], maintaining perfect sequential consistency.",
+    "CQ_reason": "Flexible Role Allocation and Explicit Collaboration are highly effective. R1 uses R3 to overcome its navigation constraint, while R2 works in parallel on seating, showing great Capability Complementarity."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "Check 2 & 3: The plan is dominated by underspecified actions ('Start preparing a salad', 'Adjust furniture') and verification-only steps ('Ensure all seats...', 'Check that...'), failing to enact concrete state changes for the task.",
+    "GF_reason": "Check 2: High frequency of underspecified actions. Additionally, R4 (Mobile_Light, CANNOT PushFurniture) is assigned to move a chair, which likely violates its physical constraints.",
+    "SC_reason": "The heavy reliance on vague and underspecified actions makes it impossible to establish a coherent sequence of state changes or logical dependencies.",
+    "CQ_reason": "While the plan uses collaborative keywords ('Help arrange', 'Assist in setting'), these are underspecified. R3 and R4 mostly perform verification-only steps, failing to provide meaningful assistance."
+   }
+  }
+ }
+}

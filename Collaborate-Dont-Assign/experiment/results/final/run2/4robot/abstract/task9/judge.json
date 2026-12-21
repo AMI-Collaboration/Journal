@@ -1,0 +1,63 @@
+{
+ "abstract|9|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan misses the 5-minute deadline (takes 8 minutes). Most actions are underspecified ('tidy up', 'prepare a warm drink') or verification-only ('ensure the bed is tidy'), failing to achieve the goals effectively.",
+    "GF_reason": "Numerous actions are underspecified. It hallucinates a tap/faucet and a cabinet in the kitchen. It also incorrectly assumes the mug is in the sink basin.",
+    "SC_reason": "The sequence is highly confused towards the end, with R2, R3, and R4 all attempting to go to the kitchen to get the warm drink at t=4 and t=5.",
+    "CQ_reason": "Role allocation is poor, leading to overlapping tasks and conflicting intentions where multiple robots try to perform the same delivery task."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to provide any valid actions to achieve the goals. All actions are either underspecified ('Clean the room') or physically impossible.",
+    "GF_reason": "R1 is repeatedly given navigation commands ('Go to the counter', 'Go to the sink') despite lacking the can_navigate capability. It also hallucinates a kettle and a tray.",
+    "SC_reason": "While the steps for R1 are sequential, they are physically impossible to execute, rendering the state changes invalid.",
+    "CQ_reason": "There is no collaboration. R1 is assigned almost all tasks (which it cannot perform), while the other robots do nothing after t=2."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan consists entirely of underspecified actions, failing to provide any concrete steps to achieve the task goals.",
+    "GF_reason": "All actions are underspecified ('Tidy up the Kitchen', 'Prepare a drink', 'Get the Bedroom ready'), lacking specific objects and interactions, making them unexecutable.",
+    "SC_reason": "Because all actions are underspecified, there is no meaningful sequence of state changes to evaluate.",
+    "CQ_reason": "There is no explicit collaboration, role allocation, or interaction between the robots defined in the plan."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan attempts to fulfill the tasks within the deadline, but major goals rely on ungrounded objects (boiling a hallucinated kettle, putting a laptop on a hallucinated desk).",
+    "GF_reason": "Hallucinates a Kettle in the kitchen, a Desk in the bedroom, and a Basket in the living room. 'Dim the lights' is also underspecified without targeting a specific lamp.",
+    "SC_reason": "R3 picks up the mug and then separately picks up a 'warm drink'. R2 picks up a pillow and puts it down on the same sofa, which does not meaningfully change the state.",
+    "CQ_reason": "R1 correctly asks R3 for help to transport the drink since R1 cannot navigate, showing capability-aware collaboration, though other robots act independently with errors."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan misses the 5-minute deadline (ends at t=5). Many actions are underspecified or rely on hallucinated objects, failing to properly complete the setup.",
+    "GF_reason": "Hallucinates a Kettle in the kitchen, a Glass in the bathroom, and Curtains and a Bedside table in the bedroom. Many actions are underspecified ('tidy up', 'make the bed') or verification-only.",
+    "SC_reason": "The sequence of R1 preparing the mug and passing it to R2 is logically ordered, though it relies on ungrounded objects.",
+    "CQ_reason": "R1 and R2 collaborate well to prepare and deliver the drink, utilizing R1's manipulation and R2's mobility. However, R3 and R4 mostly perform verification or underspecified tasks."
+   }
+  }
+ }
+}

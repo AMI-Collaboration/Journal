@@ -240,7 +240,7 @@ async def make_plan(cfg: TaskConfig, robot: Robot, offers: dict[str, Offer], llm
                     capability=robot.capability, rooms=", ".join(cfg.rooms))
     others = "\n\n".join(offer_block(offers[r.id], r, public_only=not share_offers)
                          for r in cfg.robots if r.id != robot.id) or "(none)"
-    user = prompt("plan_user", task=cfg.task, rooms=", ".join(cfg.rooms),
+    user = prompt("plan_user", task=cfg.task, main_room=cfg.main_room_line, rooms=", ".join(cfg.rooms),
                   my_offer=offer_block(offers[robot.id], robot, with_reasoning=True), other_offers=others)
     out = await llm.complete(system, user, key=f"plan:{robot.id}")
     if out is None:

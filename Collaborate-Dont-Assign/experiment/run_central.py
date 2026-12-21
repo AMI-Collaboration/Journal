@@ -7,13 +7,12 @@ LLM 한 번 호출로 Joint Plan 전체를 만든다. 중앙 LLM은 모든 로�
   deadline은 태스크 문장에만 있다.
 - 사진은 CDA와 같은 방식(원본 + detail "low")으로 보낸다.
 - 단계 수 제한, 예시(few-shot), CoT는 없다.
-- 출력은 공통 Joint Plan 형식([t=...], 태그 없이 "- R<n>: 문장"; 태그는 CDA에만 있다). LLM 출력을 joint_plan_format.normalize로 정리해 저장한다.
+- 출력은 공통 Joint Plan 형식([t=...], 태그 없이 "- R<n>: 문장"; 태그는 CDA에만 있다). LLM 출력을 그대로 저장한다.
 
 사용법:
     python run_central.py --task task1_abstract --n-robots 4 --run 1
 """
 import argparse
-import json
 import os
 import sys
 import time
@@ -21,12 +20,11 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from loader import load_all, build_agent_inputs, log_usage, save_method_raw_result  # noqa: E402
-from joint_plan_format import (FORMAT_SPEC, hidden_text, image_part, normalize, robot_line,  # noqa: E402
+from joint_plan_format import (FORMAT_SPEC, hidden_text, image_part, robot_line,  # noqa: E402
                                warn_missing_images)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--task", required=True)
-parser.add_argument("--mode", default="multi_room", choices=["multi_room", "single_room"])
 parser.add_argument("--gpt-version", default="gpt-4o")
 parser.add_argument("--temperature", type=float, default=0.5)
 parser.add_argument("--run", type=int, default=1)
@@ -39,17 +37,16 @@ if args.task not in data["tasks"]:
     raise SystemExit(f"알 수 없는 task: {args.task}")
 
 task_text = data["tasks"][args.task]["task"]
-agents = build_agent_inputs(args.task, data, mode=args.mode, n_robots=args.n_robots)
+agents = build_agent_inputs(args.task, data, n_robots=args.n_robots)
 
 CENTRAL_PROMPT = """You are a central planner that controls a team of robots in a home.
-You see the observations of ALL robots and decide everything yourself: which robot does what, when,
-and how the robots work together.
+You see the observations of ALL robots and decide which robot does what and when.
 
 ## Task
 {task_text}
 
 ## Robots
-Each line is: robot | room | MOBILE (can move between rooms) or FIXED (fixed in place, cannot leave its spot) | capability
+Each line is: robot | room | MOBILE or FIXED | capability
 {robots}
 
 ## Observations
@@ -76,7 +73,7 @@ for label, info in agents.items():
         content.append({"type": "text", "text": f"Images from {label} ({info['room_type'].replace('_', ' ')}):"})
         content += parts
 
-print(f"📋 Task: {args.task}  (robots: {len(agents)}, mode: {args.mode}, model: {args.gpt_version})")
+print(f"📋 Task: {args.task}  (robots: {len(agents)}, model: {args.gpt_version})")
 missing = warn_missing_images(agents)
 
 if args.dry_run:
@@ -102,20 +99,17 @@ wall_time = time.time() - _t0
 log_usage("central", args.task, response)
 
 raw_plan = (response.choices[0].message.content or "").strip()
-joint_plan, steps = normalize(raw_plan)
-if not steps:
-    print("  ⚠️  출력에서 [t=...] / 태그 형식의 줄을 하나도 읽지 못해 원문을 그대로 저장합니다.")
+joint_plan = raw_plan
 
 print("\n✅ 완료\n")
 print(joint_plan)
 
 usage = response.usage
 result_record = {
-    "task_n": args.task, "method": "central", "mode": args.mode,
+    "task_n": args.task, "method": "central", "mode": "multi_room",
     "task_text": task_text,
     "joint_plan_text": joint_plan,
     "raw_llm_output": raw_plan,
-    "parsed_steps": steps,
     "settings": {"model": args.gpt_version, "temperature": args.temperature, "image_detail": "low"},
     "missing_images": missing,
     "metrics": {"wall_time_sec": wall_time,
