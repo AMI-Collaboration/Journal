@@ -1,0 +1,63 @@
+{
+ "abstract|2|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_smart_llm"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals such as checking the bathroom for safety and bringing post-bath clothing. However, the warm drink is never fully prepared or delivered to the bathroom, the bathtub is not filled with water, and the deadline is slightly missed (ends at t=5, which is 6 minutes).",
+    "GF_reason": "Most actions are physically feasible and align with the environment. There is a minor contextual error where R1 asks R2 to bring the mug to the kitchen when both the mug and R2 are already in the kitchen, and placing a towel inside the bathtub is contextually unusual but physically possible.",
+    "SC_reason": "The sequence of actions is generally logical and consistent. However, there is an incomplete state progression for the drink preparation, as R1 boils the kettle but never pours the water or finishes making the drink.",
+    "CQ_reason": "There is some collaboration, such as R3 asking R4 to bring the clothes, which is effective. However, the collaboration between R1 and R2 is redundant, and there is a major omission in collaboration since no robot is assigned to deliver the drink to the bathroom."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to achieve most of the main goals within the 5-minute deadline. The drink is not delivered, and the plan takes 8 minutes to complete. There are also highly redundant actions, such as multiple robots checking for safety.",
+    "GF_reason": "There are multiple environmental errors. R4 attempts to get a towel from the bedroom (it is in the bathroom), R2 looks for a towel in the living room, and R3 tries to place a bathrobe that is not in the bathroom.",
+    "SC_reason": "The sequence of actions lacks consistency. R1 heats an empty mug in the microwave and waits, while R4's movements are highly erratic, bouncing between the bathroom, bedroom, and kitchen without a logical flow.",
+    "CQ_reason": "Collaboration is very poor. There is severe role duplication (R2, R3, and R4 all check the bathroom for safety), and conflicting actions occur when both R3 and R4 go to the kitchen to ask R1 for the drink at the same time."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan successfully prepares the bath, checks for safety, and gathers after-bath items. However, the warm drink is prepared but never delivered to the bathroom, and the plan misses the 5-minute deadline (takes 7 minutes).",
+    "GF_reason": "The plan includes several hallucinated objects, such as 'slippers' and 'floor mat'. Additionally, R4 attempts to pick up the towel while in the bedroom, even though the towel is located in the bathroom.",
+    "SC_reason": "The sequence is mostly reasonable, but R4 picks up multiple items from different rooms (towel, bathrobe, slippers) without explicit navigation steps between those rooms, leading to some state ambiguity.",
+    "CQ_reason": "The robots execute tasks in parallel, which shows some efficiency. However, there is a critical lack of collaboration regarding the warm drink, as R1 prepares it but no mobile robot is assigned to deliver it to the bathroom."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 2,
+    "TF_reason": "The plan attempts all goals: safety is checked, the bath is filled, and clothes are brought. However, the preparation of the warm drink completely fails due to logical errors, and the plan slightly misses the deadline.",
+    "GF_reason": "There is a major physically infeasible action: R1 (who cannot navigate) pours boiled water into the mug and prepares a teabag for it while the mug is already in the bathroom with R2. It also hallucinates a towel in the bedroom.",
+    "SC_reason": "The action sequence and state changes are completely broken. R2 takes the mug to the bathroom at t=2, but R1 continues to act on the mug (pouring water, adding a teabag) in the kitchen at t=3 and t=4.",
+    "CQ_reason": "Collaboration is attempted but fails due to severe timing and state mismatches. R2 takes the mug from R1 before the drink is actually prepared, breaking the dependency and rendering the joint task impossible."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the main goals. The drink is never delivered, the bathtub is not filled with water, and the plan drastically misses the 5-minute deadline, taking 23 minutes to complete.",
+    "GF_reason": "Most actions are physically possible, though some are contextually nonsensical, such as R1 putting the mug inside the kettle and R3 putting the towel inside the bathtub.",
+    "SC_reason": "The sequence is highly repetitive and inconsistent. The plan repeats the exact same sequence of actions from t=15 onwards, and R1 picks up the mug twice without ever putting it down.",
+    "CQ_reason": "There is absolutely no collaboration between the robots. They perform isolated, repetitive actions, and R1's preparation of the drink is completely disconnected from the other robots, meaning it is never delivered."
+   }
+  }
+ }
+}
