@@ -1,0 +1,83 @@
+{
+  "method": "lamma_p",
+  "task_n": "task3_abstract",
+  "raw_result": {
+    "task_n": "task3_abstract",
+    "method": "lamma_p",
+    "task_text": "I have a video call in 5 minutes but I am not ready and the room is dark. The desk area and background need to look clean and presentable, and bring me something to drink.",
+    "input_file": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task3_abstract_n2_run2.json",
+    "log_folder": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/LaMMA-P/logs/I_have_a_video_call_in_5_minutes_but_I_am_not_ready_and_the_room_is_dark._The_desk_area_and_background_need_to_look_clean_and_presentable,_and_bring_me_something_to_drink._plans_12-22-2026-13-06-06",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 77.32669186592102,
+      "prompt_tokens": 34507,
+      "completion_tokens": 4488,
+      "llm_calls": 11,
+      "llm_calls_with_images": 6,
+      "convert_wall_time_sec": 1.2538652420043945,
+      "convert_prompt_tokens": 241,
+      "convert_completion_tokens": 35,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I have a video call in 5 minutes but I am not ready and the room is dark. The desk area and background need to look clean and presentable, and bring me something to drink.\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pot (in Cabinet)', 'Egg (in Fridge)', 'Lettuce (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To address the task of preparing for a video call, we need to focus on cleaning the room, ensuring proper lighting, and providing a drink. Here's a breakdown of the tasks and subtasks:\n\n### Task Description\n- **Clean and present the room for a video call.**\n- **Ensure proper lighting.**\n- **Bring something to drink.**\n\n### General Task Decomposition\n\n#### Independent Subtasks\n1. **Clean the Desk Area and Background** (Robot 2)\n   - **Skills Required**: GoToObject, CleanObject\n   - **Objective**: Ensure the desk area and background are tidy for the video call.\n\n2. **Turn on the Lights** (Robot 2)\n   - **Skills Required**: GoToObject, SwitchOn\n   - **Objective**: Ensure sufficient lighting for the video call.\n\n3. **Prepare and Bring a Drink** (Robot 1)\n   - **Skills Required**: GoToObject, PickupObject, PutObject\n   - **Objective**: Bring a drink to the user.\n\n### Detailed Task Execution\n\n#### Subtask 1: Clean the Desk Area and Background\n- **GoToObject**: Robot 2 goes to the desk area.\n  - **Parameters**: `?robot2`, `?desk`\n  - **Preconditions**: `(not (inaction ?robot2))`\n  - **Effects**: `(at ?robot2 ?desk)`, `(not (inaction ?robot2))`\n\n- **CleanObject**: Robot 2 cleans the desk.\n  - **Parameters**: `?robot2`, `?desk`\n  - **Preconditions**: `(at ?robot2 ?desk)`, `(not (inaction ?robot2))`\n  - **Effects**: `(cleaned ?robot2 ?desk)`, `(not (inaction ?robot2))`\n\n#### Subtask 2: Turn on the Lights\n- **GoToObject**: Robot 2 goes to the light switch.\n  - **Parameters**: `?robot2`, `?light-switch`\n  - **Preconditions**: `(not (inaction ?robot2))`\n  - **Effects**: `(at ?robot2 ?light-switch)`, `(not (inaction ?robot2))`\n\n- **SwitchOn**: Robot 2 turns on the light.\n  - **Parameters**: `?robot2`, `?light`\n  - **Preconditions**: `(at ?robot2 ?light-switch)`, `(not (inaction ?robot2))`\n  - **Effects**: `(switch-on ?robot2 ?light)`, `(not (inaction ?robot2))`\n\n#### Subtask 3: Prepare and Bring a Drink\n- **GoToObject**: Robot 1 goes to the drink location.\n  - **Parameters**: `?robot1`, `?drink`\n  - **Preconditions**: `(not (inaction ?robot1))`\n  - **Effects**: `(at ?robot1 ?drink)`, `(not (inaction ?robot1))`\n\n- **PickupObject**: Robot 1 picks up the drink.\n  - **Parameters**: `?robot1`, `?drink`, `?location`\n  - **Preconditions**: `(at-location ?drink ?location)`, `(at ?robot1 ?location)`, `(not (inaction ?robot1))`\n  - **Effects**: `(holding ?robot1 ?drink)`, `(not (inaction ?robot1))`\n\n- **GoToObject**: Robot 1 goes to the delivery location.\n  - **Parameters**: `?robot1`, `?delivery-location`\n  - **Preconditions**: `(not (inaction ?robot1))`\n  - **Effects**: `(at ?robot1 ?delivery-location)`, `(not (inaction ?robot1))`\n\n- **PutObject**: Robot 1 places the drink at the delivery location.\n  - **Parameters**: `?robot1`, `?drink`, `?delivery-location`\n  - **Preconditions**: `(holding ?robot1 ?drink)`, `(at ?robot1 ?delivery-location)`, `(not (inaction ?robot1))`\n  - **Effects**: `(at-location ?drink ?delivery-location)`, `(not (holding ?robot1 ?drink))`, `(not (inaction ?robot1))`\n\n### Conclusion\nBy following these steps, the room will be clean, well-lit, and a drink will be ready for the video call.",
+    "allocated_plan_py": "To address the task of preparing for a video call, we need to allocate tasks based on the skills and mobility of the robots.\n\n### Task Allocation\n\n#### Subtask 1: Clean the Desk Area and Background\n- **Assigned to**: Robot 2 (Mobile)\n- **Reasoning**: Robot 2 is mobile and located in the bedroom where the desk area is. It has the necessary skills to clean.\n\n#### Subtask 2: Turn on the Lights\n- **Assigned to**: Robot 2 (Mobile)\n- **Reasoning**: Robot 2 can move to different locations within its room and has the skill `SwitchOn` to turn on lights.\n\n#### Subtask 3: Prepare and Bring a Drink\n- **Assigned to**: Robot 1 (Fixed in Kitchen)\n- **Reasoning**: Although robot 1 is not mobile, it can prepare a drink using visible objects like mugs or cups. It has all necessary skills (`GoToObject`, `PickupObject`, `PutObject`) for this task.\n\n### Task Execution Plan\n\n1. **Robot 2**\n   - Clean Desk Area:\n     - Use `GoToObject` and `CleanObject` skills.\n   - Turn on Lights:\n     - Use `GoToObject` and `SwitchOn` skills.\n   \n2. **Robot 1**\n   - Prepare Drink:\n     - Use visible objects like mugs or cups.\n     - Use `PickupObject`, then use `PutObject`.\n\n### Conclusion\nThis allocation uses each robot's capabilities effectively, ensuring tasks are completed efficiently without requiring additional resources or movement beyond their current abilities.",
+    "combined_plan_py": "To address the task of preparing for a video call with the given subtasks and robot assignments, we need to convert the plan into a PDDL plan using timed durative actions. This format will allow us to specify actions that can occur in parallel and correct any variable naming inconsistencies.\n\n### Merged Subtasks in Timed Durative Actions Format\n\n```pddl\n; PDDL Plan for Preparing for a Video Call\n\n0.0: (start-clean-desk-area-and-background ?robot2 ?desk)\n  :duration (time-to-go-and-clean ?robot2 ?desk)\n  :parameters (?robot2 - Robot ?desk - Location)\n  :precondition (and (not (inaction ?robot2)))\n  :effect (and (cleaned ?robot2 ?desk) (not (inaction ?robot2)))\n\n0.0: (start-turn-on-lights ?robot2 ?light-switch ?light)\n  :duration (time-to-go-and-switch-on ?robot2 ?light-switch)\n  :parameters (?robot2 - Robot ?light-switch - Location ?light - Light)\n  :precondition (and (not (inaction ?robot2)))\n  :effect (and (switch-on ?robot2 ?light) (not (inaction ?robot2)))\n\n0.0: (start-prepare-and-bring-drink ?robot1 ?drink ?location ?delivery-location)\n  :duration (time-to-go-pickup-and-deliver ?robot1 ?drink ?location ?delivery-location)\n  :parameters (?robot1 - Robot ?drink - Drink ?location - Location ?delivery-location - Location)\n  :precondition (and (at-location ?drink ?location) (not (inaction ?robot1)))\n  :effect (and (at-location ?drink ?delivery-location) (not (holding ?robot1 ?drink)) (not (inaction ?robot1)))\n\n; Note: The durations (time-to-go-and-clean, time-to-go-and-switch-on, time-to-go-pickup-and-deliver)\n; should be defined based on the specific environment and robot capabilities.\n\n```\n\n### Explanation\n\n- **Parallel Execution**: All subtasks are initiated at time `0.0`, indicating they can start simultaneously.\n- **Durative Actions**: Each action is defined with a duration, representing the time taken to complete the task. This duration should be specified based on the environment and capabilities of the robots.\n- **Parameters and Preconditions**: Ensure that the robots are not in action before starting, and for the drink preparation, the drink must be at the specified location.\n- **Effects**: Describe the outcomes of the actions, such as the desk being cleaned, the lights being switched on, and the drink being placed at the delivery location.\n\nThis PDDL plan format allows for a clear representation of tasks that can be executed in parallel, optimizing the preparation process for the video call.",
+    "code_planpddl_py": "To correct the PDDL plan by replacing `variablelocation` with the actual variable itself, here is the updated plan:\n\n```pddl\n; Corrected PDDL Plan for Preparing for a Video Call\n\n0.0: (start-clean-desk-area-and-background robot2 desk)\n  :duration (time-to-go-and-clean robot2 desk)\n  :parameters (robot2 - Robot desk - Location)\n  :precondition (and (not (inaction robot2)))\n  :effect (and (cleaned robot2 desk) (not (inaction robot2)))\n\n0.0: (start-turn-on-lights robot2 light-switch light)\n  :duration (time-to-go-and-switch-on robot2 light-switch)\n  :parameters (robot2 - Robot light-switch - Location light - Light)\n  :precondition (and (not (inaction robot2)))\n  :effect (and (switch-on robot2 light) (not (inaction robot2)))\n\n0.0: (start-prepare-and-bring-drink robot1 drink location delivery-location)\n  :duration (time-to-go-pickup-and-deliver robot1 drink location delivery-location)\n  :parameters (robot1 - Robot drink - Drink location - Location delivery-location - Location)\n  :precondition (and (at-location drink location) (not (inaction robot1)))\n  :effect (and (at-location drink delivery-location) (not (holding robot1 drink)) (not (inaction robot1)))\n```\n\n### Explanation\n\n- **Variable Replacement**: Each `variablelocation` has been replaced with the actual variable name.\n- **Consistency**: Ensures that variable names are consistent throughout the plan, improving clarity and correctness.",
+    "validated_plan_py": "The problem file needs to be validated against the domain definition to ensure that all preconditions are correctly listed and that the syntax is correct. Let's go through the problem file:\n\n1. **Objects**: The objects `robot1`, `drink`, `counterTop`, and `deliveryLocation` are all defined in the problem file and are consistent with the types defined in the domain (`robot` and `object`).\n\n2. **Initial State**: \n   - `(at robot1 counterTop)` is valid as it matches the predicate `(at ?robot ?object)`.\n   - `(at-location drink counterTop)` is valid as it matches the predicate `(at-location ?object ?location)`.\n   - `(inaction robot1)` is valid as it matches the predicate `(inaction ?robot)`. However, note that inaction should be set to false initially, as actions require it not to be true.\n\n3. **Goal State**:\n   - The goal `(at-location drink deliveryLocation)` is valid as it matches the predicate `(at-location ?object ?location)`.\n\n4. **Syntax and Parentheses**: The structure of parentheses and syntax appears correct.\n\nHere's a validated version of your problem file with a correction on the initial state regarding inaction:\n\n```lisp\n(define (problem prepare_and_bring_drink_problem)\n  (:domain robot1)\n  (:objects\n    robot1 - robot\n    drink - object\n    counterTop - object\n    deliveryLocation - object\n  )\n  (:init\n    (at robot1 counterTop)\n    (at-location drink counterTop)\n    ; Note that inaction should not be true initially for actions to occur.\n    ; Therefore, we remove (inaction robot1) from here.\n  )\n  (:goal\n    (and\n      (at-location drink deliveryLocation)\n    )\n  )\n)\n```\n\nThis corrected version assumes that you want your robot to start being able to perform actions immediately, which means it should not start in an \"inaction\" state unless specifically required by your scenario logic. Adjust this based on your specific scenario requirements if necessary.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Prepare and bring the drink.\n- R2: Clean the desk area and background.\n\n[t=1]\n- R2: Turn on the lights.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Clean the desk area and background.",
+        "source": "(start-clean-desk-area-and-background robot2 desk)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Turn on the lights.",
+        "source": "(start-turn-on-lights robot2 light-switch light)"
+      },
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Prepare and bring the drink.",
+        "source": "(start-prepare-and-bring-drink robot1 drink location delivery-location)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(start-clean-desk-area-and-background robot2 desk)"
+        },
+        {
+          "id": 2,
+          "raw": "(start-turn-on-lights robot2 light-switch light)"
+        },
+        {
+          "id": 3,
+          "raw": "(start-prepare-and-bring-drink robot1 drink location delivery-location)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Clean the desk area and background.\", \"2\": \"Turn on the lights.\", \"3\": \"Prepare and bring the drink.\"}}"
+      ],
+      "n_actions": 3,
+      "n_steps": 3
+    }
+  },
+  "llm_judge": null
+}

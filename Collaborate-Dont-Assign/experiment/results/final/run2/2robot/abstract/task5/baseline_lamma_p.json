@@ -1,0 +1,182 @@
+{
+  "method": "lamma_p",
+  "task_n": "task5_abstract",
+  "raw_result": {
+    "task_n": "task5_abstract",
+    "method": "lamma_p",
+    "task_text": "I am watching a movie in 10 minutes. The TV is off. Make the living room cozy and dim, and have some snacks and drinks ready.",
+    "input_file": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task5_abstract_n2_run2.json",
+    "log_folder": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/LaMMA-P/logs/I_am_watching_a_movie_in_10_minutes._The_TV_is_off._Make_the_living_room_cozy_and_dim,_and_have_some_snacks_and_drinks_ready._plans_12-22-2026-13-34-34",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 58.55523490905762,
+      "prompt_tokens": 26331,
+      "completion_tokens": 4425,
+      "llm_calls": 8,
+      "llm_calls_with_images": 4,
+      "convert_wall_time_sec": 1.3619236946105957,
+      "convert_prompt_tokens": 327,
+      "convert_completion_tokens": 129,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am watching a movie in 10 minutes. The TV is off. Make the living room cozy and dim, and have some snacks and drinks ready.\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Tomato (in Fridge)', 'DishSponge (in SinkBasin)', 'Lettuce (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 1\nTotalsubtask = 1",
+    "decomposed_plan_py": "To accomplish the task of making the living room cozy and dim, and having snacks and drinks ready, we can decompose the task into subtasks that can be executed in parallel where possible. Here's a breakdown:\n\n### SubTask 1: Dim the Lights and Turn On the TV\n- **Skills Required:** GoToObject, SwitchOn, SwitchOff\n\n1. **GoToObject:** Robot2 goes to the light switch.\n   - **Parameters:** `?robot2`, `?lightSwitch`\n   - **Preconditions:** `(not (inaction ?robot2))`\n   - **Effects:** `(at ?robot2 ?lightSwitch)`, `(not (inaction ?robot2))`\n\n2. **SwitchOff:** Robot2 dims the lights.\n   - **Parameters:** `?robot2`, `?lightSwitch`\n   - **Preconditions:** `(at ?robot2 ?lightSwitch)`, `(not (inaction ?robot2))`\n   - **Effects:** `(switch-off ?robot2 ?lightSwitch)`, `(not (inaction ?robot2))`\n\n3. **GoToObject:** Robot2 goes to the TV.\n   - **Parameters:** `?robot2`, `?tv`\n   - **Preconditions:** `(not (inaction ?robot2))`\n   - **Effects:** `(at ?robot2 ?tv)`, `(not (inaction ?robot2))`\n\n4. **SwitchOn:** Robot2 turns on the TV.\n   - **Parameters:** `?robot2`, `?tv`\n   - **Preconditions:** `(at ?robot2 ?tv)`, `(not (inaction ?robot2))`\n   - **Effects:** `(switch-on ?robot2 ?tv)`, `(not (inaction ?robot2))`\n\n### SubTask 2: Prepare Snacks and Drinks\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n1. **Robot1:** Prepares snacks and drinks in the kitchen.\n\n   - **GoToObject:** Robot1 goes to the snack location (e.g., counter).\n     - **Parameters:** `?robot1`, `?snack`\n     - **Preconditions:** `(not (inaction ?robot1))`\n     - **Effects:** `(at ?robot1 ?snack)`, `(not (inaction ?robot1))`\n\n   - **PickupObject:** Robot1 picks up the snack.\n     - **Parameters:** `?robot1`, `?snack`, `?location`\n     - **Preconditions:** `(at-location ?snack ?location)`, `(at ?robot1 ?location)`, `(not (inaction ?robot1))`\n     - **Effects:** `(holding ?robot1 ?snack)`, `(not (inaction ?robot1))`\n\n   - **GoToObject:** Robot1 goes to the drink location (e.g., fridge).\n     - **Parameters:** `?robot1`, `?drink`\n     - **Preconditions:** `(not (inaction ?robot1))`\n     - **Effects:** `(at ?robot1 ?drink)`, `(not (inaction ?robot1))`\n\n   - **PickupObject:** Robot1 picks up the drink.\n     - **Parameters:** `?robot1`, `?drink`, `?location`\n     - **Preconditions:** `(at-location ?drink ?location)`, `(at ?robot1 ?location)`, `(not (inaction ?robot1))`\n     - **Effects:** `(holding ?robot1 ?drink)`, `(not (inaction ?robot1))`\n\n2. **Robot2:** Places snacks and drinks in the living room.\n\n   - **GoToObject:** Robot2 goes to the table in the living room.\n     - **Parameters:** `?robot2`, `?table`\n     - **Preconditions:** `(not (inaction ?robot2))`\n     - **Effects:** `(at ?robot2 ?table)`, `(not (inaction ?robot2))`\n\n   - **PutObject:** Robot2 places the snacks and drinks on the table.\n     - **Parameters:** `?robot2`, `?snack`, `?drink`, `?table`\n     - **Preconditions:** `(holding ?robot2 ?snack)`, `(holding ?robot2 ?drink)`, `(at ?robot2 ?table)`, `(not (inaction ?robot2))`\n     - **Effects:** `(at-location ?snack ?table)`, `(at-location ?drink ?table)`, `(not (holding ?robot2 ?snack))`, `(not (holding ?robot2 ?drink))`, `(not (inaction ?robot2))`\n\n### Task Completion\nBy executing these subtasks, the living room will be cozy and dim, with snacks and drinks ready for the movie.",
+    "allocated_plan_py": "### Task Allocation Solution\n\nGiven the task of making the living room cozy and dim, with snacks and drinks ready, we have two robots available: Robot1 (fixed in the kitchen) and Robot2 (mobile in the living room). Here's how we can allocate tasks:\n\n### SubTask 1: Dim the Lights and Turn On the TV\n- **Assigned to Robot2**\n- **Skills Required:** GoToObject, SwitchOn, SwitchOff\n\n**Steps:**\n1. **Dim the Lights:**\n   - **GoToObject:** Robot2 goes to the light switch.\n   - **SwitchOff:** Robot2 dims or turns off unnecessary lights.\n\n2. **Turn On the TV:**\n   - **GoToObject:** Robot2 goes to the TV.\n   - **SwitchOn:** Robot2 turns on the TV.\n\n### SubTask 2: Prepare Snacks and Drinks\n- **Assigned to both Robots**\n\n**Robot1 Tasks (Kitchen):**\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n**Steps for Snacks and Drinks Preparation:**\n1. Prepare visible items on counters:\n   - Pick up visible snacks/drinks.\n   - Place them in a suitable container for transport.\n\n**Robot2 Tasks (Living Room):**\n- Waits for snacks/drinks from Robot1.\n\n### Execution Plan\n1. Both subtasks can be initiated simultaneously:\n   - Robot2 starts dimming lights and turning on TV.\n   - Robot1 starts preparing snacks and drinks.\n\n2. Once preparation is done:\n   - If needed, transfer prepared items from kitchen to living room using a hypothetical handover or by moving them when feasible within constraints of being fixed in one spot.\n\n3. Place snacks/drinks on a table in the living room using either robot if possible.\n\nBy following this plan, both robots utilize their skills effectively while adhering to their mobility constraints.",
+    "combined_plan_py": "To correct the subplans and merge the subtasks using timed durative actions in PDDL format, we need to ensure that the tasks are correctly sequenced and parallelized where possible. Here's the revised and merged plan:\n\n```pddl\n; Timed Durative Actions Plan for Making the Living Room Cozy\n\n; Time 0.0: Robot2 Dims the Lights\n0.0: (go-to-object robot2 lightSwitch)\n0.1: (switch-off robot2 lightSwitch)\n\n; Time 0.0: Robot1 Prepares Snacks\n0.0: (go-to-object robot1 snackLocation)\n0.1: (pickup-object robot1 snack snackLocation)\n\n; Time 1.0: Robot2 Turns On the TV (after dimming the lights)\n1.0: (go-to-object robot2 tv)\n1.1: (switch-on robot2 tv)\n\n; Time 1.0: Robot1 Prepares Drinks (in parallel with Robot2 turning on the TV)\n1.0: (go-to-object robot1 drinkLocation)\n1.1: (pickup-object robot1 drink drinkLocation)\n\n; Time 2.0: Robot1 and Robot2 Place Items on the Living Room Table\n2.0: (go-to-object robot1 livingRoomTable)\n2.0: (go-to-object robot2 livingRoomTable)\n2.1: (put-object robot1 snack livingRoomTable)\n2.1: (put-object robot1 drink livingRoomTable)\n\n; This plan ensures that the tasks are executed in parallel where possible, optimizing the time to create a cozy and ready environment for the movie.\n```\n\n### Explanation:\n\n- **Parallel Execution:** The tasks are organized so that Robot1 and Robot2 can operate simultaneously when possible. For example, Robot1 prepares snacks and drinks while Robot2 dims the lights and turns on the TV.\n- **Corrected Locations:** The variable names are corrected to reflect their specific locations (e.g., `snackLocation`, `drinkLocation`, `livingRoomTable`).\n- **Timed Durative Actions:** The plan is structured with specific times for each action to indicate when they start, allowing for parallel execution where feasible.\n- **Sequential Dependencies:** Actions that must follow others, such as turning on the TV after dimming the lights, are correctly sequenced.\n\nThis plan should efficiently achieve the goal of making the living room cozy with snacks and drinks ready.",
+    "code_planpddl_py": "Certainly! Here's the revised PDDL plan with corrected variable names and locations:\n\n```pddl\n; Timed Durative Actions Plan for Making the Living Room Cozy\n\n; Time 0.0: Robot2 Dims the Lights\n0.0: (go-to-object robot2 lightSwitch)\n0.1: (switch-off robot2 lightSwitch)\n\n; Time 0.0: Robot1 Prepares Snacks\n0.0: (go-to-object robot1 kitchenCounter)\n0.1: (pickup-object robot1 snack kitchenCounter)\n\n; Time 1.0: Robot2 Turns On the TV (after dimming the lights)\n1.0: (go-to-object robot2 tv)\n1.1: (switch-on robot2 tv)\n\n; Time 1.0: Robot1 Prepares Drinks (in parallel with Robot2 turning on the TV)\n1.0: (go-to-object robot1 kitchenCounter)\n1.1: (pickup-object robot1 drink kitchenCounter)\n\n; Time 2.0: Robot1 and Robot2 Place Items on the Living Room Table\n2.0: (go-to-object robot1 livingRoomTable)\n2.0: (go-to-object robot2 livingRoomTable)\n2.1: (put-object robot1 snack livingRoomTable)\n2.1: (put-object robot1 drink livingRoomTable)\n\n; This plan ensures that the tasks are executed in parallel where possible, optimizing the time to create a cozy and ready environment for the movie.\n```\n\n### Explanation:\n\n- **Corrected Locations and Variables:** The plan now uses specific location names such as `kitchenCounter` and `livingRoomTable`.\n- **Parallel Execution:** The plan allows for actions to occur simultaneously when possible, increasing efficiency.\n- **Timed Durative Actions:** Specific start times are indicated for each action to ensure proper sequencing and parallel execution.",
+    "validated_plan_py": "The problem file you provided appears to be mostly correct in terms of syntax and structure. However, there are a few things to consider regarding preconditions and the domain definition:\n\n1. **Precondition Consistency**: Ensure that all objects mentioned in preconditions have corresponding initial conditions in the `:init` section of the problem file.\n2. **Parenthesis and Syntax**: The structure and syntax seem correct, but it's always good to double-check for any missing or extra parentheses.\n\nLet's review the problem file with these considerations:\n\n```lisp\n(define (problem home_automation_problem)\n  (:domain robot2)\n  (:objects\n    robot1 - robot\n    robot2 - robot\n    lightSwitch - object\n    tv - object\n    snacks - object\n    drinks - object\n    kitchenCounter - object\n    livingRoomTable - object\n  )\n  (:init\n    (at robot1 kitchenCounter)\n    (at robot2 livingRoomTable)\n    (at-location lightSwitch livingRoomTable)\n    (at-location tv livingRoomTable)\n    (at-location snacks kitchenCounter)\n    (at-location drinks kitchenCounter)\n    (switch-off robot2 lightSwitch) ; Initial state for lightSwitch is off.\n    (switch-off robot2 tv) ; Initial state for tv is off.\n  )\n  (:goal\n    (and\n      (switch-off robot2 lightSwitch) ; Goal state for lightSwitch remains off.\n      (switch-on robot2 tv) ; Goal state for tv is on.\n      (at-location snacks livingRoomTable) ; Snacks should be moved to livingRoomTable.\n      (at-location drinks livingRoomTable) ; Drinks should be moved to livingRoomTable.\n    )\n  )\n)\n```\n\n### Validation Points:\n- **Objects**: All objects used in actions (`lightSwitch`, `tv`, `snacks`, `drinks`, `kitchenCounter`, `livingRoomTable`) are defined in the `:objects` section.\n- **Initial Conditions**: The initial conditions include locations for all objects that are involved in preconditions (`snacks` and `drinks` at `kitchenCounter`, `lightSwitch` and `tv` at `livingRoomTable`). The initial states of the switches are also defined.\n- **Goal Conditions**: The goal conditions are consistent with what can be achieved using available actions.\n\nIn conclusion, the problem file aligns well with the domain definition, and there don't appear to be any syntax errors or missing components based on your description.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the kitchen counter.\n- R2: Go to the light switch.\n\n[t=1]\n- R1: Pick up the snack.\n- R2: Switch off the light switch.\n\n[t=2]\n- R1: Go to the kitchen counter.\n- R2: Go to the TV.\n\n[t=3]\n- R1: Pick up the drink.\n- R2: Switch on the TV.\n\n[t=4]\n- R1: Go to the living room table.\n- R2: Go to the living room table.\n\n[t=5]\n- R1: Put the snack on the living room table.\n\n[t=6]\n- R1: Put the drink on the living room table.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the light switch.",
+        "source": "(go-to-object robot2 lightSwitch)"
+      },
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the kitchen counter.",
+        "source": "(go-to-object robot1 kitchenCounter)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch off the light switch.",
+        "source": "(switch-off robot2 lightSwitch)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the snack.",
+        "source": "(pickup-object robot1 snack kitchenCounter)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the TV.",
+        "source": "(go-to-object robot2 tv)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the kitchen counter.",
+        "source": "(go-to-object robot1 kitchenCounter)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the TV.",
+        "source": "(switch-on robot2 tv)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the drink.",
+        "source": "(pickup-object robot1 drink kitchenCounter)"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the living room table.",
+        "source": "(go-to-object robot1 livingRoomTable)"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the living room table.",
+        "source": "(go-to-object robot2 livingRoomTable)"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the snack on the living room table.",
+        "source": "(put-object robot1 snack livingRoomTable)"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the drink on the living room table.",
+        "source": "(put-object robot1 drink livingRoomTable)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(go-to-object robot2 lightSwitch)"
+        },
+        {
+          "id": 2,
+          "raw": "(go-to-object robot1 kitchenCounter)"
+        },
+        {
+          "id": 3,
+          "raw": "(switch-off robot2 lightSwitch)"
+        },
+        {
+          "id": 4,
+          "raw": "(pickup-object robot1 snack kitchenCounter)"
+        },
+        {
+          "id": 5,
+          "raw": "(go-to-object robot2 tv)"
+        },
+        {
+          "id": 6,
+          "raw": "(go-to-object robot1 kitchenCounter)"
+        },
+        {
+          "id": 7,
+          "raw": "(switch-on robot2 tv)"
+        },
+        {
+          "id": 8,
+          "raw": "(pickup-object robot1 drink kitchenCounter)"
+        },
+        {
+          "id": 9,
+          "raw": "(go-to-object robot1 livingRoomTable)"
+        },
+        {
+          "id": 10,
+          "raw": "(go-to-object robot2 livingRoomTable)"
+        },
+        {
+          "id": 11,
+          "raw": "(put-object robot1 snack livingRoomTable)"
+        },
+        {
+          "id": 12,
+          "raw": "(put-object robot1 drink livingRoomTable)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the light switch.\", \"2\": \"Go to the kitchen counter.\", \"3\": \"Switch off the light switch.\", \"4\": \"Pick up the snack.\", \"5\": \"Go to the TV.\", \"6\": \"Go to the kitchen counter.\", \"7\": \"Switch on the TV.\", \"8\": \"Pick up the drink.\", \"9\": \"Go to the living room table.\", \"10\": \"Go to the living room table.\", \"11\": \"Put the snack on the living room table.\", \"12\": \"Put the drink on the living room table.\"}}"
+      ],
+      "n_actions": 12,
+      "n_steps": 12
+    }
+  },
+  "llm_judge": null
+}

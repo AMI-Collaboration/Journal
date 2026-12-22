@@ -1,0 +1,187 @@
+{
+  "method": "smart_llm",
+  "task_n": "task5_abstract",
+  "raw_result": {
+    "task_n": "task5_abstract",
+    "method": "smart_llm",
+    "task_text": "I am watching a movie in 10 minutes. The TV is off. Make the living room cozy and dim, and have some snacks and drinks ready.",
+    "input_file": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task5_abstract_n2_run2.json",
+    "log_folder": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task5_abstract_12-22-2026-13-41-23-725986",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 22.011223077774048,
+      "prompt_tokens": 16604,
+      "completion_tokens": 1560,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 2.1413440704345703,
+      "convert_prompt_tokens": 1198,
+      "convert_completion_tokens": 207,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am watching a movie in 10 minutes. The TV is off. Make the living room cozy and dim, and have some snacks and drinks ready.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Tomato (in Fridge)', 'DishSponge (in SinkBasin)', 'Lettuce (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}]",
+    "decomposed_plan_py": "To make the living room cozy and dim, and have snacks and drinks ready, we can break down the task into subtasks for each robot based on their locations and capabilities.\n\n### Task Decomposition\n\n#### Robot 1 (Kitchen):\n- **SubTask 1:** Prepare Snacks and Drinks\n  - Skills: `GoToObject`, `PickupObject`, `PutObject`\n  \n#### Robot 2 (Living Room):\n- **SubTask 2:** Make the Living Room Cozy and Dim\n  - Skills: `GoToObject`, `SwitchOn`, `SwitchOff`\n\n### Code\n\n```python\ndef prepare_snacks_and_drinks():\n    # Robot 1: Prepare Snacks and Drinks\n    # 1: Go to the Countertop.\n    GoToObject('Countertop')\n    # 2: Pick up Snacks (e.g., Bread).\n    PickupObject('Bread')\n    # 3: Go to the DiningTable.\n    GoToObject('DiningTable')\n    # 4: Put Snacks on the DiningTable.\n    PutObject('Bread', 'DiningTable')\n    # 5: Go to the Countertop for Drinks.\n    GoToObject('Countertop')\n    # 6: Pick up a Drink (e.g., Mug).\n    PickupObject('Mug')\n    # 7: Go to the DiningTable.\n    GoToObject('DiningTable')\n    # 8: Put Drink on the DiningTable.\n    PutObject('Mug', 'DiningTable')\n\ndef make_living_room_cozy():\n    # Robot 2: Make the Living Room Cozy and Dim\n    # 1: Go to the Lamp.\n    GoToObject('Lamp')\n    # 2: Switch on the Lamp for dim lighting.\n    SwitchOn('Lamp')\n    # 3: Go to the TV.\n    GoToObject('TV')\n    # 4: Switch on the TV.\n    SwitchOn('TV')\n\n# Execute tasks in parallel\ntask1_thread = threading.Thread(target=prepare_snacks_and_drinks)\ntask2_thread = threading.Thread(target=make_living_room_cozy)\n\n# Start executing both tasks\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to complete\ntask1_thread.join()\ntask2_thread.join()\n\n# Task is done: The living room is cozy and dim, with snacks and drinks ready.\n```\n\nThis setup ensures that both robots work in parallel to achieve the desired cozy atmosphere and have snacks and drinks ready for the movie.",
+    "allocated_plan_py": "### Task Allocation Solution\n\n#### Overview\nGiven the constraints and capabilities of each robot, tasks will be allocated based on their skills and locations. The goal is to make the living room cozy and dim, and have snacks and drinks ready.\n\n### Task Decomposition\n\n#### Robot 1 (Kitchen)\n- **SubTask 1:** Prepare Snacks and Drinks\n  - **Skills Required:** `GoToObject`, `PickupObject`, `PutObject`\n  - **Execution:** Sequentially in the kitchen\n\n#### Robot 2 (Living Room)\n- **SubTask 2:** Make the Living Room Cozy and Dim\n  - **Skills Required:** `GoToObject`, `SwitchOn`, `SwitchOff`\n  - **Execution:** Sequentially in the living room\n\n### Code Implementation\n\n```python\nimport threading\n\n# Subtask for Robot 1: Prepare Snacks and Drinks\ndef prepare_snacks_and_drinks():\n    # Go to objects visible in kitchen image.\n    GoToObject('Countertop')\n    PickupObject('Bread')\n    GoToObject('DiningTable')\n    PutObject('Bread', 'DiningTable')\n    \n    # Hidden objects handling: Mug is inside SinkBasin.\n    # Assuming robot can access hidden items directly if specified.\n    GoToObject('SinkBasin')\n    PickupObject('Mug')\n    GoToObject('DiningTable')\n    PutObject('Mug', 'DiningTable')\n\n# Subtask for Robot 2: Make Living Room Cozy\ndef make_living_room_cozy():\n    # Turn on lamp for dim lighting.\n    GoToObject('Lamp')\n    SwitchOn('Lamp')\n\n# Execute tasks in parallel since they are independent.\ntask1_thread = threading.Thread(target=prepare_snacks_and_drinks)\ntask2_thread = threading.Thread(target=make_living_room_cozy)\n\n# Start executing both tasks\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to complete\ntask1_thread.join()\ntask2_thread.join()\n\n# Task is done: The living room is cozy and dim, with snacks and drinks ready.\n```\n\n### Allocation Explanation\n\n- **Robot 1** is assigned to prepare snacks because it has all necessary skills (`GoToObject`, `PickupObject`, `PutObject`) within its fixed location. It handles visible items directly from images or retrieves hidden ones like the Mug from SinkBasin.\n\n- **Robot 2** focuses on making the living room cozy because it can move freely within its environment. It turns on devices like lamps using its available skills (`GoToObject`, `SwitchOn`).\n\nBoth subtasks are executed in parallel as they do not depend on each other.",
+    "code_plan_py": "To make the living room cozy and dim, and have snacks and drinks ready, tasks will be divided between the two robots based on their skills and locations.\n\n### Task Decomposition\n\n#### Robot 1 (Kitchen)\n- **SubTask 1:** Prepare Snacks and Drinks\n  - **Skills Required:** `GoToObject`, `PickupObject`, `PutObject`\n  - **Execution:** Sequentially in the kitchen\n\n#### Robot 2 (Living Room)\n- **SubTask 2:** Make the Living Room Cozy and Dim\n  - **Skills Required:** `GoToObject`, `SwitchOn`\n  - **Execution:** Sequentially in the living room\n\n### Code Implementation\n\n```python\nimport threading\n\n# Subtask for Robot 1: Prepare Snacks and Drinks\ndef prepare_snacks_and_drinks():\n    # Go to objects visible in kitchen image.\n    GoToObject('Countertop')\n    PickupObject('Bread')\n    GoToObject('DiningTable')\n    PutObject('Bread', 'DiningTable')\n    \n    # Handle hidden objects: Mug is inside SinkBasin.\n    GoToObject('SinkBasin')\n    PickupObject('Mug')\n    GoToObject('DiningTable')\n    PutObject('Mug', 'DiningTable')\n\n# Subtask for Robot 2: Make Living Room Cozy\ndef make_living_room_cozy():\n    # Turn on lamp for dim lighting.\n    GoToObject('Lamp')\n    SwitchOn('Lamp')\n\n# Execute tasks in parallel since they are independent.\ntask1_thread = threading.Thread(target=prepare_snacks_and_drinks)\ntask2_thread = threading.Thread(target=make_living_room_cozy)\n\n# Start executing both tasks\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to complete\ntask1_thread.join()\ntask2_thread.join()\n\n# Task is done: The living room is cozy and dim, with snacks and drinks ready.\n```\n\n### Allocation Explanation\n\n- **Robot 1** handles preparing snacks because it has all necessary skills (`GoToObject`, `PickupObject`, `PutObject`) within its fixed location. It can access hidden items like the Mug from SinkBasin.\n\n- **Robot 2** focuses on making the living room cozy because it can move freely within its environment. It uses its skills (`GoToObject`, `SwitchOn`) to turn on devices like lamps.\n\nBoth subtasks are executed in parallel as they do not depend on each other.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the countertop.\n- R2: Go to the lamp.\n\n[t=1]\n- R1: Pick up the bread.\n- R2: Switch on the lamp.\n\n[t=2]\n- R1: Go to the dining table.\n\n[t=3]\n- R1: Put the bread on the dining table.\n\n[t=4]\n- R1: Go to the sink basin.\n\n[t=5]\n- R1: Pick up the mug.\n\n[t=6]\n- R1: Go to the dining table.\n\n[t=7]\n- R1: Put the mug on the dining table.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the countertop.",
+        "source": "GoToObject('Countertop')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the bread.",
+        "source": "PickupObject('Bread')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the dining table.",
+        "source": "GoToObject('DiningTable')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the bread on the dining table.",
+        "source": "PutObject('Bread', 'DiningTable')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the sink basin.",
+        "source": "GoToObject('SinkBasin')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the mug.",
+        "source": "PickupObject('Mug')"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the dining table.",
+        "source": "GoToObject('DiningTable')"
+      },
+      {
+        "t": 7,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the mug on the dining table.",
+        "source": "PutObject('Mug', 'DiningTable')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the lamp.",
+        "source": "GoToObject('Lamp')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the lamp.",
+        "source": "SwitchOn('Lamp')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "prepare_snacks_and_drinks": [
+          "robot1"
+        ],
+        "make_living_room_cozy": [
+          "robot2"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot1",
+        "4": "robot1",
+        "5": "robot1",
+        "6": "robot1",
+        "7": "robot1",
+        "8": "robot1",
+        "9": "robot2",
+        "10": "robot2"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Countertop')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 2,
+          "raw": "PickupObject('Bread')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('DiningTable')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 4,
+          "raw": "PutObject('Bread', 'DiningTable')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 5,
+          "raw": "GoToObject('SinkBasin')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 6,
+          "raw": "PickupObject('Mug')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 7,
+          "raw": "GoToObject('DiningTable')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 8,
+          "raw": "PutObject('Mug', 'DiningTable')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 9,
+          "raw": "GoToObject('Lamp')",
+          "func": "make_living_room_cozy"
+        },
+        {
+          "id": 10,
+          "raw": "SwitchOn('Lamp')",
+          "func": "make_living_room_cozy"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"prepare_snacks_and_drinks\": [\"robot1\"], \"make_living_room_cozy\": [\"robot2\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot1\", \"4\": \"robot1\", \"5\": \"robot1\", \"6\": \"robot1\", \"7\": \"robot1\", \"8\": \"robot1\", \"9\": \"robot2\", \"10\": \"robot2\"}, \"sentences\": {\"1\": \"Go to the countertop.\", \"2\": \"Pick up the bread.\", \"3\": \"Go to the dining table.\", \"4\": \"Put the bread on the dining table.\", \"5\": \"Go to the sink basin.\", \"6\": \"Pick up the mug.\", \"7\": \"Go to the dining table.\", \"8\": \"Put the mug on the dining table.\", \"9\": \"Go to the lamp.\", \"10\": \"Switch on the lamp.\"}}"
+      ],
+      "n_actions": 10,
+      "n_steps": 10
+    }
+  },
+  "llm_judge": null
+}

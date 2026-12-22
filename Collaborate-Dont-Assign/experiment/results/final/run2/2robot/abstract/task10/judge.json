@@ -1,0 +1,63 @@
+{
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_lamma_p",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve most goals. Actions like 'Pick up the drink' and 'Pick up the clutter' are underspecified, and the drink is never successfully brought to the workspace.",
+    "GF_reason": "R1 is physically incapable of navigation (CANNOT: can_navigate), yet the plan commands R1 to 'Go to the desk'. Furthermore, objects like 'the drink', 'the clutter', and 'the object' are underspecified and not grounded in the environment list.",
+    "SC_reason": "The action order is physically impossible to execute due to R1's navigation constraints, and the underspecified actions prevent meaningful state changes.",
+    "CQ_reason": "There is no effective collaboration. Instead of R2 assisting R1 with transportation, the plan forces R1 to navigate, which it cannot do, making the shared goal impossible to achieve."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan misses the goals of clearing the desk and improving lighting. It attempts to bring a drink and close the door, but the drink delivery fails due to physical infeasibility.",
+    "GF_reason": "R1 cannot navigate, but the plan repeatedly commands R1 to move 'together with R2' (e.g., 'Go to the bedroom'). Additionally, 'the drink' is an underspecified object.",
+    "SC_reason": "The synchronization using 'together with' for navigation is physically impossible since R1 cannot leave the kitchen, breaking the sequence of actions.",
+    "CQ_reason": "The collaboration is nonsensical. It forces a non-navigating robot (R1) to move with a navigating robot (R2), completely ignoring their capability constraints and failing to complement their roles."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully addresses the lighting and drink goals, but completely misses the goals to clear the desk and ensure the user is not disturbed (e.g., closing the door).",
+    "GF_reason": "Most actions are grounded and feasible. R1 correctly stays in the kitchen to make coffee using the CoffeeMachine, and R2 uses its mobility to transport it. 'Make the coffee' is slightly high-level but acceptable.",
+    "SC_reason": "The temporal dependencies are logical. R1 prepares the coffee, R2 moves to the kitchen, picks it up, and brings it to the bedroom.",
+    "CQ_reason": "Good collaboration is shown for the drink task, with R1 preparing it and R2 transporting it, effectively complementing R1's inability to navigate. However, the lack of collaboration on the other missing tasks limits the score."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan addresses lighting and closing the door. However, the drink is prepared but never brought to the user, and clearing the desk is underspecified ('any clutter').",
+    "GF_reason": "R1's actions in the kitchen are feasible. However, R2's action to 'Clear any clutter' is underspecified as it does not name specific objects. R2 also redundantly moves to the bedroom when it is already there.",
+    "SC_reason": "While individual sequences are logical, there is a major state inconsistency: the drink is prepared by R1 but left on the kitchen counter, never reaching the user's workspace.",
+    "CQ_reason": "The necessary collaboration fails to take place. R1 cannot navigate and needs R2 to transport the drink, but R2 remains in the bedroom/workspace, meaning their capabilities are not combined to achieve the drink goal."
+   },
+   "baseline_independent": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan reflects the main goals overall: lighting is turned on, a drink is brought, and the door is closed. The goal to clear the desk is attempted but underspecified.",
+    "GF_reason": "The plan considers capabilities well, but has ambiguities. 'Clear any clutter' is underspecified. R1 fills a 'glass', which is not in the kitchen list (though Cup/Mug are).",
+    "SC_reason": "The action order is reasonable and temporal dependencies are respected. R1 prepares the drink, and R2 arrives in the kitchen to transport it to the desk.",
+    "CQ_reason": "The robots demonstrate effective capability complementarity. R1 (which cannot navigate) prepares the drink in the kitchen, and R2 (which can navigate) travels to the kitchen to retrieve and deliver it."
+   }
+  }
+ }
+}

@@ -1,0 +1,239 @@
+{
+  "method": "smart_llm",
+  "task_n": "task7_abstract",
+  "raw_result": {
+    "task_n": "task7_abstract",
+    "method": "smart_llm",
+    "task_text": "An earthquake is coming in about 10 minutes. There may be power outages and things could break. Make sure every area is as safe as possible.",
+    "input_file": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task7_abstract_n2_run2.json",
+    "log_folder": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task7_abstract_12-22-2026-13-42-22-387377",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 22.1007821559906,
+      "prompt_tokens": 16185,
+      "completion_tokens": 1413,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.827984094619751,
+      "convert_prompt_tokens": 1171,
+      "convert_completion_tokens": 258,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "An earthquake is coming in about 10 minutes. There may be power outages and things could break. Make sure every area is as safe as possible.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': [], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}]",
+    "decomposed_plan_py": "To ensure safety during an earthquake, we need to address potential hazards in both the kitchen and living room. Here's how we can proceed:\n\n### Kitchen Safety (Robot1)\n\n1. **Secure Loose Items:**\n   - Identify and secure any loose items on shelves or countertops that might fall.\n\n2. **Switch Off Appliances:**\n   - Ensure all electrical appliances (e.g., microwave, stove) are turned off to prevent fire hazards.\n\n3. **Close Cabinets:**\n   - Ensure all cabinet doors are closed securely to prevent items from falling out.\n\n### Living Room Safety (Robot2)\n\n1. **Secure Loose Items:**\n   - Check for any loose items on shelves or tables that could fall and secure them.\n\n2. **Switch Off Electronics:**\n   - Turn off and unplug electronics (e.g., TV) to prevent damage from power surges.\n\n3. **Move Fragile Items:**\n   - Relocate any fragile items away from edges where they could fall.\n\n### Code Implementation\n\n```python\ndef secure_kitchen():\n    # Secure loose items\n    GoToObject('Shelf')\n    PushObject('Items')  # Secure items on the shelf\n    # Switch off appliances\n    GoToObject('Microwave')\n    SwitchOff('Microwave')\n    GoToObject('Stove')\n    SwitchOff('Stove')\n    # Close cabinets\n    GoToObject('Cabinet')\n    CloseObject('Cabinet')\n\ndef secure_living_room():\n    # Secure loose items\n    GoToObject('Shelf')\n    PushObject('Items')  # Secure items on the shelf\n    # Switch off electronics\n    GoToObject('TV')\n    SwitchOff('TV')\n    # Move fragile items\n    GoToObject('Table')\n    MoveObject('FragileItems', 'SafeArea')\n\n# Execute tasks\nkitchen_thread = threading.Thread(target=secure_kitchen)\nliving_room_thread = threading.Thread(target=secure_living_room)\n\nkitchen_thread.start()\nliving_room_thread.start()\n\nkitchen_thread.join()\nliving_room_thread.join()\n\n# Safety preparations are complete\n```\n\nThis plan addresses potential hazards by securing loose items, turning off appliances and electronics, and ensuring that fragile items are safe.",
+    "allocated_plan_py": "To ensure safety during an earthquake, we will allocate tasks based on the robots' skills and capabilities. Here's how we can proceed:\n\n### Task Decomposition\n\n**Kitchen Safety (Robot1)**\n1. **Secure Loose Items:** Ensure loose items on shelves or countertops are secured.\n2. **Switch Off Appliances:** Turn off appliances like the microwave and stove.\n3. **Close Cabinets:** Ensure cabinet doors are closed securely.\n\n**Living Room Safety (Robot2)**\n1. **Secure Loose Items:** Secure loose items on shelves or tables.\n2. **Switch Off Electronics:** Turn off and unplug electronics like the TV.\n3. **Move Fragile Items:** Relocate fragile items to safer areas.\n\n### Task Allocation\n\n- **Robot1 (Kitchen):** Has skills for securing loose items, switching off appliances, and closing cabinets.\n- **Robot2 (Living Room):** Can secure loose items, switch off electronics, and move fragile items.\n\nBoth robots can perform their respective tasks in parallel since they operate in different rooms.\n\n### Code Implementation\n\n```python\nimport threading\n\ndef secure_kitchen():\n    # Secure loose items\n    GoToObject('Shelf')\n    PushObject('Items')  # Secure items on the shelf\n    # Switch off appliances\n    GoToObject('Microwave')\n    SwitchOff('Microwave')\n    GoToObject('Stove')\n    SwitchOff('Stove')\n    # Close cabinets\n    GoToObject('Cabinet')\n    CloseObject('Cabinet')\n\ndef secure_living_room():\n    # Secure loose items\n    GoToObject('Shelf')\n    PushObject('Items')  # Secure items on the shelf\n    # Switch off electronics\n    GoToObject('TV')\n    SwitchOff('TV')\n    # Move fragile items\n    GoToObject('Table')\n    MoveObject('FragileItems', 'SafeArea')\n\n# Execute tasks in parallel\nkitchen_thread = threading.Thread(target=secure_kitchen)\nliving_room_thread = threading.Thread(target=secure_living_room)\n\nkitchen_thread.start()\nliving_room_thread.start()\n\nkitchen_thread.join()\nliving_room_thread.join()\n\n# Safety preparations are complete\n```\n\n### Conclusion\n\n- Tasks are allocated based on skills and room assignments.\n- Tasks in each room can be performed concurrently by different robots.\n- Both robots have mobility to move within their assigned rooms efficiently.",
+    "code_plan_py": "To ensure safety during an earthquake, we will allocate tasks based on the robots' skills and capabilities. Here's how we can proceed:\n\n### Task Decomposition\n\n**Kitchen Safety (Robot1)**\n1. **Secure Loose Items:** Ensure loose items on shelves or countertops are secured.\n2. **Switch Off Appliances:** Turn off appliances like the microwave and stove.\n3. **Close Cabinets:** Ensure cabinet doors are closed securely.\n\n**Living Room Safety (Robot2)**\n1. **Secure Loose Items:** Secure loose items on shelves or tables.\n2. **Switch Off Electronics:** Turn off and unplug electronics like the TV.\n3. **Move Fragile Items:** Relocate fragile items to safer areas.\n\n### Task Allocation\n\n- **Robot1 (Kitchen):** Has skills for securing loose items, switching off appliances, and closing cabinets.\n- **Robot2 (Living Room):** Can secure loose items, switch off electronics, and move fragile items.\n\nBoth robots can perform their respective tasks in parallel since they operate in different rooms.\n\n### Code Implementation\n\n```python\nimport threading\n\ndef secure_kitchen():\n    # Secure loose items\n    GoToObject('Shelf')\n    PushObject('Items')  # Secure items on the shelf\n    # Switch off appliances\n    GoToObject('Microwave')\n    SwitchOff('Microwave')\n    GoToObject('Stove')\n    SwitchOff('Stove')\n    # Close cabinets\n    GoToObject('Cabinet')\n    CloseObject('Cabinet')\n\ndef secure_living_room():\n    # Secure loose items\n    GoToObject('Shelf')\n    PushObject('Items')  # Secure items on the shelf\n    # Switch off electronics\n    GoToObject('TV')\n    SwitchOff('TV')\n    # Move fragile items\n    GoToObject('Table')\n    PutObject('FragileItems', 'SafeArea')\n\n# Execute tasks in parallel\nkitchen_thread = threading.Thread(target=secure_kitchen)\nliving_room_thread = threading.Thread(target=secure_living_room)\n\nkitchen_thread.start()\nliving_room_thread.start()\n\nkitchen_thread.join()\nliving_room_thread.join()\n\n# Safety preparations are complete\n```\n\n### Conclusion\n\n- Tasks are allocated based on skills and room assignments.\n- Tasks in each room can be performed concurrently by different robots.\n- Both robots have mobility to move within their assigned rooms efficiently.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the shelf.\n- R2: Go to the shelf.\n\n[t=1]\n- R1: Push the items.\n- R2: Push the items.\n\n[t=2]\n- R1: Go to the microwave.\n- R2: Go to the TV.\n\n[t=3]\n- R1: Switch off the microwave.\n- R2: Switch off the TV.\n\n[t=4]\n- R1: Go to the stove.\n- R2: Go to the table.\n\n[t=5]\n- R1: Switch off the stove.\n- R2: Put the fragile items in the SafeArea.\n\n[t=6]\n- R1: Go to the cabinet.\n\n[t=7]\n- R1: Close the cabinet.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the shelf.",
+        "source": "GoToObject('Shelf')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Push the items.",
+        "source": "PushObject('Items')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the microwave.",
+        "source": "GoToObject('Microwave')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch off the microwave.",
+        "source": "SwitchOff('Microwave')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the stove.",
+        "source": "GoToObject('Stove')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch off the stove.",
+        "source": "SwitchOff('Stove')"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the cabinet.",
+        "source": "GoToObject('Cabinet')"
+      },
+      {
+        "t": 7,
+        "robot": "R1",
+        "tag": null,
+        "text": "Close the cabinet.",
+        "source": "CloseObject('Cabinet')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the shelf.",
+        "source": "GoToObject('Shelf')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Push the items.",
+        "source": "PushObject('Items')"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the TV.",
+        "source": "GoToObject('TV')"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch off the TV.",
+        "source": "SwitchOff('TV')"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the table.",
+        "source": "GoToObject('Table')"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the fragile items in the SafeArea.",
+        "source": "PutObject('FragileItems', 'SafeArea')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "secure_kitchen": [
+          "robot1"
+        ],
+        "secure_living_room": [
+          "robot2"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot1",
+        "4": "robot1",
+        "5": "robot1",
+        "6": "robot1",
+        "7": "robot1",
+        "8": "robot1",
+        "9": "robot2",
+        "10": "robot2",
+        "11": "robot2",
+        "12": "robot2",
+        "13": "robot2",
+        "14": "robot2"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Shelf')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 2,
+          "raw": "PushObject('Items')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('Microwave')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 4,
+          "raw": "SwitchOff('Microwave')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 5,
+          "raw": "GoToObject('Stove')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 6,
+          "raw": "SwitchOff('Stove')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 7,
+          "raw": "GoToObject('Cabinet')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 8,
+          "raw": "CloseObject('Cabinet')",
+          "func": "secure_kitchen"
+        },
+        {
+          "id": 9,
+          "raw": "GoToObject('Shelf')",
+          "func": "secure_living_room"
+        },
+        {
+          "id": 10,
+          "raw": "PushObject('Items')",
+          "func": "secure_living_room"
+        },
+        {
+          "id": 11,
+          "raw": "GoToObject('TV')",
+          "func": "secure_living_room"
+        },
+        {
+          "id": 12,
+          "raw": "SwitchOff('TV')",
+          "func": "secure_living_room"
+        },
+        {
+          "id": 13,
+          "raw": "GoToObject('Table')",
+          "func": "secure_living_room"
+        },
+        {
+          "id": 14,
+          "raw": "PutObject('FragileItems', 'SafeArea')",
+          "func": "secure_living_room"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"secure_kitchen\": [\"robot1\"], \"secure_living_room\": [\"robot2\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot1\", \"4\": \"robot1\", \"5\": \"robot1\", \"6\": \"robot1\", \"7\": \"robot1\", \"8\": \"robot1\", \"9\": \"robot2\", \"10\": \"robot2\", \"11\": \"robot2\", \"12\": \"robot2\", \"13\": \"robot2\", \"14\": \"robot2\"}, \"sentences\": {\"1\": \"Go to the shelf.\", \"2\": \"Push the items.\", \"3\": \"Go to the microwave.\", \"4\": \"Switch off the microwave.\", \"5\": \"Go to the stove.\", \"6\": \"Switch off the stove.\", \"7\": \"Go to the cabinet.\", \"8\": \"Close the cabinet.\", \"9\": \"Go to the shelf.\", \"10\": \"Push the items.\", \"11\": \"Go to the TV.\", \"12\": \"Switch off the TV.\", \"13\": \"Go to the table.\", \"14\": \"Put the fragile items in the SafeArea.\"}}"
+      ],
+      "n_actions": 14,
+      "n_steps": 14
+    }
+  },
+  "llm_judge": null
+}

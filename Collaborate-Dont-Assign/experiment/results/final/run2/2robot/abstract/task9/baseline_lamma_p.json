@@ -1,0 +1,127 @@
+{
+  "method": "lamma_p",
+  "task_n": "task9_abstract",
+  "raw_result": {
+    "task_n": "task9_abstract",
+    "method": "lamma_p",
+    "task_text": "I am going to read and then go to bed. Set everything up within 5 minutes. The house should be quiet and tidy. Dim the lights, put things away, get the bedroom ready, and bring me something warm to drink.",
+    "input_file": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task9_abstract_n2_run2.json",
+    "log_folder": "/Users/egggbeee/Desktop/Journal-main 2/Collaborate-Dont-Assign/LaMMA-P/logs/I_am_going_to_read_and_then_go_to_bed._Set_everything_up_within_5_minutes._The_house_should_be_quiet_and_tidy._Dim_the_lights,_put_things_away,_get_the_bedroom_ready,_and_bring_me_something_warm_to_drink._plans_12-22-2026-13-39-46",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 85.87297224998474,
+      "prompt_tokens": 42355,
+      "completion_tokens": 5966,
+      "llm_calls": 14,
+      "llm_calls_with_images": 8,
+      "convert_wall_time_sec": 1.0624971389770508,
+      "convert_prompt_tokens": 261,
+      "convert_completion_tokens": 72,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am going to read and then go to bed. Set everything up within 5 minutes. The house should be quiet and tidy. Dim the lights, put things away, get the bedroom ready, and bring me something warm to drink.\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Lettuce (in Fridge)', 'DishSponge (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 4\nTotalsubtask = 4",
+    "decomposed_plan_py": "To accomplish the task of setting everything up within 5 minutes, we can decompose the task into subtasks for each robot based on their capabilities and locations. Here's a possible decomposition:\n\n### Subtasks for Robot1 (Kitchen)\n1. **Dim the Lights in the Kitchen**\n   - **Action**: SwitchOff (if lights are on)\n   - **Parameters**: `?robot1, ?light`\n   - **Preconditions**: `(at ?robot1 ?light)`\n   - **Effects**: `(switch-off ?robot1 ?light)`\n\n2. **Clean the Kitchen Counter**\n   - **Action**: CleanObject\n   - **Parameters**: `?robot1, ?counter`\n   - **Preconditions**: `(at ?robot1 ?counter)`\n   - **Effects**: `(cleaned ?robot1 ?counter)`\n\n3. **Prepare a Warm Drink**\n   - **Action Sequence**:\n     - GoToObject (to the cup)\n     - PickupObject (cup)\n     - GoToObject (to the kettle)\n     - SwitchOn (kettle)\n     - Wait for water to heat\n     - PourObject (into cup)\n\n### Subtasks for Robot2 (Bedroom)\n1. **Dim the Lights in the Bedroom**\n   - **Action**: SwitchOff (if lights are on)\n   - **Parameters**: `?robot2, ?light`\n   - **Preconditions**: `(at ?robot2 ?light)`\n   - **Effects**: `(switch-off ?robot2 ?light)`\n\n2. **Tidy Up the Bedroom**\n   - **Action**: CleanObject\n   - **Parameters**: `?robot2, ?bedroom`\n   - **Preconditions**: `(at ?robot2 ?bedroom)`\n   - **Effects**: `(cleaned ?robot2 ?bedroom)`\n\n3. **Prepare the Bed**\n   - **Action**: Arrange items on the bed\n   - **Parameters**: `?robot2, ?bed`\n   - **Preconditions**: `(at ?robot2 ?bed)`\n   - **Effects**: Items are arranged neatly\n\n4. **Bring a Warm Drink to the Bedroom**\n   - **Action Sequence**:\n     - GoToObject (to the kitchen)\n     - PickupObject (cup)\n     - GoToObject (to the bedroom)\n\n### Parallelization\n- **Robot1** can focus on preparing the drink and cleaning the kitchen.\n- **Robot2** can handle the bedroom tasks simultaneously.\n\n### Considerations\n- Ensure each robot starts with `(not (inaction ?robot))`.\n- Coordinate tasks to ensure robots do not interfere with each other.\n- Consider any additional objects or conditions not visible in the images.\n\nBy dividing the tasks based on location and robot capabilities, you can efficiently set up the environment within the given time frame.",
+    "allocated_plan_py": "To accomplish the task of setting everything up within 5 minutes using two robots, we can decompose the tasks as follows:\n\n### Subtasks for Robot1 (Kitchen)\n1. **Dim the Lights in the Kitchen**\n   - **Action**: `SwitchOff`\n   - **Preconditions**: Robot is at light switch\n   - **Skills Required**: `SwitchOff`\n\n2. **Clean the Kitchen Counter**\n   - **Action**: `CleanObject`\n   - **Skills Required**: `CleanObject`\n\n3. **Prepare a Warm Drink**\n   - **Actions Sequence**:\n     - GoToObject (to visible cup)\n     - PickupObject (cup)\n     - GoToObject (to kettle if visible)\n     - SwitchOn (kettle)\n\n### Subtasks for Robot2 (Bedroom)\n1. **Dim the Lights in the Bedroom**\n   - **Action**: `SwitchOff`\n   - **Preconditions**: Robot is at light switch\n   - **Skills Required**: `SwitchOff`\n\n2. **Tidy Up the Bedroom**\n   - **Action**: `CleanObject`\n   - **Skills Required**: `CleanObject`\n\n3. **Prepare and Bring a Warm Drink to Bedroom**\n   - Since Robot1 can only prepare drinks, Robot2 will need to fetch it:\n     1. Move to kitchen\n     2. Pickup prepared drink from kitchen\n     3. Return to bedroom\n\n### Task Allocation and Execution Plan\n\n- Both robots have all necessary skills (`GoToObject`, `PickupObject`, etc.).\n- Tasks are allocated based on room location and robot capabilities.\n- Tasks that do not depend on others are executed in parallel.\n\n#### Parallel Execution:\n- Both robots dim lights simultaneously.\n- While Robot1 cleans and prepares a drink, Robot2 tidies up the bedroom.\n\n#### Sequential Execution:\n- After preparing a drink, Robot2 moves it from kitchen to bedroom.\n\n### Considerations\n\n- Ensure each robot starts with `(not (inaction ?robot))`.\n- Coordinate tasks so robots do not interfere with each other.\n  \nBy dividing tasks based on location and capabilities, both robots can efficiently set up their respective areas within 5 minutes.",
+    "combined_plan_py": "To convert the task into a PDDL plan format using timed durative actions, we need to ensure that each action is properly defined, taking into account the capabilities and locations of the robots. The plan should also reflect the parallel execution of tasks where possible. Here's how you can structure the plan:\n\n```pddl\n; PDDL Plan for Robots\n\n; Durative Action Definitions\n; Syntax: (durative-action action_name\n;           :parameters (parameter_list)\n;           :duration (= ?duration time_value)\n;           :condition (and (preconditions))\n;           :effect (and (effects)))\n\n; Robot1 Tasks\n(durative-action SwitchOffLightsKitchen\n  :parameters (?robot1)\n  :duration (= ?duration 1)\n  :condition (and (at ?robot1 kitchen_light) (lights_on kitchen_light))\n  :effect (and (not (lights_on kitchen_light)) (lights_off kitchen_light)))\n\n(durative-action CleanKitchenCounter\n  :parameters (?robot1)\n  :duration (= ?duration 1)\n  :condition (at ?robot1 kitchen_counter)\n  :effect (cleaned kitchen_counter))\n\n(durative-action PrepareWarmDrink\n  :parameters (?robot1)\n  :duration (= ?duration 3)\n  :condition (and (at ?robot1 kettle) (has_cup ?robot1))\n  :effect (and (drink_prepared ?robot1)))\n\n; Robot2 Tasks\n(durative-action SwitchOffLightsBedroom\n  :parameters (?robot2)\n  :duration (= ?duration 1)\n  :condition (and (at ?robot2 bedroom_light) (lights_on bedroom_light))\n  :effect (and (not (lights_on bedroom_light)) (lights_off bedroom_light)))\n\n(durative-action TidyUpBedroom\n  :parameters (?robot2)\n  :duration (= ?duration 1)\n  :condition (at ?robot2 bedroom)\n  :effect (cleaned bedroom))\n\n(durative-action PrepareBed\n  :parameters (?robot2)\n  :duration (= ?duration 1)\n  :condition (at ?robot2 bed)\n  :effect (bed_prepared))\n\n(durative-action BringDrinkToBedroom\n  :parameters (?robot2)\n  :duration (= ?duration 2)\n  :condition (and (drink_prepared robot1) (at ?robot2 kitchen))\n  :effect (and (at ?robot2 bedroom) (drink_delivered bedroom)))\n\n; Plan Execution\n; Syntax: (time (action_name parameters))\n\n0: (SwitchOffLightsKitchen robot1)\n0: (SwitchOffLightsBedroom robot2)\n1: (CleanKitchenCounter robot1)\n1: (TidyUpBedroom robot2)\n2: (PrepareWarmDrink robot1)\n2: (PrepareBed robot2)\n5: (BringDrinkToBedroom robot2)\n\n```\n\n### Explanation:\n\n1. **Durative Actions**: Each task is defined as a durative action with parameters, duration, conditions (preconditions), and effects. This allows for specifying the time taken for each action and the conditions that need to be met before the action can be executed.\n\n2. **Parallel Execution**: Initial tasks for both robots are executed simultaneously at time 0. This includes switching off the lights in their respective areas.\n\n3. **Sequential Execution**: After parallel tasks, subsequent tasks are arranged to ensure no interference and efficient completion. For example, `PrepareWarmDrink` and `PrepareBed` are executed after the initial tasks.\n\n4. **Timed Plan Execution**: The plan specifies when each action starts, allowing for clear scheduling and parallelization where possible.\n\nThis PDDL plan format ensures that tasks are executed efficiently within the given constraints and time frame.",
+    "code_planpddl_py": "```pddl\n; PDDL Plan for Robots\n\n; Durative Action Definitions\n\n; Robot1 Tasks\n(durative-action SwitchOffLightsKitchen\n  :parameters (?robot1)\n  :duration (= ?duration 1)\n  :condition (and (at ?robot1 kitchen_light) (lights_on kitchen_light))\n  :effect (and (not (lights_on kitchen_light)) (lights_off kitchen_light)))\n\n(durative-action CleanKitchenCounter\n  :parameters (?robot1)\n  :duration (= ?duration 1)\n  :condition (at ?robot1 kitchen_counter)\n  :effect (cleaned kitchen_counter))\n\n(durative-action PrepareWarmDrink\n  :parameters (?robot1)\n  :duration (= ?duration 3)\n  :condition (and (at ?robot1 kettle) (has_cup ?robot1))\n  :effect (and (drink_prepared ?robot1)))\n\n; Robot2 Tasks\n(durative-action SwitchOffLightsBedroom\n  :parameters (?robot2)\n  :duration (= ?duration 1)\n  :condition (and (at ?robot2 bedroom_light) (lights_on bedroom_light))\n  :effect (and (not (lights_on bedroom_light)) (lights_off bedroom_light)))\n\n(durative-action TidyUpBedroom\n  :parameters (?robot2)\n  :duration (= ?duration 1)\n  :condition (at ?robot2 bedroom)\n  :effect (cleaned bedroom))\n\n(durative-action PrepareBed\n  :parameters (?robot2)\n  :duration (= ?duration 1)\n  :condition (at ?robot2 bed)\n  :effect (bed_prepared))\n\n(durative-action BringDrinkToBedroom\n  :parameters (?robot2)\n  :duration (= ?duration 2)\n  :condition (and (drink_prepared ?robot1) (at ?robot2 kitchen))\n  :effect (and (at ?robot2 bedroom) (drink_delivered bedroom)))\n\n; Plan Execution\n0: (SwitchOffLightsKitchen robot1)\n0: (SwitchOffLightsBedroom robot2)\n1: (CleanKitchenCounter robot1)\n1: (TidyUpBedroom robot2)\n2: (PrepareWarmDrink robot1)\n2: (PrepareBed robot2)\n5: (BringDrinkToBedroom robot2)\n```",
+    "validated_plan_py": "The problem file you provided seems to be mostly correct, but it includes a small issue in the initial conditions. The `inaction` predicate should not be part of the initial state if the robot is expected to perform actions. Instead, the robot should not be in an inaction state initially, as per the domain's precondition requirements for actions.\n\nHere is a corrected version of your problem file:\n\n```lisp\n(define (problem tidy_bedroom_problem)\n  (:domain robot2)\n  (:objects\n    robot2 - robot\n    bedroom - object\n  )\n  (:init\n    (at robot2 bedroom)\n    ;; Removed (inaction robot2) as it conflicts with action preconditions\n  )\n  (:goal\n    (and\n      (cleaned robot2 bedroom)\n    )\n  )\n)\n```\n\nIn this corrected version, the `(inaction robot2)` predicate is removed from the `:init` section to ensure that the preconditions align with what is required by the domain actions. This allows `robot2` to perform actions such as `CleanObject`, which requires `(not(inaction ?robot))` as a precondition.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Switch off the kitchen lights.\n- R2: Switch off the bedroom lights.\n\n[t=1]\n- R1: Clean the kitchen counter.\n- R2: Tidy up the bedroom.\n\n[t=2]\n- R1: Prepare a warm drink.\n- R2: Prepare the bed.\n\n[t=3]\n- R2: Bring the drink to the bedroom.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch off the kitchen lights.",
+        "source": "(SwitchOffLightsKitchen robot1)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch off the bedroom lights.",
+        "source": "(SwitchOffLightsBedroom robot2)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Clean the kitchen counter.",
+        "source": "(CleanKitchenCounter robot1)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Tidy up the bedroom.",
+        "source": "(TidyUpBedroom robot2)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Prepare a warm drink.",
+        "source": "(PrepareWarmDrink robot1)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Prepare the bed.",
+        "source": "(PrepareBed robot2)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Bring the drink to the bedroom.",
+        "source": "(BringDrinkToBedroom robot2)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(SwitchOffLightsKitchen robot1)"
+        },
+        {
+          "id": 2,
+          "raw": "(SwitchOffLightsBedroom robot2)"
+        },
+        {
+          "id": 3,
+          "raw": "(CleanKitchenCounter robot1)"
+        },
+        {
+          "id": 4,
+          "raw": "(TidyUpBedroom robot2)"
+        },
+        {
+          "id": 5,
+          "raw": "(PrepareWarmDrink robot1)"
+        },
+        {
+          "id": 6,
+          "raw": "(PrepareBed robot2)"
+        },
+        {
+          "id": 7,
+          "raw": "(BringDrinkToBedroom robot2)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Switch off the kitchen lights.\", \"2\": \"Switch off the bedroom lights.\", \"3\": \"Clean the kitchen counter.\", \"4\": \"Tidy up the bedroom.\", \"5\": \"Prepare a warm drink.\", \"6\": \"Prepare the bed.\", \"7\": \"Bring the drink to the bedroom.\"}}"
+      ],
+      "n_actions": 7,
+      "n_steps": 7
+    }
+  },
+  "llm_judge": null
+}
