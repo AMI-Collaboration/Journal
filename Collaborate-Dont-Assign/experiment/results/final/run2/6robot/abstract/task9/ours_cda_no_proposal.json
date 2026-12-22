@@ -1,0 +1,2793 @@
+{
+  "task_n": "task9_abstract",
+  "mode": "multi_room",
+  "model": "gpt-4o",
+  "task_text": "I am going to read and then go to bed. Set everything up within 5 minutes. The house should be quiet and tidy. Dim the lights, put things away, get the bedroom ready, and bring me something warm to drink.",
+  "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Make the tea on the counter.\n- R2 [LOCAL] Pick up the tea bag and the kettle on the counter.\n- R3 [LOCAL] Dim the lights in the living room.\n- R4 [LOCAL] Move to the kitchen.\n- R5 [LOCAL] Dim the lamp on the desk.\n- R6 [LOCAL] Pick up the laptop on the desk.\n\n[t=1]\n- R3 [LOCAL] Pick up the laptop on the desk.\n- R4 [LOCAL] Pick up the tea in the kitchen.\n- R6 [LOCAL] Put down the laptop on the shelf.\n\n[t=2]\n- R1 [PASS] Give the tea to R6.\n- R3 [LOCAL] Put down the laptop on the shelf.\n- R6 [RECEIVE] Receive the tea from R1.\n\n[t=3]\n- R1 [ASK_HELP] Ask R4 to bring the tea to the bedroom.\n- R3 [LOCAL] Pick up the pillow on the sofa.\n- R4 [HELP] Bring the tea for R1 to the bedroom.\n\n[t=4]\n- R3 [LOCAL] Put down the pillow on the sofa.\n- R4 [LOCAL] Put down the tea in the bedroom.",
+  "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Make the tea on the counter.\n- R2 [LOCAL] Pick up the tea bag and the kettle on the counter.\n- R3 [LOCAL] Dim the lights in the living room.\n- R4 [LOCAL] Move to the kitchen.\n- R5 [LOCAL] Dim the lamp on the desk.\n- R6 [LOCAL] Pick up the laptop on the desk.\n\n[t=1]\n- R3 [LOCAL] Pick up the laptop on the desk.\n- R4 [LOCAL] Pick up the tea in the kitchen.\n- R6 [LOCAL] Put down the laptop on the shelf.\n\n[t=2]\n- R1 [PASS] Give the tea to R6.\n- R3 [LOCAL] Put down the laptop on the shelf.\n- R6 [RECEIVE] Receive the tea from R1.\n\n[t=3]\n- R1 [ASK_HELP] Ask R4 to bring the tea to the bedroom.\n- R3 [LOCAL] Pick up the pillow on the sofa.\n- R4 [HELP] Bring the tea for R1 to the bedroom.\n\n[t=4]\n- R3 [LOCAL] Put down the pillow on the sofa.\n- R4 [LOCAL] Put down the tea in the bedroom.\n\n### Provenance\n\n#### Collaborations\n- R1-6 ASK_HELP bring tea from R1 (target -): candidates R2-5 by R2, R3-6 by R3, R4-1 by R4, R5-3 by R5, R6-5 by R6; selected R4-1 [graph_llm] R4 has the shortest makespan, and its load is manageable.\n- R2-4 ASK_HELP bring tea from R2 (target -): candidates R3-7 by R3, R4-2 by R4, R5-4 by R5, R6-6 by R6; selected none [graph_llm] deadline problem, R2-4 is not needed after selecting R1-6\n- R5-2 RECEIVE receive warm drink from R5 (target -): candidates none; selected none [graph_llm] No candidates available for R5-2.\n- R6-4 RECEIVE receive tea from R6 (target -): candidates R1-7 by R1, R2-6 by R2; selected R1-7 [graph_llm] R1 can pass the tea directly to R6, reducing the makespan.\n\n#### Proposals (without a request)\n(none)\n\n#### Order checks\n- C1: tea arrives in bedroom before R2-6m? independent (applied) R2's move is independent of the tea delivery.\n- C2: tea arrives in bedroom before R5-1? independent (applied) R5's dimming of the lamp is independent of the tea delivery.\n\n#### Hand-over orders added by code\n- R1-5 before R4-1: tea is prepared by R1 before it is carried\n- R1-7 before R4-1d: tea must arrive in bedroom first\n- R1-7 before R4-1: tea must arrive in bedroom first\n\n#### Batches (same action on several objects in one time step)\n- B1 R1 R1-1, R1-2: kept separate R1's actions are no longer needed as they hold objects at the end.\n- B2 R2 R2-1, R2-2: together R2-1, R2-2 Batching R2's actions helps reduce the makespan.\n\n#### Candidates not selected\n- R2-5 (R2) HELP bring tea\n- R2-6 (R2) PASS give tea\n- R3-6 (R3) HELP bring tea\n- R5-3 (R5) HELP bring tea\n- R6-5 (R6) HELP bring tea\n\n#### Dropped\n- R1-2 (R1) LOCAL pick_up kettle: dropped (one is enough) - One kettle is enough, and R2's actions are more aligned with the task.\n- R1-1 (R1) LOCAL pick_up tea bag: dropped (one is enough) - One tea bag is enough, and R2's actions are more aligned with the task.\n- R1-3 (R1) LOCAL put_down tea bag: dropped (one is enough) - One tea bag is enough, and R2's actions are more aligned with the task.\n- R1-4 (R1) LOCAL pick_up mug: dropped (unneeded) - R1 still holds the mug at the end, which is unnecessary.\n- R6-1 (R6) LOCAL dim lights: merged (same work) (covered by R5-1) - Both steps dim lights in the bedroom, same work\n- R2-3 (R2) LOCAL make tea: dropped (duplicate) (covered by R1-5) - R2-3 duplicates R1-5 (make tea)\n- R2-4 (R2) ASK_HELP bring tea: unmet request\n- R3-7 (R3) HELP bring tea: its request was removed\n- R4-2 (R4) HELP bring tea: its request was removed\n- R5-2 (R5) RECEIVE receive warm drink: unmet request\n- R5-4 (R5) HELP bring tea: its request was removed\n- R6-6 (R6) HELP bring tea: its request was removed\n\n#### Unresolved\n- rejected drop {'step': 'R1-2', 'kind': 'unneeded', 'duplicate_of': None}: not an existing step\n- rejected drop {'step': 'R2-1', 'kind': 'unneeded', 'duplicate_of': None}: R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K3 instead\n- rejected drop {'step': 'R2-2', 'kind': 'unneeded', 'duplicate_of': None}: R2-2 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead\n- rejected unselect {'unselect': 'R4-2D'}: not a chosen answer, request with an answer, or adopted proposal\n- R2 still holds tea_bag at the end (picked up in R2-1)\n- R2 still holds kettle at the end (picked up in R2-2)\n- R6 still holds tea at the end (picked up in R6-4)\n- R2-4 not met: deadline problem, R2-4 is not needed after selecting R1-6\n- R5-2 not met: No candidates available for R5-2.\n\n#### Uncovered goals\n(none)",
+  "offers": {
+    "R1": {
+      "robot": "R1",
+      "room": "kitchen",
+      "mobile": false,
+      "capability": "Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.",
+      "can_do": [
+        "make tea"
+      ],
+      "need_from_others": [
+        "dim lights",
+        "bring tea to bedroom",
+        "tidy bedroom"
+      ],
+      "has_items": [
+        "tea bag",
+        "kettle",
+        "mug"
+      ],
+      "reasoning": "I can make a warm drink and tidy up the kitchen to contribute to a quiet and tidy house.",
+      "item_places": {
+        "tea bag": "counter",
+        "kettle": "counter",
+        "mug": "sink basin"
+      },
+      "out_of_reach": []
+    },
+    "R2": {
+      "robot": "R2",
+      "room": "kitchen",
+      "mobile": true,
+      "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+      "can_do": [
+        "make tea",
+        "put away apple",
+        "put away avocado"
+      ],
+      "need_from_others": [
+        "dim lights in bedroom",
+        "bring tea to bedroom",
+        "tidy bedroom"
+      ],
+      "has_items": [
+        "apple",
+        "avocado",
+        "tea bag",
+        "kettle"
+      ],
+      "reasoning": "I can prepare a warm drink and help tidy up the kitchen, contributing to the task of setting up for bedtime.",
+      "item_places": {
+        "apple": "counter",
+        "avocado": "counter",
+        "tea bag": "counter",
+        "kettle": "counter"
+      },
+      "out_of_reach": []
+    },
+    "R3": {
+      "robot": "R3",
+      "room": "living_room",
+      "mobile": true,
+      "capability": "Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.",
+      "can_do": [
+        "dim lights",
+        "pick up laptop",
+        "put down laptop to shelf",
+        "pick up pillow",
+        "put down pillow to sofa"
+      ],
+      "need_from_others": [
+        "make warm drink",
+        "tidy bedroom"
+      ],
+      "has_items": [
+        "laptop",
+        "pillow"
+      ],
+      "reasoning": "I can help tidy the living room and dim the lights, but I need assistance with preparing a warm drink and getting the bedroom ready.",
+      "item_places": {
+        "laptop": "desk",
+        "pillow": "sofa"
+      },
+      "out_of_reach": []
+    },
+    "R4": {
+      "robot": "R4",
+      "room": "bathroom",
+      "mobile": true,
+      "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+      "can_do": [],
+      "need_from_others": [],
+      "has_items": [
+        "toothbrush",
+        "soap",
+        "towel"
+      ],
+      "reasoning": "The bathroom has nothing directly related to setting up for reading or sleeping, but I can help with tasks involving mobility between rooms if needed.",
+      "item_places": {
+        "toothbrush": "sink",
+        "soap": "sink",
+        "towel": "shower"
+      },
+      "out_of_reach": []
+    },
+    "R5": {
+      "robot": "R5",
+      "room": "bedroom",
+      "mobile": true,
+      "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+      "can_do": [
+        "dim lights"
+      ],
+      "need_from_others": [
+        "bring warm drink"
+      ],
+      "has_items": [
+        "lamp"
+      ],
+      "reasoning": "I can dim the lights and tidy up the bedroom, but I need help with a warm drink from the kitchen.",
+      "item_places": {
+        "lamp": "desk"
+      },
+      "out_of_reach": []
+    },
+    "R6": {
+      "robot": "R6",
+      "room": "bedroom",
+      "mobile": true,
+      "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+      "can_do": [
+        "dim lights",
+        "pick up laptop"
+      ],
+      "need_from_others": [
+        "bring warm drink"
+      ],
+      "has_items": [
+        "laptop"
+      ],
+      "reasoning": "I can help set up the bedroom for reading and sleeping by dimming the lights and tidying up.",
+      "item_places": {
+        "laptop": "desk"
+      },
+      "out_of_reach": []
+    }
+  },
+  "local_plans": {
+    "R1": {
+      "robot": "R1",
+      "goals": [
+        "make a warm drink"
+      ],
+      "steps": [
+        {
+          "id": "R1-1",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "tea bag",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea bag"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-2",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "kettle",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "kettle"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-3",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "tea bag",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [
+            "R1-1",
+            "R1-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea bag"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-4",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "mug",
+          "room": "kitchen",
+          "place": "sink_basin",
+          "target": null,
+          "after": [
+            "R1-3"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "mug"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-5",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "make",
+          "object": "tea",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [
+            "R1-2",
+            "R1-4"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-6",
+          "robot": "R1",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [
+            "R1-5"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": "kitchen"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R1-7",
+          "robot": "R1",
+          "type": "PASS",
+          "verb": "give",
+          "object": "tea",
+          "room": "kitchen",
+          "place": null,
+          "target": "R6",
+          "after": [
+            "R1-5"
+          ],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R6-4",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        }
+      ]
+    },
+    "R2": {
+      "robot": "R2",
+      "goals": [
+        "make tea and ask to bring it to the bedroom"
+      ],
+      "steps": [
+        {
+          "id": "R2-1",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "tea bag",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea bag"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R2-2",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "kettle",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "kettle"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R2-3",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "make",
+          "object": "tea",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [
+            "R2-1",
+            "R2-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R2-4",
+          "robot": "R2",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [
+            "R2-3"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": "kitchen"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R2-5",
+          "robot": "R2",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R1",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R1-6",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        },
+        {
+          "id": "R2-6",
+          "robot": "R2",
+          "type": "PASS",
+          "verb": "give",
+          "object": "tea",
+          "room": "bedroom",
+          "place": null,
+          "target": "R6",
+          "after": [
+            "R2-3"
+          ],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R6-4",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        }
+      ]
+    },
+    "R3": {
+      "robot": "R3",
+      "goals": [
+        "dim the lights in the living room and tidy up by putting away the laptop and pillow"
+      ],
+      "steps": [
+        {
+          "id": "R3-1",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "dim_lights",
+          "object": "lights",
+          "room": "living_room",
+          "place": "living_room",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "lights"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R3-2",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "laptop",
+          "room": "living_room",
+          "place": "desk",
+          "target": null,
+          "after": [
+            "R3-1"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "laptop"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R3-3",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "laptop",
+          "room": "living_room",
+          "place": "shelf",
+          "target": null,
+          "after": [
+            "R3-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "laptop"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R3-4",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "pillow",
+          "room": "living_room",
+          "place": "sofa",
+          "target": null,
+          "after": [
+            "R3-3"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "pillow"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R3-5",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "pillow",
+          "room": "living_room",
+          "place": "sofa",
+          "target": null,
+          "after": [
+            "R3-4"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "pillow"
+          ],
+          "from_room": "living_room"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R3-6",
+          "robot": "R3",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R1",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R1-6",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        },
+        {
+          "id": "R3-7",
+          "robot": "R3",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R2",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R2-4",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        }
+      ]
+    },
+    "R4": {
+      "robot": "R4",
+      "goals": [
+        "help other robots"
+      ],
+      "steps": [],
+      "answers": [
+        {
+          "id": "R4-1",
+          "robot": "R4",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R1",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R1-6",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        },
+        {
+          "id": "R4-2",
+          "robot": "R4",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R2",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R2-4",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        }
+      ]
+    },
+    "R5": {
+      "robot": "R5",
+      "goals": [
+        "dim the lights in the bedroom, tidy up the room, and receive a warm drink"
+      ],
+      "steps": [
+        {
+          "id": "R5-1",
+          "robot": "R5",
+          "type": "LOCAL",
+          "verb": "dim",
+          "object": "lamp",
+          "room": "bedroom",
+          "place": "desk",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "lamp"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R5-2",
+          "robot": "R5",
+          "type": "RECEIVE",
+          "verb": "receive",
+          "object": "warm drink",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "warm drink"
+          ],
+          "from_room": "bedroom"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R5-3",
+          "robot": "R5",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R1",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R1-6",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        },
+        {
+          "id": "R5-4",
+          "robot": "R5",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R2",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R2-4",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        }
+      ]
+    },
+    "R6": {
+      "robot": "R6",
+      "goals": [
+        "prepare the bedroom for reading and sleeping"
+      ],
+      "steps": [
+        {
+          "id": "R6-1",
+          "robot": "R6",
+          "type": "LOCAL",
+          "verb": "dim",
+          "object": "lights",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "lights"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R6-2",
+          "robot": "R6",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "laptop",
+          "room": "bedroom",
+          "place": "desk",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "laptop"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R6-3",
+          "robot": "R6",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "laptop",
+          "room": "bedroom",
+          "place": "shelf",
+          "target": null,
+          "after": [
+            "R6-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "laptop"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R6-4",
+          "robot": "R6",
+          "type": "RECEIVE",
+          "verb": "receive",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": "bedroom"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R6-5",
+          "robot": "R6",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R1",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R1-6",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        },
+        {
+          "id": "R6-6",
+          "robot": "R6",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "tea",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R2",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R2-4",
+          "reason": "generated by code (ablation)",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "tea"
+          ],
+          "from_room": null
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "decisions": [
+      {
+        "request": "R1-6",
+        "robot": "R2",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R2-5"
+      },
+      {
+        "request": "R1-6",
+        "robot": "R3",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R3-6"
+      },
+      {
+        "request": "R1-6",
+        "robot": "R4",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R4-1"
+      },
+      {
+        "request": "R1-6",
+        "robot": "R5",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R5-3"
+      },
+      {
+        "request": "R1-6",
+        "robot": "R6",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R6-5"
+      },
+      {
+        "request": "R2-4",
+        "robot": "R3",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R3-7"
+      },
+      {
+        "request": "R2-4",
+        "robot": "R4",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R4-2"
+      },
+      {
+        "request": "R2-4",
+        "robot": "R5",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R5-4"
+      },
+      {
+        "request": "R2-4",
+        "robot": "R6",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R6-6"
+      },
+      {
+        "request": "R6-4",
+        "robot": "R1",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R1-7"
+      },
+      {
+        "request": "R6-4",
+        "robot": "R2",
+        "source": "code",
+        "decision": "YES",
+        "reason": "generated by code (ablation)",
+        "status": "accepted",
+        "answer": "R2-6"
+      }
+    ],
+    "candidates": [
+      {
+        "request": "R6-4",
+        "answer": "R1-7",
+        "provider": "R1",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R1-6",
+        "answer": "R2-5",
+        "provider": "R2",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R6-4",
+        "answer": "R2-6",
+        "provider": "R2",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R1-6",
+        "answer": "R3-6",
+        "provider": "R3",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R2-4",
+        "answer": "R3-7",
+        "provider": "R3",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R1-6",
+        "answer": "R4-1",
+        "provider": "R4",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R2-4",
+        "answer": "R4-2",
+        "provider": "R4",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R1-6",
+        "answer": "R5-3",
+        "provider": "R5",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R2-4",
+        "answer": "R5-4",
+        "provider": "R5",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R1-6",
+        "answer": "R6-5",
+        "provider": "R6",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      },
+      {
+        "request": "R2-4",
+        "answer": "R6-6",
+        "provider": "R6",
+        "targeted": false,
+        "reason": "generated by code (ablation)"
+      }
+    ]
+  },
+  "graph": {
+    "summary": "MAIN ROOM: bedroom (the user is in this room: \"me\", \"the room\" and places the TASK does not put in a room mean the bedroom)\n\nDEADLINE: 5 minutes = time steps t=0..4\n\nROBOTS\nR1 | kitchen | FIXED | Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.\nR2 | kitchen | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR3 | living_room | MOBILE | Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.\nR4 | bathroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR5 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR6 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3; @a->b = the step starts in room a and ends in room b)\nR1 goals: [0] make a warm drink\n  R1-1 LOCAL pick_up tea bag @kitchen/counter (goal 0)\n  R1-2 LOCAL pick_up kettle @kitchen/counter (goal 0)\n  R1-3 LOCAL put_down tea bag @kitchen/counter (after R1-1, R1-2; goal 0)\n  R1-4 LOCAL pick_up mug @kitchen/sink_basin (after R1-3; goal 0)\n  R1-5 LOCAL make tea @kitchen/counter (after R1-2, R1-4; goal 0)\n  R1-6 ASK_HELP bring tea @kitchen->bedroom/bedroom (after R1-5; goal 0)\n  R1-7* PASS give tea -> R6 @kitchen (answers R6-4; after R1-5)\nR2 goals: [0] make tea and ask to bring it to the bedroom\n  R2-1 LOCAL pick_up tea bag @kitchen/counter (goal 0)\n  R2-2 LOCAL pick_up kettle @kitchen/counter (goal 0)\n  R2-3 LOCAL make tea @kitchen/counter (after R2-1, R2-2; goal 0)\n  R2-4 ASK_HELP bring tea @kitchen->bedroom/bedroom (after R2-3; goal 0)\n  R2-5* HELP bring tea -> R1 @bedroom/bedroom (answers R1-6)\n  R2-6* PASS give tea -> R6 @bedroom (answers R6-4; after R2-3)\nR3 goals: [0] dim the lights in the living room and tidy up by putting away the laptop and pillow\n  R3-1 LOCAL dim_lights lights @living_room/living_room (goal 0)\n  R3-2 LOCAL pick_up laptop @living_room/desk (after R3-1; goal 0)\n  R3-3 LOCAL put_down laptop @living_room/shelf (after R3-2; goal 0)\n  R3-4 LOCAL pick_up pillow @living_room/sofa (after R3-3; goal 0)\n  R3-5 LOCAL put_down pillow @living_room/sofa (after R3-4; goal 0)\n  R3-6* HELP bring tea -> R1 @bedroom/bedroom (answers R1-6)\n  R3-7* HELP bring tea -> R2 @bedroom/bedroom (answers R2-4)\nR4 goals: [0] help other robots\n  R4-1* HELP bring tea -> R1 @bedroom/bedroom (answers R1-6)\n  R4-2* HELP bring tea -> R2 @bedroom/bedroom (answers R2-4)\nR5 goals: [0] dim the lights in the bedroom, tidy up the room, and receive a warm drink\n  R5-1 LOCAL dim lamp @bedroom/desk (goal 0)\n  R5-2 RECEIVE receive warm drink @bedroom/bedroom (goal 0)\n  R5-3* HELP bring tea -> R1 @bedroom/bedroom (answers R1-6)\n  R5-4* HELP bring tea -> R2 @bedroom/bedroom (answers R2-4)\nR6 goals: [0] prepare the bedroom for reading and sleeping\n  R6-1 LOCAL dim lights @bedroom/bedroom (goal 0)\n  R6-2 LOCAL pick_up laptop @bedroom/desk (goal 0)\n  R6-3 LOCAL put_down laptop @bedroom/shelf (after R6-2; goal 0)\n  R6-4 RECEIVE receive tea @bedroom/bedroom (goal 0)\n  R6-5* HELP bring tea -> R1 @bedroom/bedroom (answers R1-6)\n  R6-6* HELP bring tea -> R2 @bedroom/bedroom (answers R2-4)\n\nREQUESTS\nR1-6 ASK_HELP bring tea @kitchen->bedroom/bedroom | from R1 | target - | if unmet, also lost: - | makespan if left unmet: 9\n  - R2-5 by R2 | untargeted | cycle: no | makespan if chosen: 9 | R2 load: 7 steps | \"generated by code (ablation)\"\n  - R3-6 by R3 | untargeted | cycle: no | makespan if chosen: 9 | R3 load: 13 steps | \"generated by code (ablation)\"\n  - R4-1 by R4 | untargeted | cycle: no | makespan if chosen: 9 | R4 load: 4 steps | \"generated by code (ablation)\"\n  - R5-3 by R5 | untargeted | cycle: no | makespan if chosen: 9 | R5 load: 5 steps | \"generated by code (ablation)\"\n  - R6-5 by R6 | untargeted | cycle: no | makespan if chosen: 9 | R6 load: 8 steps | \"generated by code (ablation)\"\nR2-4 ASK_HELP bring tea @kitchen->bedroom/bedroom | from R2 | target - | if unmet, also lost: - | makespan if left unmet: 8\n  - R3-7 by R3 | untargeted | cycle: no | makespan if chosen: 9 | R3 load: 9 steps | \"generated by code (ablation)\"\n  - R4-2 by R4 | untargeted | cycle: no | makespan if chosen: 9 | R4 load: 4 steps | \"generated by code (ablation)\"\n  - R5-4 by R5 | untargeted | cycle: no | makespan if chosen: 9 | R5 load: 5 steps | \"generated by code (ablation)\"\n  - R6-6 by R6 | untargeted | cycle: no | makespan if chosen: 9 | R6 load: 8 steps | \"generated by code (ablation)\"\nR5-2 RECEIVE receive warm drink @bedroom/bedroom | from R5 | target - | if unmet, also lost: -\n  (no candidates)\nR6-4 RECEIVE receive tea @bedroom/bedroom | from R6 | target - | if unmet, also lost: - | makespan if left unmet: 9\n  - R1-7 by R1 | untargeted | cycle: no | makespan if chosen: 9 | R1 load: 7 steps | \"generated by code (ablation)\"\n  - R2-6 by R2 | untargeted | cycle: no | makespan if chosen: 9 | R2 load: 9 steps | \"generated by code (ablation)\"\n\nDEFAULT CHOICES (requests spread over the robots that offered help): R1-6 -> R2-5 (R2), R2-4 -> R3-7 (R3), R6-4 -> R1-7 (R1) | makespan 9 (LATE: 4 after the deadline)\n  if every request it answered goes to R2: makespan 9 (LATE: 4 after the deadline)\n  if every request it answered goes to R3: makespan 9 (LATE: 4 after the deadline)\n  if every request it answered goes to R4: makespan 8 (LATE: 3 after the deadline)\n  if every request it answered goes to R5: makespan 8 (LATE: 3 after the deadline)\n  if every request it answered goes to R6: makespan 8 (LATE: 3 after the deadline)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n(none)\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\nB1: R1-1, R1-2 (R1 pick_up tea bag / kettle @kitchen/counter) | cycle: no | makespan if batched: 9\nB2: R2-1, R2-2 (R2 pick_up tea bag / kettle @kitchen/counter) | cycle: no | makespan if batched: 9\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n(none)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n- R2 holds 3 objects at t=3: kettle, tea, tea bag\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n- R1 still holds kettle (picked up in R1-2)\n- R1 still holds mug (picked up in R1-4)\n- R2 still holds tea bag (picked up in R2-1)\n- R2 still holds kettle (picked up in R2-2)\n- R6 still holds tea (picked up in R6-4)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n- bedroom: R1-6 (R1 ASK_HELP bring tea); R2-4 (R2 ASK_HELP bring tea); R5-2 (R5 RECEIVE receive warm drink); R6-4 (R6 RECEIVE receive tea)\n\nSAME KIND OF OBJECT IN DIFFERENT PLACES (different physical objects, each robot handles its own. Read the TASK and answer every one: need = \"all\" when the task needs every one of them, \"one\" when one is enough; then keep = the robot whose object stays)\nK1: kettle | R1: kitchen/counter -> kitchen/counter (R1-2) | R2: kitchen/counter -> kitchen/counter (R2-2)\nK2: laptop | R3: living_room/desk -> living_room/shelf (R3-2, R3-3) | R6: bedroom/desk -> bedroom/shelf (R6-2, R6-3)\nK3: tea bag | R1: kitchen/counter -> kitchen/counter (R1-1, R1-3) | R2: kitchen/counter -> kitchen/counter (R2-1)\n\nPOSSIBLE DUPLICATES\nD1: R1-6 (bring tea) | R2-4 (bring tea)\nD2: R1-5 (make tea) | R2-3 (make tea)\nD3: requests R1-6 (ASK_HELP tea) | R2-4 (ASK_HELP tea) | R6-4 (RECEIVE tea)\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\nC1: tea arrives in bedroom (by R2-5 / R3-6 / R4-1 / R5-3 / R6-5 / R3-7 / R4-2 / R5-4 / R6-6 / R1-7 / R2-6) ? R2-6m (R2 LOCAL move  @kitchen->bedroom)\nC2: tea arrives in bedroom (by R2-5 / R3-6 / R4-1 / R5-3 / R6-5 / R3-7 / R4-2 / R5-4 / R6-6 / R1-7 / R2-6) ? R5-1 (R5 LOCAL dim lamp @bedroom/desk)\n\nCONFLICTS\n- tea moved more than once (keep one): R2-5 (R2 bring tea @bedroom, answers R1-6); R3-7 (R3 bring tea @bedroom, answers R2-4); R1-7 (R1 give tea @bedroom, answers R6-4)\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 9 | R1 ends t=6 | R2 ends t=8 | R3 ends t=8 | R4 no steps | R5 ends t=0 | R6 ends t=5",
+    "llm_output": {
+      "select": [
+        {
+          "request": "R1-6",
+          "candidate": "R4-1",
+          "reason": "R4 has the shortest makespan, and its load is manageable."
+        },
+        {
+          "request": "R2-4",
+          "candidate": "R4-2",
+          "reason": "R4 has the shortest makespan, and its load is manageable."
+        },
+        {
+          "request": "R5-2",
+          "candidate": null,
+          "reason": "No candidates available for R5-2."
+        },
+        {
+          "request": "R6-4",
+          "candidate": "R1-7",
+          "reason": "R1 can pass the tea directly to R6, reducing the makespan."
+        }
+      ],
+      "adopt": [],
+      "merge": [],
+      "drop": [
+        {
+          "step": "R1-2",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R1 still holds the kettle at the end, which is unnecessary."
+        },
+        {
+          "step": "R1-4",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R1 still holds the mug at the end, which is unnecessary."
+        },
+        {
+          "step": "R2-1",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R2 still holds the tea bag at the end, which is unnecessary."
+        },
+        {
+          "step": "R2-2",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R2 still holds the kettle at the end, which is unnecessary."
+        }
+      ],
+      "order": [
+        {
+          "before": "R1-7",
+          "after": "R6-4",
+          "reason": "R1 must pass the tea to R6 before R6 receives it."
+        }
+      ],
+      "order_check": [
+        {
+          "check": "C1",
+          "answer": "independent",
+          "reason": "R2's move is independent of the tea delivery."
+        },
+        {
+          "check": "C2",
+          "answer": "independent",
+          "reason": "R5's dimming of the lamp is independent of the tea delivery."
+        }
+      ],
+      "copies": [
+        {
+          "check": "K1",
+          "need": "one",
+          "keep": "R2",
+          "reason": "One kettle is enough, and R2's actions are more aligned with the task."
+        },
+        {
+          "check": "K2",
+          "need": "all",
+          "reason": "Both laptops need to be put away as part of tidying up."
+        },
+        {
+          "check": "K3",
+          "need": "one",
+          "keep": "R2",
+          "reason": "One tea bag is enough, and R2's actions are more aligned with the task."
+        }
+      ],
+      "batch": [
+        {
+          "batch": "B1",
+          "together": false,
+          "reason": "R1's actions are no longer needed as they hold objects at the end."
+        },
+        {
+          "batch": "B2",
+          "together": true,
+          "reason": "Batching R2's actions helps reduce the makespan."
+        }
+      ],
+      "match": []
+    },
+    "applied_ops": [
+      {
+        "op": "select",
+        "request": "R1-6",
+        "candidate": "R4-1",
+        "by": "graph_llm",
+        "reason": "R4 has the shortest makespan, and its load is manageable."
+      },
+      {
+        "op": "select",
+        "request": "R2-4",
+        "candidate": "R4-2",
+        "by": "graph_llm",
+        "reason": "R4 has the shortest makespan, and its load is manageable."
+      },
+      {
+        "op": "select",
+        "request": "R5-2",
+        "candidate": null,
+        "by": "graph_llm",
+        "reason": "No candidates available for R5-2."
+      },
+      {
+        "op": "select",
+        "request": "R6-4",
+        "candidate": "R1-7",
+        "by": "graph_llm",
+        "reason": "R1 can pass the tea directly to R6, reducing the makespan."
+      },
+      {
+        "op": "copies",
+        "check": "K1",
+        "need": "one",
+        "keep": "R2",
+        "removed": [
+          "R1-2"
+        ],
+        "reason": "One kettle is enough, and R2's actions are more aligned with the task."
+      },
+      {
+        "op": "copies",
+        "check": "K3",
+        "need": "one",
+        "keep": "R2",
+        "removed": [
+          "R1-1",
+          "R1-3"
+        ],
+        "reason": "One tea bag is enough, and R2's actions are more aligned with the task."
+      },
+      {
+        "op": "drop",
+        "step": "R1-4",
+        "kind": "unneeded",
+        "duplicate_of": null,
+        "reason": "R1 still holds the mug at the end, which is unnecessary."
+      },
+      {
+        "op": "order",
+        "before": "R1-7",
+        "after": "R6-4",
+        "reason": "R1 must pass the tea to R6 before R6 receives it."
+      },
+      {
+        "op": "batch",
+        "batch": "B1",
+        "together": false,
+        "reason": "R1's actions are no longer needed as they hold objects at the end."
+      },
+      {
+        "op": "batch",
+        "batch": "B2",
+        "together": true,
+        "steps": [
+          "R2-1",
+          "R2-2"
+        ],
+        "reason": "Batching R2's actions helps reduce the makespan."
+      },
+      {
+        "op": "select",
+        "request": "R2-4",
+        "candidate": null,
+        "by": "graph_llm",
+        "reason": "deadline problem, R2-4 is not needed after selecting R1-6",
+        "round": "repair"
+      },
+      {
+        "op": "merge",
+        "keep": "R5-1",
+        "drop": [
+          "R6-1"
+        ],
+        "reason": "Both steps dim lights in the bedroom, same work",
+        "round": "repair"
+      },
+      {
+        "op": "drop",
+        "step": "R2-3",
+        "kind": "duplicate",
+        "duplicate_of": "R1-5",
+        "reason": "R2-3 duplicates R1-5 (make tea)",
+        "round": "repair"
+      }
+    ],
+    "rejected_ops": [
+      {
+        "op": "drop",
+        "input": {
+          "step": "R1-2",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "not an existing step"
+      },
+      {
+        "op": "drop",
+        "input": {
+          "step": "R2-1",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K3 instead"
+      },
+      {
+        "op": "drop",
+        "input": {
+          "step": "R2-2",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "R2-2 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+      },
+      {
+        "op": "unselect",
+        "input": {
+          "unselect": "R4-2D"
+        },
+        "why": "not a chosen answer, request with an answer, or adopted proposal"
+      }
+    ],
+    "orders": [
+      [
+        "R1-7",
+        "R6-4"
+      ]
+    ],
+    "selection": {
+      "R1-6": "R4-1",
+      "R2-4": null,
+      "R5-2": null,
+      "R6-4": "R1-7"
+    },
+    "final": {
+      "makespan": 5,
+      "times": {
+        "R1-5": 0,
+        "R1-6": 3,
+        "R1-7": 2,
+        "R2-1": 0,
+        "R2-2": 0,
+        "R3-1": 0,
+        "R3-2": 1,
+        "R3-3": 2,
+        "R3-4": 3,
+        "R3-5": 4,
+        "R4-1m": 0,
+        "R4-1k": 1,
+        "R4-1": 3,
+        "R4-1d": 4,
+        "R5-1": 0,
+        "R6-2": 0,
+        "R6-3": 1,
+        "R6-4": 2
+      },
+      "pairs": [
+        [
+          "R1-6",
+          "R4-1"
+        ],
+        [
+          "R6-4",
+          "R1-7"
+        ]
+      ],
+      "removed": {
+        "R1-2": {
+          "why": "dropped (one is enough)",
+          "root": "R1-2",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R1-1": {
+          "why": "dropped (one is enough)",
+          "root": "R1-1",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R1-3": {
+          "why": "dropped (one is enough)",
+          "root": "R1-3",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R1-4": {
+          "why": "dropped (unneeded)",
+          "root": "R1-4",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R6-1": {
+          "why": "merged (same work)",
+          "root": "R6-1",
+          "covered_by": "R5-1",
+          "bridge": false
+        },
+        "R2-3": {
+          "why": "dropped (duplicate)",
+          "root": "R2-3",
+          "covered_by": "R1-5",
+          "bridge": false
+        },
+        "R2-4": {
+          "why": "unmet request",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-5": {
+          "why": "candidate not selected",
+          "root": "R2-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-5d": {
+          "why": "goes with a removed step",
+          "root": "R2-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-6": {
+          "why": "candidate not selected",
+          "root": "R2-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-6": {
+          "why": "candidate not selected",
+          "root": "R3-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-6d": {
+          "why": "goes with a removed step",
+          "root": "R3-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-7": {
+          "why": "its request was removed",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-7d": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-2": {
+          "why": "its request was removed",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-2d": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-2": {
+          "why": "unmet request",
+          "root": "R5-2",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-3": {
+          "why": "candidate not selected",
+          "root": "R5-3",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-3d": {
+          "why": "goes with a removed step",
+          "root": "R5-3",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-4": {
+          "why": "its request was removed",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-4d": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-5": {
+          "why": "candidate not selected",
+          "root": "R6-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-5d": {
+          "why": "goes with a removed step",
+          "root": "R6-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-6": {
+          "why": "its request was removed",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-6d": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-5k": {
+          "why": "goes with a removed step",
+          "root": "R2-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-6m": {
+          "why": "goes with a removed step",
+          "root": "R2-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-6m": {
+          "why": "goes with a removed step",
+          "root": "R3-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-6k": {
+          "why": "goes with a removed step",
+          "root": "R3-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-7m": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R3-7k": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-2m": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-2k": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-3m": {
+          "why": "goes with a removed step",
+          "root": "R5-3",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-3k": {
+          "why": "goes with a removed step",
+          "root": "R5-3",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-4m": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R5-4k": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-5m": {
+          "why": "goes with a removed step",
+          "root": "R6-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-5k": {
+          "why": "goes with a removed step",
+          "root": "R6-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-6m": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R6-6k": {
+          "why": "goes with a removed step",
+          "root": "R2-4",
+          "covered_by": null,
+          "bridge": false
+        }
+      }
+    },
+    "repair": {
+      "problems": [
+        {
+          "kind": "duplicate",
+          "steps": [
+            "R1-5",
+            "R2-3"
+          ],
+          "text": "same work more than once: R1-5 (R1 LOCAL make tea @kitchen, t=0); R2-3 (R2 LOCAL make tea @kitchen, t=1)"
+        },
+        {
+          "kind": "arrivals",
+          "steps": [
+            "R6-3",
+            "R4-1"
+          ],
+          "text": "objects brought into the bedroom: R6-3 (R6 LOCAL put_down laptop @bedroom, t=2); R4-1 (R4 HELP bring tea @bedroom, t=4). Check whether two of them are the same thing under different names (for example a mug and a warm drink)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R2-1"
+          ],
+          "text": "R2 still holds tea bag at the end (picked up in R2-1)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R2-2"
+          ],
+          "text": "R2 still holds kettle at the end (picked up in R2-2)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R6-4"
+          ],
+          "text": "R6 still holds tea at the end (picked up in R6-4)"
+        },
+        {
+          "kind": "not_held",
+          "steps": [
+            "R4-2d"
+          ],
+          "text": "R4-2d (R4 LOCAL put_down tea @bedroom, t=5): R4 does not hold the tea then (it let go of it in R4-1d)"
+        },
+        {
+          "kind": "deadline",
+          "steps": [
+            "R4-1d",
+            "R4-2d"
+          ],
+          "text": "after the deadline (5 minutes = t=0..4): R4-1d (R4 LOCAL put_down tea @bedroom, t=5); R4-2d (R4 LOCAL put_down tea @bedroom, t=5)"
+        }
+      ],
+      "llm_output": {
+        "select": [
+          {
+            "request": "R2-4",
+            "candidate": "null",
+            "reason": "deadline problem, R2-4 is not needed after selecting R1-6"
+          }
+        ],
+        "drop": [
+          {
+            "step": "R2-3",
+            "kind": "duplicate",
+            "duplicate_of": "R1-5",
+            "reason": "R2-3 duplicates R1-5 (make tea)"
+          }
+        ],
+        "merge": [
+          {
+            "keep": "R5-1",
+            "drop": [
+              "R6-1"
+            ],
+            "reason": "Both steps dim lights in the bedroom, same work"
+          }
+        ],
+        "unselect": [
+          {
+            "step": "R4-2d",
+            "reason": "R4 does not hold the tea at that time"
+          }
+        ],
+        "match": [],
+        "order": []
+      },
+      "left": [
+        {
+          "kind": "held",
+          "steps": [
+            "R2-1"
+          ],
+          "text": "R2 still holds tea bag at the end (picked up in R2-1)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R2-2"
+          ],
+          "text": "R2 still holds kettle at the end (picked up in R2-2)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R6-4"
+          ],
+          "text": "R6 still holds tea at the end (picked up in R6-4)"
+        }
+      ]
+    }
+  },
+  "report": {
+    "copies": [
+      {
+        "id": "K1",
+        "object": "kettle",
+        "chains": [
+          {
+            "robot": "R1",
+            "steps": [
+              "R1-2"
+            ],
+            "from": "kitchen/counter",
+            "to": "kitchen/counter"
+          },
+          {
+            "robot": "R2",
+            "steps": [
+              "R2-2"
+            ],
+            "from": "kitchen/counter",
+            "to": "kitchen/counter"
+          }
+        ],
+        "need": "one",
+        "keep": "R2",
+        "reason": "One kettle is enough, and R2's actions are more aligned with the task.",
+        "status": "applied",
+        "removed": [
+          "R1-2"
+        ]
+      },
+      {
+        "id": "K2",
+        "object": "laptop",
+        "chains": [
+          {
+            "robot": "R3",
+            "steps": [
+              "R3-2",
+              "R3-3"
+            ],
+            "from": "living_room/desk",
+            "to": "living_room/shelf"
+          },
+          {
+            "robot": "R6",
+            "steps": [
+              "R6-2",
+              "R6-3"
+            ],
+            "from": "bedroom/desk",
+            "to": "bedroom/shelf"
+          }
+        ],
+        "need": "all",
+        "keep": null,
+        "reason": "Both laptops need to be put away as part of tidying up.",
+        "status": "applied"
+      },
+      {
+        "id": "K3",
+        "object": "tea_bag",
+        "chains": [
+          {
+            "robot": "R1",
+            "steps": [
+              "R1-1",
+              "R1-3"
+            ],
+            "from": "kitchen/counter",
+            "to": "kitchen/counter"
+          },
+          {
+            "robot": "R2",
+            "steps": [
+              "R2-1"
+            ],
+            "from": "kitchen/counter",
+            "to": "kitchen/counter"
+          }
+        ],
+        "need": "one",
+        "keep": "R2",
+        "reason": "One tea bag is enough, and R2's actions are more aligned with the task.",
+        "status": "applied",
+        "removed": [
+          "R1-1",
+          "R1-3"
+        ]
+      }
+    ],
+    "collaborations": [
+      {
+        "request": "R1-6",
+        "requester": "R1",
+        "type": "ASK_HELP",
+        "verb": "bring",
+        "object": "tea",
+        "target": null,
+        "candidates": [
+          {
+            "answer": "R2-5",
+            "robot": "R2",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R3-6",
+            "robot": "R3",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R4-1",
+            "robot": "R4",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R5-3",
+            "robot": "R5",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R6-5",
+            "robot": "R6",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          }
+        ],
+        "stage3_no": [],
+        "selected": "R4-1",
+        "decided_by": "graph_llm",
+        "reason": "R4 has the shortest makespan, and its load is manageable.",
+        "in_plan": true,
+        "merged_into": null
+      },
+      {
+        "request": "R2-4",
+        "requester": "R2",
+        "type": "ASK_HELP",
+        "verb": "bring",
+        "object": "tea",
+        "target": null,
+        "candidates": [
+          {
+            "answer": "R3-7",
+            "robot": "R3",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R4-2",
+            "robot": "R4",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R5-4",
+            "robot": "R5",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R6-6",
+            "robot": "R6",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          }
+        ],
+        "stage3_no": [],
+        "selected": null,
+        "decided_by": "graph_llm",
+        "reason": "deadline problem, R2-4 is not needed after selecting R1-6",
+        "in_plan": false,
+        "merged_into": null
+      },
+      {
+        "request": "R5-2",
+        "requester": "R5",
+        "type": "RECEIVE",
+        "verb": "receive",
+        "object": "warm drink",
+        "target": null,
+        "candidates": [],
+        "stage3_no": [],
+        "selected": null,
+        "decided_by": "graph_llm",
+        "reason": "No candidates available for R5-2.",
+        "in_plan": false,
+        "merged_into": null
+      },
+      {
+        "request": "R6-4",
+        "requester": "R6",
+        "type": "RECEIVE",
+        "verb": "receive",
+        "object": "tea",
+        "target": null,
+        "candidates": [
+          {
+            "answer": "R1-7",
+            "robot": "R1",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          },
+          {
+            "answer": "R2-6",
+            "robot": "R2",
+            "targeted": false,
+            "reason": "generated by code (ablation)"
+          }
+        ],
+        "stage3_no": [],
+        "selected": "R1-7",
+        "decided_by": "graph_llm",
+        "reason": "R1 can pass the tea directly to R6, reducing the makespan.",
+        "in_plan": true,
+        "merged_into": null
+      }
+    ],
+    "proposals": [],
+    "order_checks": [
+      {
+        "id": "C1",
+        "object": "tea",
+        "room": "bedroom",
+        "deliveries": [
+          "R2-5",
+          "R3-6",
+          "R4-1",
+          "R5-3",
+          "R6-5",
+          "R3-7",
+          "R4-2",
+          "R5-4",
+          "R6-6",
+          "R1-7",
+          "R2-6"
+        ],
+        "step": "R2-6m",
+        "answer": "independent",
+        "reason": "R2's move is independent of the tea delivery.",
+        "status": "applied"
+      },
+      {
+        "id": "C2",
+        "object": "tea",
+        "room": "bedroom",
+        "deliveries": [
+          "R2-5",
+          "R3-6",
+          "R4-1",
+          "R5-3",
+          "R6-5",
+          "R3-7",
+          "R4-2",
+          "R5-4",
+          "R6-6",
+          "R1-7",
+          "R2-6"
+        ],
+        "step": "R5-1",
+        "answer": "independent",
+        "reason": "R5's dimming of the lamp is independent of the tea delivery.",
+        "status": "applied"
+      }
+    ],
+    "auto_orders": [
+      {
+        "before": "R1-5",
+        "after": "R4-1",
+        "why": "tea is prepared by R1 before it is carried"
+      },
+      {
+        "before": "R1-7",
+        "after": "R4-1d",
+        "why": "tea must arrive in bedroom first"
+      },
+      {
+        "before": "R1-7",
+        "after": "R4-1",
+        "why": "tea must arrive in bedroom first"
+      }
+    ],
+    "batches": [
+      {
+        "batch": "B1",
+        "robot": "R1",
+        "steps": [
+          "R1-1",
+          "R1-2"
+        ],
+        "batched": [],
+        "together": false,
+        "reason": "R1's actions are no longer needed as they hold objects at the end.",
+        "status": "kept separate"
+      },
+      {
+        "batch": "B2",
+        "robot": "R2",
+        "steps": [
+          "R2-1",
+          "R2-2"
+        ],
+        "batched": [
+          "R2-1",
+          "R2-2"
+        ],
+        "together": true,
+        "reason": "Batching R2's actions helps reduce the makespan.",
+        "status": "batched"
+      }
+    ],
+    "handovers": {},
+    "held": [
+      {
+        "robot": "R2",
+        "step": "R2-1",
+        "objects": [
+          "tea_bag"
+        ]
+      },
+      {
+        "robot": "R2",
+        "step": "R2-2",
+        "objects": [
+          "kettle"
+        ]
+      },
+      {
+        "robot": "R6",
+        "step": "R6-4",
+        "objects": [
+          "tea"
+        ]
+      }
+    ],
+    "over_hands": [],
+    "repair": {
+      "problems": [
+        {
+          "kind": "duplicate",
+          "steps": [
+            "R1-5",
+            "R2-3"
+          ],
+          "text": "same work more than once: R1-5 (R1 LOCAL make tea @kitchen, t=0); R2-3 (R2 LOCAL make tea @kitchen, t=1)"
+        },
+        {
+          "kind": "arrivals",
+          "steps": [
+            "R6-3",
+            "R4-1"
+          ],
+          "text": "objects brought into the bedroom: R6-3 (R6 LOCAL put_down laptop @bedroom, t=2); R4-1 (R4 HELP bring tea @bedroom, t=4). Check whether two of them are the same thing under different names (for example a mug and a warm drink)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R2-1"
+          ],
+          "text": "R2 still holds tea bag at the end (picked up in R2-1)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R2-2"
+          ],
+          "text": "R2 still holds kettle at the end (picked up in R2-2)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R6-4"
+          ],
+          "text": "R6 still holds tea at the end (picked up in R6-4)"
+        },
+        {
+          "kind": "not_held",
+          "steps": [
+            "R4-2d"
+          ],
+          "text": "R4-2d (R4 LOCAL put_down tea @bedroom, t=5): R4 does not hold the tea then (it let go of it in R4-1d)"
+        },
+        {
+          "kind": "deadline",
+          "steps": [
+            "R4-1d",
+            "R4-2d"
+          ],
+          "text": "after the deadline (5 minutes = t=0..4): R4-1d (R4 LOCAL put_down tea @bedroom, t=5); R4-2d (R4 LOCAL put_down tea @bedroom, t=5)"
+        }
+      ],
+      "llm_output": {
+        "select": [
+          {
+            "request": "R2-4",
+            "candidate": "null",
+            "reason": "deadline problem, R2-4 is not needed after selecting R1-6"
+          }
+        ],
+        "drop": [
+          {
+            "step": "R2-3",
+            "kind": "duplicate",
+            "duplicate_of": "R1-5",
+            "reason": "R2-3 duplicates R1-5 (make tea)"
+          }
+        ],
+        "merge": [
+          {
+            "keep": "R5-1",
+            "drop": [
+              "R6-1"
+            ],
+            "reason": "Both steps dim lights in the bedroom, same work"
+          }
+        ],
+        "unselect": [
+          {
+            "step": "R4-2d",
+            "reason": "R4 does not hold the tea at that time"
+          }
+        ],
+        "match": [],
+        "order": []
+      },
+      "left": [
+        {
+          "kind": "held",
+          "steps": [
+            "R2-1"
+          ],
+          "text": "R2 still holds tea bag at the end (picked up in R2-1)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R2-2"
+          ],
+          "text": "R2 still holds kettle at the end (picked up in R2-2)"
+        },
+        {
+          "kind": "held",
+          "steps": [
+            "R6-4"
+          ],
+          "text": "R6 still holds tea at the end (picked up in R6-4)"
+        }
+      ]
+    },
+    "not_selected": [
+      {
+        "step": "R2-5",
+        "robot": "R2",
+        "text": "HELP bring tea",
+        "why": "candidate not selected",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R2-6",
+        "robot": "R2",
+        "text": "PASS give tea",
+        "why": "candidate not selected",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R3-6",
+        "robot": "R3",
+        "text": "HELP bring tea",
+        "why": "candidate not selected",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R5-3",
+        "robot": "R5",
+        "text": "HELP bring tea",
+        "why": "candidate not selected",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R6-5",
+        "robot": "R6",
+        "text": "HELP bring tea",
+        "why": "candidate not selected",
+        "covered_by": null,
+        "reason": ""
+      }
+    ],
+    "dropped": [
+      {
+        "step": "R1-2",
+        "robot": "R1",
+        "text": "LOCAL pick_up kettle",
+        "why": "dropped (one is enough)",
+        "covered_by": null,
+        "reason": "One kettle is enough, and R2's actions are more aligned with the task."
+      },
+      {
+        "step": "R1-1",
+        "robot": "R1",
+        "text": "LOCAL pick_up tea bag",
+        "why": "dropped (one is enough)",
+        "covered_by": null,
+        "reason": "One tea bag is enough, and R2's actions are more aligned with the task."
+      },
+      {
+        "step": "R1-3",
+        "robot": "R1",
+        "text": "LOCAL put_down tea bag",
+        "why": "dropped (one is enough)",
+        "covered_by": null,
+        "reason": "One tea bag is enough, and R2's actions are more aligned with the task."
+      },
+      {
+        "step": "R1-4",
+        "robot": "R1",
+        "text": "LOCAL pick_up mug",
+        "why": "dropped (unneeded)",
+        "covered_by": null,
+        "reason": "R1 still holds the mug at the end, which is unnecessary."
+      },
+      {
+        "step": "R6-1",
+        "robot": "R6",
+        "text": "LOCAL dim lights",
+        "why": "merged (same work)",
+        "covered_by": "R5-1",
+        "reason": "Both steps dim lights in the bedroom, same work"
+      },
+      {
+        "step": "R2-3",
+        "robot": "R2",
+        "text": "LOCAL make tea",
+        "why": "dropped (duplicate)",
+        "covered_by": "R1-5",
+        "reason": "R2-3 duplicates R1-5 (make tea)"
+      },
+      {
+        "step": "R2-4",
+        "robot": "R2",
+        "text": "ASK_HELP bring tea",
+        "why": "unmet request",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R3-7",
+        "robot": "R3",
+        "text": "HELP bring tea",
+        "why": "its request was removed",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R4-2",
+        "robot": "R4",
+        "text": "HELP bring tea",
+        "why": "its request was removed",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R5-2",
+        "robot": "R5",
+        "text": "RECEIVE receive warm drink",
+        "why": "unmet request",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R5-4",
+        "robot": "R5",
+        "text": "HELP bring tea",
+        "why": "its request was removed",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R6-6",
+        "robot": "R6",
+        "text": "HELP bring tea",
+        "why": "its request was removed",
+        "covered_by": null,
+        "reason": ""
+      }
+    ],
+    "unresolved": [
+      {
+        "kind": "rejected_op",
+        "op": "drop",
+        "input": {
+          "step": "R1-2",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "not an existing step"
+      },
+      {
+        "kind": "rejected_op",
+        "op": "drop",
+        "input": {
+          "step": "R2-1",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K3 instead"
+      },
+      {
+        "kind": "rejected_op",
+        "op": "drop",
+        "input": {
+          "step": "R2-2",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "R2-2 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+      },
+      {
+        "kind": "rejected_op",
+        "op": "unselect",
+        "input": {
+          "unselect": "R4-2D"
+        },
+        "why": "not a chosen answer, request with an answer, or adopted proposal"
+      },
+      {
+        "kind": "held",
+        "step": "R2-1",
+        "robot": "R2",
+        "objects": [
+          "tea_bag"
+        ],
+        "why": "picked up and never put down, carried or given"
+      },
+      {
+        "kind": "held",
+        "step": "R2-2",
+        "robot": "R2",
+        "objects": [
+          "kettle"
+        ],
+        "why": "picked up and never put down, carried or given"
+      },
+      {
+        "kind": "held",
+        "step": "R6-4",
+        "robot": "R6",
+        "objects": [
+          "tea"
+        ],
+        "why": "picked up and never put down, carried or given"
+      },
+      {
+        "kind": "unmet_request",
+        "request": "R2-4",
+        "why": "deadline problem, R2-4 is not needed after selecting R1-6"
+      },
+      {
+        "kind": "unmet_request",
+        "request": "R5-2",
+        "why": "No candidates available for R5-2."
+      }
+    ],
+    "coverage": [
+      {
+        "robot": "R1",
+        "goal": 0,
+        "text": "make a warm drink",
+        "status": "covered"
+      },
+      {
+        "robot": "R2",
+        "goal": 0,
+        "text": "make tea and ask to bring it to the bedroom",
+        "status": "covered"
+      },
+      {
+        "robot": "R3",
+        "goal": 0,
+        "text": "dim the lights in the living room and tidy up by putting away the laptop and pillow",
+        "status": "covered"
+      },
+      {
+        "robot": "R4",
+        "goal": 0,
+        "text": "help other robots",
+        "status": "helping",
+        "helps": [
+          "R4-1"
+        ]
+      },
+      {
+        "robot": "R5",
+        "goal": 0,
+        "text": "dim the lights in the bedroom, tidy up the room, and receive a warm drink",
+        "status": "covered"
+      },
+      {
+        "robot": "R6",
+        "goal": 0,
+        "text": "prepare the bedroom for reading and sleeping",
+        "status": "covered"
+      }
+    ],
+    "uncovered": []
+  },
+  "events": [
+    {
+      "stage": "stage2",
+      "kind": "rule_check",
+      "robot": "R1",
+      "problems": [
+        "step 2 (pick_up mug): you would hold 3 objects (kettle, mug, tea bag), but you have two hands. Put down or carry objects before you pick up more."
+      ]
+    },
+    {
+      "stage": "stage2",
+      "kind": "rule_fix",
+      "robot": "R1",
+      "kept": "rewrite",
+      "remaining": [],
+      "first_answer": {
+        "goals": [
+          "make a warm drink"
+        ],
+        "steps": [
+          {
+            "type": "LOCAL",
+            "verb": "pick up",
+            "object": "tea bag",
+            "start_room": "kitchen",
+            "end_room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0
+          },
+          {
+            "type": "LOCAL",
+            "verb": "pick up",
+            "object": "kettle",
+            "start_room": "kitchen",
+            "end_room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0
+          },
+          {
+            "type": "LOCAL",
+            "verb": "pick up",
+            "object": "mug",
+            "start_room": "kitchen",
+            "end_room": "kitchen",
+            "place": "sink basin",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0
+          },
+          {
+            "type": "LOCAL",
+            "verb": "make",
+            "object": "tea",
+            "start_room": "kitchen",
+            "end_room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [
+              0,
+              1,
+              2
+            ],
+            "enables": null,
+            "serves": 0
+          },
+          {
+            "type": "ASK_HELP",
+            "verb": "bring",
+            "object": "tea",
+            "start_room": "kitchen",
+            "end_room": "bedroom",
+            "place": "bedroom",
+            "target": null,
+            "after": [
+              3
+            ],
+            "enables": null,
+            "serves": 0
+          }
+        ]
+      }
+    },
+    {
+      "stage": "stage3",
+      "kind": "ablation_no_proposal",
+      "n_candidates": 11
+    },
+    {
+      "stage": "stage4",
+      "kind": "copies",
+      "check": "K1",
+      "object": "kettle",
+      "keep": "R2",
+      "removed": [
+        "R1-2"
+      ],
+      "reason": "One kettle is enough, and R2's actions are more aligned with the task."
+    },
+    {
+      "stage": "stage4",
+      "kind": "copies",
+      "check": "K3",
+      "object": "tea_bag",
+      "keep": "R2",
+      "removed": [
+        "R1-1",
+        "R1-3"
+      ],
+      "reason": "One tea bag is enough, and R2's actions are more aligned with the task."
+    },
+    {
+      "stage": "stage4",
+      "kind": "op_rejected",
+      "op": "drop",
+      "input": {
+        "step": "R1-2",
+        "kind": "unneeded",
+        "duplicate_of": null
+      },
+      "why": "not an existing step"
+    },
+    {
+      "stage": "stage4",
+      "kind": "op_rejected",
+      "op": "drop",
+      "input": {
+        "step": "R2-1",
+        "kind": "unneeded",
+        "duplicate_of": null
+      },
+      "why": "R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K3 instead"
+    },
+    {
+      "stage": "stage4",
+      "kind": "op_rejected",
+      "op": "drop",
+      "input": {
+        "step": "R2-2",
+        "kind": "unneeded",
+        "duplicate_of": null
+      },
+      "why": "R2-2 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+    },
+    {
+      "stage": "stage4",
+      "kind": "batch",
+      "batch": "B2",
+      "steps": [
+        "R2-1",
+        "R2-2"
+      ],
+      "reason": "Batching R2's actions helps reduce the makespan."
+    },
+    {
+      "stage": "stage4",
+      "kind": "op_rejected",
+      "op": "unselect",
+      "input": {
+        "unselect": "R4-2D"
+      },
+      "why": "not a chosen answer, request with an answer, or adopted proposal"
+    },
+    {
+      "stage": "stage4",
+      "kind": "repair",
+      "found": 7
+    }
+  ],
+  "metrics": {
+    "llm_calls": 15,
+    "prompt_tokens": 36250,
+    "completion_tokens": 2681,
+    "total_tokens": 38931,
+    "by_stage": {
+      "stage1": {
+        "llm_calls": 6,
+        "prompt_tokens": 9997,
+        "completion_tokens": 527,
+        "api_sec": 20.53
+      },
+      "stage2": {
+        "llm_calls": 7,
+        "prompt_tokens": 19389,
+        "completion_tokens": 1492,
+        "api_sec": 15.08
+      },
+      "stage4": {
+        "llm_calls": 1,
+        "prompt_tokens": 5004,
+        "completion_tokens": 524,
+        "api_sec": 3.42
+      },
+      "repair": {
+        "llm_calls": 1,
+        "prompt_tokens": 1860,
+        "completion_tokens": 138,
+        "api_sec": 1.99
+      }
+    },
+    "stage_time_sec": {
+      "stage1": 4.97,
+      "stage2": 4.2,
+      "stage3": 0.0,
+      "stage4": 5.54
+    },
+    "makespan": 5,
+    "steps_per_robot": {
+      "R1": 3,
+      "R2": 2,
+      "R3": 5,
+      "R4": 4,
+      "R5": 1,
+      "R6": 3
+    },
+    "n_requests": 4,
+    "n_collaborations": 2,
+    "graph_llm_ops_applied": 13,
+    "graph_llm_ops_rejected": 4,
+    "selected_by_graph_llm": 4,
+    "selected_by_rule_default": 0,
+    "selected_by_rules_only": 0,
+    "unresolved_requests": 2,
+    "stage3_yes": 11,
+    "stage3_no": 0,
+    "stage3_rejected": 0,
+    "uncovered_goals": 0,
+    "n_proposals": 0,
+    "proposals_adopted": 0,
+    "order_checks": 2,
+    "order_checks_first": 0,
+    "order_checks_unanswered": 0,
+    "auto_orders": 3,
+    "batch_candidates": 2,
+    "batches_applied": 1,
+    "batched_steps_saved": 1,
+    "stage2_flagged_steps": 0,
+    "handovers": 0,
+    "held_at_end": 3,
+    "over_hands": 0,
+    "matches": 0,
+    "repair_found": 7,
+    "repair_left": 3,
+    "repair_ops": 3,
+    "stage2_rule_checks": 1,
+    "stage2_rewrites": 1,
+    "wall_time_sec": 14.7
+  },
+  "config": {
+    "share_offers": true,
+    "use_edge_proposal": false,
+    "use_graph_llm": true,
+    "deadline_min": 5
+  },
+  "settings": {
+    "model": "gpt-4o",
+    "temperature": 0.5,
+    "image_detail": "low"
+  }
+}

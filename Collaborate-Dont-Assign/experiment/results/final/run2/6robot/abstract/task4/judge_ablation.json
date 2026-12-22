@@ -1,0 +1,52 @@
+{
+ "abstract|4|0": {
+  "labels": {
+   "PLAN_A": "no_offer",
+   "PLAN_B": "no_proposal",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "no_graph_llm"
+  },
+  "scores": {
+   "no_offer": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan prepares seating and some snacks (bread, wine), but misses the 10-minute deadline (the last step is at [t=10], which means it takes 11 minutes). Furthermore, R1's prepared coffee and apple are left in the kitchen and never served.",
+    "GF_reason": "Some actions are executable, but there is a major error in environment information: R2 interacts with 'cheese' at [t=3] and [t=4], but cheese does not exist in the kitchen.",
+    "SC_reason": "Some of the action order is appropriate, but there are state inconsistencies. For example, R2 slices the bread at [t=1] while presumably still holding it, and R2 arranges unspecified 'snacks' on a plate at [t=7] after R3 already picked up the bread at [t=4].",
+    "CQ_reason": "Some collaboration exists, as R3 helps R2 bring the bread to the living room at [t=9]. However, the effect of working together is insufficient because R1's work is completely ignored, and R2's interaction with the hallucinated cheese reduces efficiency."
+   },
+   "no_proposal": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan finishes within the deadline, but fails to reflect most goals. R1 prepares coffee, bread, and apple, but they are left in the kitchen. Seating is arranged by R5, who lacks the physical capability to do so.",
+    "GF_reason": "There is a major violation of capability constraints: R5 is a Mobile_Light robot and CANNOT PushFurniture, but is assigned to 'Arrange the chairs' at [t=1] and 'Arrange the sofa' at [t=3].",
+    "SC_reason": "The action order and state changes are insufficiently considered. There are duplicated and conflicting actions, as R3 arranges the chairs and sofa at [t=0] and [t=1], but then R5 is asked to arrange them again at [t=1] and [t=3].",
+    "CQ_reason": "Most collaborative actions contradict each other, as R4 asks R5 to do what R3 already did. Additionally, R1's preparations are completely ignored by the other robots, making the shared goal difficult to achieve."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan prepares seating and brings food and drinks to the living room, but misses the 10-minute deadline significantly (ends at [t=15]). Also, the coffee made by R1 is left in the kitchen.",
+    "GF_reason": "The plan considers capabilities overall, but the feasibility of some actions is insufficient. For example, R5's action to 'Pick up the wine bottle in the fridge' at [t=13] fails because R2 already moved it to the counter at [t=7].",
+    "SC_reason": "There are major state inconsistencies, such as R5 picking up the wine bottle from the fridge at [t=13] after R2 already put it on the counter at [t=7]. R3 also has duplicated move actions to the kitchen at [t=3] and [t=4].",
+    "CQ_reason": "There is explicit collaboration with R2 passing items to R3 and R5 at [t=11] and [t=12]. However, R1's work is ignored, and R5's retrieval of the wine bottle conflicts with R2's previous actions."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals efficiently, extending to [t=26] (way past the 10-minute deadline). It includes hallucinated objects and repetitive, ungrounded actions.",
+    "GF_reason": "There are major errors in environment information: R2 interacts with 'cheese' at [t=3], which does not exist in the kitchen. Additionally, R3's action to 'Put down the chair on the table' at [t=3] is physically nonsensical.",
+    "SC_reason": "The action order is jumbled overall. R2 and R5 both pick up and bring the wine bottle and the coffee/bread. R1 and R2 both slice the bread. R5 repeatedly picks up and brings 'snacks and drinks' in a loop from [t=20] to [t=26].",
+    "CQ_reason": "Most collaborative actions contradict each other. R2 and R5 duplicate tasks, and R5 is stuck in an endless loop of bringing unspecified snacks and drinks requested by R3 and R4."
+   }
+  }
+ }
+}

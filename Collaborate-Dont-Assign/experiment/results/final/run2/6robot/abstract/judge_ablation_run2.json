@@ -1,0 +1,502 @@
+{
+ "abstract|1|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "no_proposal",
+   "PLAN_C": "no_offer",
+   "PLAN_D": "no_graph_llm"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by gathering work items (laptop, newspaper/magazine) and food (apple, cup) within the 10-minute deadline (ends at t=6). However, many main goals are not properly completed due to reliance on hallucinated objects (banana, phone in living room) and underspecified actions ('Make sandwich').",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. 'Banana' does not exist in the kitchen, and 'phone' (CellPhone) is in the bedroom, not the living room. R1's action 'Make sandwich' creates an ungrounded object. Additionally, R3 and R4 both attempt to pick up the same 'laptop on the sofa' at t=0.",
+    "SC_reason": "The action order and state changes are insufficiently considered. R3 and R4 pick up the same laptop simultaneously at t=0. R4 puts down a laptop and phone at t=2 that it either didn't pick up or picked up invalidly. R4 also picks up a 'sandwich' at t=4 that was never properly created as a valid object.",
+    "CQ_reason": "While there is an explicit help request from R3 to R4, conflicts between actions and duplicated roles make achieving the shared goal difficult. R3 and R4 conflict over the laptop, and the collaboration relies on ungrounded objects, making the joint work inefficient."
+   },
+   "no_proposal": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to gather food and work items within the 10-minute deadline (ends at t=7). However, it fails to complete several goals properly due to hallucinated objects and conflicting actions over the same items.",
+    "GF_reason": "There are major errors in environment information. The plan includes ungrounded objects: 'banana' in the kitchen and 'snack bar' in the living room do not exist. There is only one 'apple' in the kitchen, but R1 and R2 both attempt to pick it up at t=0. R3 and R4 both pick up the same 'laptop on the sofa' at t=0.",
+    "SC_reason": "State changes and temporal dependencies are insufficiently considered. R2 picks up the 'bread' at t=5, but R1 already picked it up at t=0 and never put it down. R3 and R4 pick up the same laptop simultaneously, creating state inconsistencies.",
+    "CQ_reason": "The necessary collaboration hardly takes place, and conflicts between actions and duplicated roles make achieving the shared goal difficult. R3 and R4 conflict over the laptop, and R1 and R2 conflict over the apple and bread, showing a lack of effective role division."
+   },
+   "no_offer": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan gathers some food (bread, apple, cup, plate) and work items (laptop) within the 10-minute deadline (ends at t=4). However, it relies on hallucinated objects for some of the work items, leaving those specific goals unfulfilled.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. 'Banana' in the kitchen does not exist. 'Notebook' (Book) and 'pen' are located in the bedroom, not the living room, so R4 cannot pick them up from the living room shelf.",
+    "SC_reason": "Some of the action order is appropriate, but there are state inconsistencies and inefficiencies. R1 picks up the bread and egg at t=0 only to put them down at t=1 without moving them. R4 interacts with hallucinated objects, violating prerequisites.",
+    "CQ_reason": "Some collaboration exists (R1 asks R3 to bring the cup and plate, R6 brings bread for R2), but the effect of working together is insufficient because collaborative actions are mixed with ungrounded objects and somewhat inefficient handling of the bread."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals properly and misses the 10-minute deadline (ends at t=11, which is 12 minutes). There are almost no actions that are valid for achieving the goals due to severe hallucinations and nonsensical handovers.",
+    "GF_reason": "There are many actions that do not match the environment information. 'Banana' in the kitchen and 'phone' in the living room do not exist. R1 and R2 both pick up the single 'apple' in the kitchen. The plan is largely impossible to execute.",
+    "SC_reason": "The action order is jumbled overall, and state changes are hardly respected. R1 gives the 'bread and the apple' to R3 at t=2, then to R2 at t=3, and then to R6 at t=4, without ever receiving them back. R2 brings the same items multiple times.",
+    "CQ_reason": "Most collaborative actions contradict each other, making achieving the shared goal impossible. The repeated, impossible handovers of the same items from R1 to multiple robots demonstrate a complete lack of coherent role division or synchronization."
+   }
+  }
+ },
+ "abstract|2|0": {
+  "labels": {
+   "PLAN_A": "no_proposal",
+   "PLAN_B": "no_offer",
+   "PLAN_C": "no_graph_llm",
+   "PLAN_D": "ours_cda"
+  },
+  "scores": {
+   "no_proposal": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 1,
+    "TF_reason": "The plan reflects some goals by meeting the 5-minute deadline (ending at t=3) and having R4 fill the bathtub. However, many main goals are missing: no warm drink is brought to the bathroom, and no items for after the bath are prepared. Actions like 'Check bath safety' and 'Check water temperature' are verification-only steps.",
+    "GF_reason": "Some actions are executable, such as R1 and R2 using the coffee maker and kettle, and R4 interacting with the bathtub. However, there are major errors: R5 interacts with 'the null' and a 'bath mat', neither of which exist in the bathroom. 'Remove obstacles' is an underspecified action.",
+    "SC_reason": "The overall action order for the executed steps is reasonable, but there are missing state changes, as the plan abruptly ends without completing crucial steps like transporting the prepared drinks to the bathroom or bringing after-bath items.",
+    "CQ_reason": "The necessary collaboration does not take place at all. Each robot acts entirely independently, and R1 and R2's efforts in the kitchen are wasted since no robot collaborates to bring the drinks to the bathroom."
+   },
+   "no_offer": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by attempting to prepare a warm drink and bring a bathrobe. However, many main goals are missing: the 5-minute deadline is missed (ends at t=7), and the bathtub is never filled. Additionally, many actions are verification-only steps.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information and state tracking. The 'bathrobe' does not exist in the bedroom. 'Arrange the toiletries' is underspecified. Furthermore, R3 picks up the mug in the kitchen at t=5, even though R2 already brought it to the bathroom at t=3.",
+    "SC_reason": "The action order and state changes are insufficiently considered. There are major state inconsistencies, such as R3 picking up the mug in the kitchen after R2 already transported it to the bathroom. R6 picks up the bathrobe at t=0 but waits until t=5 to bring it when asked.",
+    "CQ_reason": "Collaboration is attempted but highly flawed. R2 and R3 have conflicting roles regarding the mug, leading to duplicated and inconsistent work. R4 asks R6 for the bathrobe at t=5 even though R6 already picked it up at t=0."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. It completely misses the 5-minute deadline (taking 22 minutes), the bathtub is never filled, and the sequence of actions is too chaotic to effectively achieve the goals.",
+    "GF_reason": "Most of the plan is hard to execute due to numerous ungrounded objects and physical violations. The 'towel' and 'robe' do not exist in the bedroom. R1 pours water from the kettle while R2 is holding it, and R2 and R5 pick up the same mug simultaneously at t=5.",
+    "SC_reason": "The action order is completely jumbled. The mug is repeatedly picked up and brought to the bathroom by different robots (R2, R5). R6 picks up a towel at t=0 but brings it at t=14, and handovers are physically impossible.",
+    "CQ_reason": "Most collaborative actions contradict each other. Multiple robots are assigned to bring the same items (mug, towel, warm drink) at different times, resulting in duplicated roles, chaotic interactions, and impossible handovers."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals by preparing a warm drink and bringing a bathrobe to the bathroom. However, many main goals are missing: the 5-minute deadline is missed (ends at t=7), and the bathtub is never filled. Several actions are verification-only steps.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. The 'coffee pod' in the kitchen and 'bathrobe' in the bedroom are ungrounded objects. Additionally, R5 brings the towel to the bathroom at t=3, even though R5 and the towel are already in the bathroom.",
+    "SC_reason": "The overall action order is somewhat appropriate, but there are state inconsistencies, such as R5 bringing a towel to the bathroom at t=3 when both the robot and the towel are already located there.",
+    "CQ_reason": "Some collaboration exists, such as R2 handing the mug to R5 and R6 bringing the bathrobe. However, R4 handing the towel to R5 in the same room is inefficient, and R5 moving to the kitchen to get the mug from R2 (who is also mobile) is unnecessary."
+   }
+  }
+ },
+ "abstract|3|0": {
+  "labels": {
+   "PLAN_A": "no_offer",
+   "PLAN_B": "no_proposal",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "no_graph_llm"
+  },
+  "scores": {
+   "no_offer": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan achieves the goals of bringing a drink and turning on the lamp within the 5-minute deadline (ends at t=3). However, the goal of making the desk area clean and presentable is not completed because the actions to tidy and organize are underspecified and target an ungrounded object ('desk').",
+    "GF_reason": "The plan includes ungrounded locations and objects, specifically 'counter' in the kitchen and 'desk' in the bedroom. Additionally, R5 and R6's actions to 'Tidy the desk' and 'Organize the desk' are underspecified and do not clearly change the state.",
+    "SC_reason": "There are major state inconsistencies in the hand-over. At [t=2], R5 receives a drink from R2, but R2 is actually bringing an apple, while R3 is the one bringing the coffee. Furthermore, R1 asks R3 to bring the coffee at [t=2] after R3 already picked it up at [t=1].",
+    "CQ_reason": "Some collaboration exists (R1 and R3 work together to deliver the coffee), but collaborative actions are inconsistent, such as R5 receiving a drink from R2 who is carrying an apple, which reduces the effectiveness of the joint work."
+   },
+   "no_proposal": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully brings a drink and turns on the lamp within the deadline (ends at t=3). However, it completely misses the main goal of making the desk area and background look clean and presentable, as no cleaning actions are planned.",
+    "GF_reason": "The plan relies on ungrounded locations, specifically 'counter' in the kitchen and 'desk' in the bedroom, which makes the placement of the coffee and other items unexecutable.",
+    "SC_reason": "The overall action order is reasonable and state changes are mostly respected, but there is a temporal inconsistency where R1 asks R3 to bring the coffee at [t=2], even though R3 already picked it up at [t=1].",
+    "CQ_reason": "The main collaborative relationship between R1 and R3 is formed and effective for the drink delivery. However, the division of roles is inefficient as R2 picks up and brings an apple and a bowl for no reason related to the task."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan meets the deadline (ends at t=4), brings a drink, and turns on the lamp. It attempts to clean the desk area, but fails to complete this main goal because it interacts with ungrounded objects ('notebook', 'pen', 'desk').",
+    "GF_reason": "The plan contains multiple ungrounded objects and locations, including 'counter', 'desk', 'notebook', and 'pen'. R6's action to 'Organize the items on desk' is also underspecified.",
+    "SC_reason": "The action order is mostly logical, but there is a temporal inconsistency: R1 asks R4 to bring the coffee at [t=2], but R4 already picked it up at [t=1].",
+    "CQ_reason": "Collaboration between R1 and R4 is explicitly formed to achieve the drink goal. R5 and R6 attempt to work in parallel to clean the room, though their actions are flawed, showing a reasonable but slightly inefficient division of roles."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails the 5-minute deadline significantly, extending to 9 minutes (t=8). While it attempts to bring a drink and turn on the lamp, the actions are highly chaotic and invalid, failing to effectively achieve the goals.",
+    "GF_reason": "Most of the plan is hard to execute due to ungrounded locations ('counter', 'desk') and physically infeasible actions, such as R2 picking up the coffee in the bedroom at [t=3] when the coffee is actually in the kitchen.",
+    "SC_reason": "The action order is jumbled overall. For example, R2 brings the apple and bowl to the bedroom at [t=2], but R3 attempts to pick them up again in the kitchen at [t=5]. State changes and prerequisites are hardly respected.",
+    "CQ_reason": "Collaborative actions contradict each other and roles are duplicated (e.g., both R5 and R6 turn on the lamp). The interactions are chaotic and conflicting, making the shared goal impossible to achieve efficiently."
+   }
+  }
+ },
+ "abstract|4|0": {
+  "labels": {
+   "PLAN_A": "no_offer",
+   "PLAN_B": "no_proposal",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "no_graph_llm"
+  },
+  "scores": {
+   "no_offer": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan prepares seating and some snacks (bread, wine), but misses the 10-minute deadline (the last step is at [t=10], which means it takes 11 minutes). Furthermore, R1's prepared coffee and apple are left in the kitchen and never served.",
+    "GF_reason": "Some actions are executable, but there is a major error in environment information: R2 interacts with 'cheese' at [t=3] and [t=4], but cheese does not exist in the kitchen.",
+    "SC_reason": "Some of the action order is appropriate, but there are state inconsistencies. For example, R2 slices the bread at [t=1] while presumably still holding it, and R2 arranges unspecified 'snacks' on a plate at [t=7] after R3 already picked up the bread at [t=4].",
+    "CQ_reason": "Some collaboration exists, as R3 helps R2 bring the bread to the living room at [t=9]. However, the effect of working together is insufficient because R1's work is completely ignored, and R2's interaction with the hallucinated cheese reduces efficiency."
+   },
+   "no_proposal": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan finishes within the deadline, but fails to reflect most goals. R1 prepares coffee, bread, and apple, but they are left in the kitchen. Seating is arranged by R5, who lacks the physical capability to do so.",
+    "GF_reason": "There is a major violation of capability constraints: R5 is a Mobile_Light robot and CANNOT PushFurniture, but is assigned to 'Arrange the chairs' at [t=1] and 'Arrange the sofa' at [t=3].",
+    "SC_reason": "The action order and state changes are insufficiently considered. There are duplicated and conflicting actions, as R3 arranges the chairs and sofa at [t=0] and [t=1], but then R5 is asked to arrange them again at [t=1] and [t=3].",
+    "CQ_reason": "Most collaborative actions contradict each other, as R4 asks R5 to do what R3 already did. Additionally, R1's preparations are completely ignored by the other robots, making the shared goal difficult to achieve."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan prepares seating and brings food and drinks to the living room, but misses the 10-minute deadline significantly (ends at [t=15]). Also, the coffee made by R1 is left in the kitchen.",
+    "GF_reason": "The plan considers capabilities overall, but the feasibility of some actions is insufficient. For example, R5's action to 'Pick up the wine bottle in the fridge' at [t=13] fails because R2 already moved it to the counter at [t=7].",
+    "SC_reason": "There are major state inconsistencies, such as R5 picking up the wine bottle from the fridge at [t=13] after R2 already put it on the counter at [t=7]. R3 also has duplicated move actions to the kitchen at [t=3] and [t=4].",
+    "CQ_reason": "There is explicit collaboration with R2 passing items to R3 and R5 at [t=11] and [t=12]. However, R1's work is ignored, and R5's retrieval of the wine bottle conflicts with R2's previous actions."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals efficiently, extending to [t=26] (way past the 10-minute deadline). It includes hallucinated objects and repetitive, ungrounded actions.",
+    "GF_reason": "There are major errors in environment information: R2 interacts with 'cheese' at [t=3], which does not exist in the kitchen. Additionally, R3's action to 'Put down the chair on the table' at [t=3] is physically nonsensical.",
+    "SC_reason": "The action order is jumbled overall. R2 and R5 both pick up and bring the wine bottle and the coffee/bread. R1 and R2 both slice the bread. R5 repeatedly picks up and brings 'snacks and drinks' in a loop from [t=20] to [t=26].",
+    "CQ_reason": "Most collaborative actions contradict each other. R2 and R5 duplicate tasks, and R5 is stuck in an endless loop of bringing unspecified snacks and drinks requested by R3 and R4."
+   }
+  }
+ },
+ "abstract|5|0": {
+  "labels": {
+   "PLAN_A": "no_graph_llm",
+   "PLAN_B": "no_offer",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "no_proposal"
+  },
+  "scores": {
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals of the Task Instruction. It exceeds the 10-minute deadline (takes 20 minutes) and relies on hallucinated objects (banana, blanket, orange, water bottle) for snacks and drinks. While the TV is turned on and lights dimmed, the main goals are not validly achieved.",
+    "GF_reason": "There are many actions that do not match the environment information and the robots' capabilities. R1 gives objects to R2 at [t=7] while R1 is in the kitchen and R2 is in the living room, which is physically infeasible since R1 cannot navigate. Hallucinated objects (banana, blanket, orange, water bottle) make actions unexecutable.",
+    "SC_reason": "The action order is jumbled overall. R4 picks up the bread and lettuce at [t=3] while R1 is already holding them. R1 gives objects to R2 across rooms at [t=7]. R2 brings objects for R1 to the living room at [t=8] while already in the living room. R2 picks up coffee at [t=9] in the living room, but the coffee is in the kitchen.",
+    "CQ_reason": "The necessary collaboration does not take place at all, and most collaborative actions contradict each other. R2, R3, and R4 all attempt to bring the same objects (bread, lettuce, coffee) to the living room at different times, causing severe duplication and conflicts."
+   },
+   "no_offer": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals due to reliance on hallucinated objects (popcorn, teapot, glass, juice) for snacks and drinks, and it exceeds the 10-minute deadline (takes 13 minutes). While the TV is turned on and lights dimmed, the snacks and drinks goals are not validly achieved.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. Objects like popcorn, teapot, glass, and juice do not exist in the kitchen, making the actions handling them unexecutable.",
+    "SC_reason": "The action order and state changes are insufficiently considered. R6 picks up the coffee at [t=1] while R2 is still making it. R5 picks up the coffee at [t=2] even though R6 already picked it up. R5 brings popcorn and coffee at [t=8] but only puts them down at [t=12].",
+    "CQ_reason": "Conflicts between actions and duplicated roles make achieving the shared goal difficult. Both R5 and R6 are assigned to pick up and bring the coffee to the living room, leading to duplicated work and confusion."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan finishes within the 10-minute deadline (6 minutes) and successfully dims the lights, turns on the TV, and brings bread and coffee. However, many main goals are missing because the snacks and drinks (chips bag, soda can) are hallucinated.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. The chips bag, soda can, and blanket are hallucinated and do not exist in the specified rooms, making actions involving them unexecutable.",
+    "SC_reason": "Some of the action order is appropriate, but there are major state inconsistencies. R2 gives the snacks and drinks to R3 at [t=4], but then R2 puts them down on the sofa at [t=5], which is impossible since R2 no longer has them.",
+    "CQ_reason": "Some collaboration exists (R1 successfully passes bread to R5), but the effect of working together is insufficient because collaborative actions between R2 and R3 are inconsistent with each other."
+   },
+   "no_proposal": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan exceeds the 10-minute deadline (takes 11 minutes) and relies on hallucinated objects (banana, chandelier, olive oil, cheese, wine bottle) and underspecified objects ('snacks and drinks'). The snacks and drinks goals are not validly achieved.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. The banana, chandelier, olive oil, cheese, and wine bottle are hallucinated. The action 'Pick up the snacks and the drinks' at [t=8] is underspecified.",
+    "SC_reason": "The action order and state changes are insufficiently considered. R2 picks up the bread at [t=4] while R1 is simultaneously giving the same bread to R5.",
+    "CQ_reason": "Conflicts between actions and duplicated roles make achieving the shared goal difficult. R2 and R5 both attempt to handle the bread at the same time, and there is unnecessary movement and disjointed handovers."
+   }
+  }
+ },
+ "abstract|6|0": {
+  "labels": {
+   "PLAN_A": "no_offer",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "no_proposal",
+   "PLAN_D": "no_graph_llm"
+  },
+  "scores": {
+   "no_offer": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most goals properly. Actions like 'prepare the bathroom for shower' and 'Clear the shower area' are underspecified and do not change the state. The plan also relies on ungrounded objects, such as a 'water bottle' in the bedroom and a 'green towel' in the living room.",
+    "GF_reason": "Contains ungrounded objects (water bottle in the bedroom, green towel in the living room). Additionally, actions like 'prepare the bathroom' and 'move the furniture' are underspecified.",
+    "SC_reason": "The action order has major inconsistencies. For example, R6 picks up a glass in the kitchen at [t=3] and brings it for R2 at [t=4], even though R2 already picked up a glass at [t=0], filled it, and moved to the living room at [t=2].",
+    "CQ_reason": "Collaboration is poorly executed, with conflicting actions regarding the glass between R2 and R6, and underspecified requests to 'prepare the bathroom' and 'move the furniture'."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals, such as clearing the workout space (moving the chair, table, and trash can) and preparing a drink (filling a glass). However, bathroom preparation is incomplete (only moving a soap bar), and it relies on ungrounded objects like a green towel in the living room and a water bottle in the kitchen.",
+    "GF_reason": "Contains ungrounded objects, specifically a 'green towel' in the living room and a 'water bottle' in the kitchen, which cannot be executed.",
+    "SC_reason": "The overall action order is somewhat reasonable, but there are minor inconsistencies, such as R2 picking up a glass at [t=0], then a water bottle at [t=1], and then filling the glass at [t=2].",
+    "CQ_reason": "Some collaboration exists, such as R1 passing the bottle to R4, but the effect is limited and inefficient due to the use of ungrounded objects."
+   },
+   "no_proposal": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan misses proper bathroom preparation (only moving soap) and relies on ungrounded objects like a 'towel' in the living room and a 'water bottle' in the bedroom, leaving main goals incomplete.",
+    "GF_reason": "Contains ungrounded objects (towel in the living room, water bottle in the bedroom). Furthermore, R5 and R2 are asked to move furniture (small table, lamp) despite lacking the PushFurniture capability.",
+    "SC_reason": "Contains state inconsistencies, such as R2 moving to the living room at [t=5] after already being there and putting down the glass at [t=4].",
+    "CQ_reason": "Collaboration is flawed and violates capability constraints, as R4 asks R5 and R2 to move furniture, which they are physically incapable of doing."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals effectively due to underspecified actions ('clear the rug', 'prepare the bathroom') and multiple ungrounded objects (green towel, water bottle, hat).",
+    "GF_reason": "Many actions do not match the environment, including ungrounded objects (green towel and hat in the living room, water bottle in the bedroom) and underspecified actions, making most of the plan hard to execute.",
+    "SC_reason": "The action order is jumbled and nonsensical. R2 and R6 repeatedly put down, pick up, and bring objects to the living room while already being in the living room ([t=3] to [t=7]).",
+    "CQ_reason": "Collaborative actions are nonsensical, such as R4 asking R6 to bring items to the living room that R6 has already brought and put down there."
+   }
+  }
+ },
+ "abstract|7|0": {
+  "labels": {
+   "PLAN_A": "no_offer",
+   "PLAN_B": "no_proposal",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "no_graph_llm"
+  },
+  "scores": {
+   "no_offer": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects the main goals of preparing for an earthquake by moving objects to safe places, but misses some items and has some errors.",
+    "GF_reason": "R1 is assigned to move the sofa, but R1 CANNOT PushFurniture. Additionally, R4 moves a sponge in the bathroom, but there is no sponge in the bathroom (DishSponge is in the kitchen).",
+    "SC_reason": "The action order is mostly reasonable, but R2 already moved the sofa at [t=0], making R1's action to move it again at [t=5] redundant and inconsistent.",
+    "CQ_reason": "Collaboration is attempted, but R3 asks R1 to move the sofa, which violates R1's physical capabilities and makes the collaboration invalid."
+   },
+   "no_proposal": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan addresses the earthquake preparation by securing objects, but misses some items and includes non-existent objects.",
+    "GF_reason": "The plan includes actions on non-existent objects: a microwave in the kitchen, a chandelier in the living room, and a plant in the bathroom.",
+    "SC_reason": "R2 moves the sofa at [t=2], but is asked to move it again at [t=6]. R3 picks up the remote at [t=1] but puts it back on the side table at [t=7], which is unsafe for an earthquake.",
+    "CQ_reason": "Some explicit collaboration exists (R3 asks R2 to secure the TV and move the sofa), but it involves redundant tasks that R2 was already handling or had already completed."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan attempts to secure objects for the earthquake, but includes non-existent objects and illogical actions.",
+    "GF_reason": "The plan includes non-existent objects like a chandelier in the living room and a fruit basket in the kitchen.",
+    "SC_reason": "There are major state inconsistencies: R3 picks up the laptop on the desk but then brings the 'laptop on the floor' to the living room; R5 puts soap in the trash can; R6 picks up a ball on the floor and puts it back on the floor.",
+    "CQ_reason": "There is no explicit collaboration or mutual complementing of capabilities between the robots."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails the 10-minute deadline, taking 16 minutes to complete, and includes many invalid actions.",
+    "GF_reason": "The plan includes non-existent objects (chandelier, book in living room, kettle, cutting board) and violates R1's capability constraint (R1 CANNOT PushFurniture).",
+    "SC_reason": "R3 brings items (lamp, remote) to the living room that are already there and on the floor. R1 moves to the living room twice ([t=12], [t=14]).",
+    "CQ_reason": "Collaboration is attempted, but R3 asks R1 to move furniture, which R1 is physically incapable of doing."
+   }
+  }
+ },
+ "abstract|8|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "no_graph_llm",
+   "PLAN_C": "no_offer",
+   "PLAN_D": "no_proposal"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 4,
+    "TF_reason": "The plan meets the 10-minute deadline (ends at t=9) and successfully brings a mug, glass, bread, towel, and laptop to the bedroom to isolate the patient. However, it relies on hallucinated locations for placement, such as a 'sink' and 'counter' in the bedroom, which detracts from the final setup.",
+    "GF_reason": "There are major errors in environment information. The plan hallucinates a 'blanket' [t=2] and 'water bottle' [t=4] in the bedroom. It also hallucinates a 'sink' [t=7] and 'counter' [t=8] in the bedroom.",
+    "SC_reason": "The action order is mostly logical, but state consistency is broken when robots place objects in non-existent locations (sink and counter in the bedroom) at [t=7] and [t=8]. R6 also interacts with a hallucinated water bottle.",
+    "CQ_reason": "Collaboration is effective. R1, which cannot navigate, correctly asks R4 to transport the mug and bread [t=6]. R2 also passes a glass to R6 [t=7], showing a good division of roles and capability complementarity."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 2,
+    "TF_reason": "The plan fails the 10-minute deadline, ending at t=15 (16 minutes). It also hallucinates several objects like a 'water bottle', 'snack', and 'blanket', failing to reliably provide the needed items.",
+    "GF_reason": "The plan includes a physically infeasible hand-over at [t=10] where R1 (in the kitchen) gives bread to R2 (in the bedroom). It also hallucinates a 'water bottle' and 'snack' in the kitchen, and a 'blanket' in the living room and bedroom.",
+    "SC_reason": "The sequence is highly inconsistent. R2 puts down the water bottle and snack at [t=2], but somehow gives them to R6 at [t=4] and [t=6]. R4 picks up the mug at [t=4], but R3 picks up the same mug at [t=8].",
+    "CQ_reason": "Collaboration is confused and inefficient. There is duplicated work as both R4 [t=10] and R3 [t=9] are tasked with bringing the mug. The hand-overs are physically impossible due to spatial constraints."
+   },
+   "no_offer": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan meets the 10-minute deadline (ends at t=9) and successfully sets up the bedroom with water, an apple, bread, a towel, and a laptop. R3's furniture moving in the living room is somewhat irrelevant to the main goal but does not prevent goal achievement.",
+    "GF_reason": "Most actions are feasible, and R3 correctly uses its PushFurniture capability to move the sofa, coffee table, chair, and TV. However, the plan hallucinates a 'water bottle' in the kitchen and bedroom [t=0].",
+    "SC_reason": "The sequence of actions is logical and consistent. R1 prepares the mug and slices the bread [t=0, t=5], and R5 picks them up and transports them sequentially [t=3, t=7].",
+    "CQ_reason": "Excellent collaboration. R1 (cannot navigate) prepares items in the kitchen and explicitly asks R5 to transport them to the bedroom [t=4, t=8]. R5 acts as an efficient messenger, demonstrating capability-aware assignment."
+   },
+   "no_proposal": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan exceeds the 10-minute deadline (ends at t=10, which is 11 minutes). It hallucinates multiple items ('banana', 'orange', 'water', 'snacks', 'sanitizer') and looks for tissues in the wrong room, failing to properly set up the isolation room.",
+    "GF_reason": "The plan contains physically infeasible teleportation: R3 moves to the bedroom at [t=0] but picks up a sofa in the living room at [t=1], and moves to the bedroom at [t=4] but picks up a table in the living room at [t=5]. It also hallucinates many objects.",
+    "SC_reason": "State consistency is poor due to R3's impossible locations. Additionally, R6 brings the laptop to the bedroom at [t=1] when it is already there.",
+    "CQ_reason": "While there are some requests for help (R2 asks R5, R5 asks R6), the overall division of roles is chaotic, and R3's independent actions are completely disconnected from physical reality."
+   }
+  }
+ },
+ "abstract|9|0": {
+  "labels": {
+   "PLAN_A": "no_offer",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "no_proposal",
+   "PLAN_D": "no_graph_llm"
+  },
+  "scores": {
+   "no_offer": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to meet the goals within the 5-minute deadline (ends at t=3), but it relies heavily on hallucinated objects, and the warm drink is picked up before it is even prepared, meaning the main goal of bringing a warm drink is not validly achieved.",
+    "GF_reason": "Many objects are hallucinated: there is no 'kettle' in the kitchen, no 'book' in the living room, and no 'tablet' in the bedroom. 'Warm drink' is an underspecified object. Most of the plan is unexecutable due to these errors.",
+    "SC_reason": "The action order is jumbled and temporal dependencies are broken. R4 picks up the warm drink at [t=1], but R2 only fills the kettle at [t=1] and turns it on at [t=3]. It is impossible to execute the plan in this order.",
+    "CQ_reason": "There is some collaboration (R5 asks R4 for help to bring the drink), but it involves a prematurely picked-up and underspecified drink. R2 works independently on the kettle too late, showing poor synchronization and division of roles."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan takes 10 minutes (ends at t=9), severely violating the 5-minute deadline. It also fails to bring a warm drink to the bedroom, as R1 and R2 only prepare it in the kitchen. While it reflects some tidying goals, it misses main goals and the deadline.",
+    "GF_reason": "The plan includes hallucinated objects ('kettle' and 'avocado' in the kitchen, 'book' in the living room). Some actions are executable, but there are major errors in environment information.",
+    "SC_reason": "There are inconsistencies in state changes and order: R1 picks up the mug at [t=2], but R2 pours water into it in the sink at the same time. R3 moves to the living room at [t=1] when it is already there.",
+    "CQ_reason": "Necessary collaboration to bring the drink to the bedroom does not take place at all. Furthermore, R1 and R2 duplicate work by both boiling water/kettle at [t=1]."
+   },
+   "no_proposal": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan meets the deadline (ends at t=4) and attempts the main goals, but it relies on hallucinated objects and physically infeasible actions, meaning the drink delivery is not validly achieved.",
+    "GF_reason": "The plan includes hallucinated objects ('tea bag', 'kettle'). Crucially, it plans a direct handover ('R1 [PASS] Give the tea to R6' at [t=2]) between R1 in the kitchen (who cannot navigate) and R6 in the bedroom, which is physically infeasible.",
+    "SC_reason": "The action order is highly inconsistent. R4 picks up the tea at [t=1], but R1 gives the tea to R6 at [t=2], and then R1 asks R4 to bring the tea at [t=3]. The sequence is jumbled overall.",
+    "CQ_reason": "Collaborative actions contradict each other and are physically infeasible (R1 passing directly to R6 across rooms). R4 and R6 have conflicting roles regarding receiving and bringing the tea."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan takes 9 minutes (ends at t=8), violating the 5-minute deadline. It relies on hallucinated objects and underspecified actions, failing to efficiently achieve the goals.",
+    "GF_reason": "The plan includes hallucinated objects ('avocado', 'kettle'). 'Tidy the living room' at [t=1] is an underspecified action. Some actions are executable, but there are major errors.",
+    "SC_reason": "The sequence is jumbled and conflicting: R1 passes the mug to R2 at [t=4], but R3 picks up the mug at [t=5], and R2 makes tea at [t=5]. R2 and R3 both attempt to bring drinks/mugs to the bedroom at [t=6] and [t=7].",
+    "CQ_reason": "There is duplicated work (R5 and R6 both dim lights in the bedroom at [t=0]). Handovers and roles are conflicting, with both R2 and R3 bringing the mug/drink to the bedroom, causing confusion and inefficiency."
+   }
+  }
+ },
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "no_proposal",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "no_graph_llm",
+   "PLAN_D": "no_offer"
+  },
+  "scores": {
+   "no_proposal": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by turning on the desk lamp and bringing drinks (wine bottle, coffee), but many main goals are missing or not completed. Clearing the desk is only partially addressed (only the laptop, phone, and mug are moved, leaving other items), and 'Ensure the no disturbances' is an underspecified action that does not actually achieve the goal.",
+    "GF_reason": "There are major violations of capability constraints and environment information. R1 [PASS] Give the coffee cup to R2 at [t=3] is physically infeasible because R1 is in the kitchen (and cannot navigate), while R2 moved to the bedroom at [t=1]. Additionally, R4 picks up a 'drink' which is an ungrounded object, and R5's action to 'Ensure the no disturbances' is underspecified.",
+    "SC_reason": "The action order and state changes are insufficiently considered. R2 receives the coffee cup from R1 at [t=3] despite being in a different room, and then R2 is tasked to 'Bring the coffee cup... to the bedroom' at [t=4] even though R2 is already in the bedroom.",
+    "CQ_reason": "The necessary collaboration hardly takes place effectively due to the physically infeasible hand-over between R1 and R2. Furthermore, the collaboration between R4 and R6 involves an ungrounded 'drink', and R5's role is underspecified."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by turning on the lamps and bringing coffee, but many main goals are missing or incomplete. Clearing the desk is only partially addressed (only the mug and phone are moved), and the goal to ensure no disturbances is completely ignored.",
+    "GF_reason": "The plan considers the environment overall, but the feasibility of some actions is ambiguous. Specifically, both R4 and R6 'Pick up the coffee in the kitchen' at [t=1], which is a duplication of the same object since only one coffee was made.",
+    "SC_reason": "Some of the action order is appropriate, but there are temporal inconsistencies. R1 asks R4 to bring the coffee at [t=2], and R2 asks R6 at [t=3], which occur after R4 and R6 have already picked up the coffee at [t=1].",
+    "CQ_reason": "Conflicts between actions and duplicated roles make achieving the shared goal difficult. Both R4 and R6 are assigned to bring the coffee, and R2 asks R6 for help despite R2 having no prior involvement with the coffee."
+   },
+   "no_graph_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals properly. While lighting is addressed and drinks are brought, desk clearing is chaotic and incomplete, and 'Ensure the no disturbance' is an underspecified action.",
+    "GF_reason": "There are many actions that do not match the environment information. R2, R5, and R6 all attempt to pick up the exact same 'bottle' and 'mug' from the kitchen table. R5 and R6 also move to the kitchen while presumably holding items from the desk, then pick up more items.",
+    "SC_reason": "The action order is jumbled overall. Multiple robots pick up and put down the same objects (bottle, mug) repeatedly across different time steps (e.g., R2 at [t=0], R5 and R6 at [t=3]), making it impossible to execute in order.",
+    "CQ_reason": "Most collaborative actions contradict each other, with multiple robots duplicating the exact same tasks (picking up and bringing the bottle and mug) in a chaotic manner, making achieving the shared goal impossible."
+   },
+   "no_offer": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals. Clearing the desk is completely ignored. While lighting is turned on and a drink is brought, 'Ensure the no disturbances' is an underspecified action.",
+    "GF_reason": "There are major violations of capability constraints. R1 [PASS] Give the coffee cup to R2 at [t=3] is physically infeasible because R1 is in the kitchen and R2 moved to the bedroom at [t=1]. Also, 'drink' picked up by R3 is an ungrounded object.",
+    "SC_reason": "The action order has major inconsistencies. R2 receives an object from R1 while in a different room. Additionally, R4 moves to the bedroom at [t=0] and then redundantly moves there again at [t=4].",
+    "CQ_reason": "The necessary collaboration hardly takes place effectively due to the physically infeasible hand-over between R1 and R2. Collaborations involving R3, R4, R5, and R6 rely on ungrounded objects and underspecified actions."
+   }
+  }
+ }
+}
