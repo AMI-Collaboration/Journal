@@ -107,6 +107,23 @@ PLANS = {
             {"name": "light off", "toggled": ["LightSwitch", False]},
         ],
     },
+    "mat_complex_3": {
+        "scene": "FloorPlan15",
+        "task": "put mug in the coffee machine and switch on the coffee machine",
+        "positions": f"{IMG}/mat_complex/task3/mat_complex_3_FP15_positions.json",
+        "steps": [
+            {"t": 0, "robot": "R2", "src": "[LOCAL] Pick up the mug on the counter.",
+             "acts": [("Pickup", "Mug", {"where": "CounterTop"})]},
+            {"t": 1, "robot": "R2", "src": "[LOCAL] Put the mug on the coffee machine.",
+             "acts": [("Put", "CoffeeMachine", {})]},
+            {"t": 2, "robot": "R2", "src": "[LOCAL] Turn on the coffee machine on the coffee machine.",
+             "acts": [("ToggleOn", "CoffeeMachine", {})]},
+        ],
+        "goals": [
+            {"name": "mug in coffee machine", "in": ["Mug", "CoffeeMachine"]},
+            {"name": "coffee machine on", "toggled": ["CoffeeMachine", True]},
+        ],
+    },
     "mat_complex_9": {
         "scene": "FloorPlan303",
         "task": "Put the book in the box, turn on the mobile phone, and clear the desk",
