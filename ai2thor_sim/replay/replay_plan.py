@@ -4,7 +4,8 @@ record it as a video (top view + the acting robot's camera + the plan sentence a
     ~/miniconda3/bin/python replay_plan.py --task mat_compound
     ~/miniconda3/bin/python replay_plan.py --task all
 
-Output: ai2thor_sim/screenshot/replay/<task>_cda/{<task>_cda.mp4, log.json}  (git-ignored folder)
+Output: ai2thor_sim/screenshot/replay/<task>_cda/{<task>_cda.mp4, log.json}
+(the screenshot/ folder is git-ignored; the recorded runs were added with `git add -f`)
 
 What is and is not simulated (written for ai2thor 2.7.2, the version installed here):
   * Robots start at the poses of the photos the planner saw (the task's *_positions.json).
