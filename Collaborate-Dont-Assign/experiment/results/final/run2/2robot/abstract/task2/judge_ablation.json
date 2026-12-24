@@ -1,0 +1,53 @@
+{
+  "abstract|2|0": {
+    "labels": {
+      "PLAN_A": "no_proposal",
+      "PLAN_B": "no_graph_llm",
+      "PLAN_C": "no_offer"
+    },
+    "scores": {
+      "no_proposal": {
+        "TF": 1,
+        "GF": 3,
+        "SC": 2,
+        "CQ": 1,
+        "TF_reason": "The plan only consists of verification steps (checking the bathtub, sink, floor, and towel rack) and contains no actions that change the state to achieve the goals of preparing a warm drink, preparing the bath, or bringing items for after the bath.",
+        "GF_reason": "The actions are generally physically feasible for R2, but objects like 'floor' and 'towel rack' are not explicitly listed in the environment, making these actions ungrounded and ambiguous.",
+        "SC_reason": "The plan lacks any state changes, consisting entirely of verification-only steps, which fails to create the required situations for the task.",
+        "CQ_reason": "There is no collaboration at all. R1 is completely idle, and R2 does not attempt to coordinate with R1 to achieve the shared goals."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 3,
+        "CQ": 3,
+        "TF_reason": "The plan reflects some goals by boiling the kettle, bringing the mug, and moving the towel. However, the 5-minute deadline is missed (completes at t=7), the bath itself is not prepared, and placing the towel in the bathtub is counterproductive.",
+        "GF_reason": "R2 correctly navigates to the kitchen to retrieve the mug since R1 cannot move. However, R1's action 'Pour into the kettle and the mug' is underspecified and ambiguous.",
+        "SC_reason": "There are major state inconsistencies, such as placing the towel in the bathtub, and temporal inconsistencies, such as R1 asking R2 to bring the mug at t=6 after R2 already picked it up at t=5.",
+        "CQ_reason": "Some collaboration exists as R2 moves to the kitchen to transport the mug that R1 prepared, demonstrating capability-aware assignment. However, the collaboration is poorly synchronized, with R1 asking for help after R2 has already taken the object."
+      },
+      "no_offer": {
+        "TF": 2,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan fails to reflect most goals. While R1 boils the kettle and R2 fills the bathtub, the warm drink is never brought to the bathroom, and no items for after the bath are prepared.",
+        "GF_reason": "The actions (boiling the kettle, filling the bathtub) conform to the environment information and the robots' capabilities, with only minor omissions in specifying exact objects.",
+        "SC_reason": "The action order for the few steps provided is reasonable and respects prerequisites, though it misses many necessary state changes to complete the overall task.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R1 prepares the drink but cannot navigate, and R2 does not assist in transporting it, leaving the shared goal unachieved."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan reflects some goals by preparing a warm drink and filling the bathtub within the 5-minute deadline (ends at t=4). However, the drink is never brought to the bathroom, safety checks are ignored, and after-bath items are not prepared.",
+        "GF_reason": "Most actions are executable, but R2 interacts with 'shampoo on the shelf' in the bathroom, where no shelf exists (though CounterTop is available). This makes the feasibility of some actions ambiguous.",
+        "SC_reason": "The action order is generally logical, though 'Fill mug the kettle' is slightly ambiguous but inferable as pouring water from the kettle into the mug.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R1 cannot navigate, so R2 must fetch the drink from the kitchen, but R2 remains in the bathroom, making it impossible to achieve the shared goal."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  }
+}

@@ -1,0 +1,512 @@
+{
+  "abstract|1|0": {
+    "labels": {
+      "PLAN_A": "no_proposal",
+      "PLAN_B": "no_offer",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_proposal": {
+        "TF": 2,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 1,
+        "TF_reason": "The plan fails to reflect most of the goals of the Task Instruction. It only involves R1 picking up and putting down food items in the kitchen. No food is moved to the living room, and no work items are gathered.",
+        "GF_reason": "The actions conform to the environment information and physical constraints. R1 is in the kitchen and interacts with the bread, lettuce, and tomato, all of which actually exist in the kitchen.",
+        "SC_reason": "The action order is consistent. R1 sequentially picks up and puts down items, respecting prerequisites and state changes.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R2 is completely idle, and since R1 cannot navigate, the shared goal of moving items to the living room is impossible to achieve without R2's help."
+      },
+      "no_offer": {
+        "TF": 2,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 1,
+        "TF_reason": "The plan fails to achieve the task goals. R1 merely picks up food items in the kitchen, but nothing is transported to the living room, and work items are completely ignored.",
+        "GF_reason": "The actions are physically feasible. R1 is located in the kitchen and picks up the bread and tomato, which are present in the room.",
+        "SC_reason": "The single time step is logically consistent in itself, with no prerequisite violations.",
+        "CQ_reason": "There is no collaboration between the robots. R2 is not utilized, making it impossible to achieve the shared goal since R1 cannot move between rooms."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan reflects some goals by attempting to move food (bread, egg, tomato) to the living room, but it completely misses the main goal of gathering work items.",
+        "GF_reason": "There is a major error in environment information. At [t=6], R2 is instructed to pick up an 'avocado' in the kitchen, which is an ungrounded object that does not exist in the environment.",
+        "SC_reason": "There are major state inconsistencies. At [t=0] and [t=1], R1 picks up the bread and egg. However, at [t=1], R2 also attempts to pick up the bread and egg from the counter. Then at [t=2], R1 puts them down. This creates conflicting states and makes the plan hard to execute.",
+        "CQ_reason": "Conflicts between actions and duplicated roles make achieving the shared goal difficult. R1 and R2 attempt to pick up the same items simultaneously, and R1 asks R2 to bring items to the living room after R2 has already picked them up, showing poor synchronization."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 4,
+        "SC": 5,
+        "CQ": 4,
+        "TF_reason": "The plan successfully gathers food (apple, bread, tomato, egg) and places them in the living room at [t=5] and [t=9], but completely misses the goal of gathering work items.",
+        "GF_reason": "Most actions are feasible. R1 'packs' items on the counter at [t=0] and [t=1], and R2 picks up the apple from the fridge at [t=2] without explicitly opening it, which are minor ambiguities.",
+        "SC_reason": "The sequence of R1 preparing the food at [t=0]-[t=1] and R2 transporting it at [t=4] and [t=8] is logical and consistent.",
+        "CQ_reason": "Good collaboration where R1 prepares items and R2 transports them. However, the division of roles is slightly inefficient as R2 makes multiple trips to the kitchen at [t=1] and [t=6] instead of carrying everything at once."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  },
+  "abstract|2|0": {
+    "labels": {
+      "PLAN_A": "no_proposal",
+      "PLAN_B": "no_graph_llm",
+      "PLAN_C": "no_offer"
+    },
+    "scores": {
+      "no_proposal": {
+        "TF": 1,
+        "GF": 3,
+        "SC": 2,
+        "CQ": 1,
+        "TF_reason": "The plan only consists of verification steps (checking the bathtub, sink, floor, and towel rack) and contains no actions that change the state to achieve the goals of preparing a warm drink, preparing the bath, or bringing items for after the bath.",
+        "GF_reason": "The actions are generally physically feasible for R2, but objects like 'floor' and 'towel rack' are not explicitly listed in the environment, making these actions ungrounded and ambiguous.",
+        "SC_reason": "The plan lacks any state changes, consisting entirely of verification-only steps, which fails to create the required situations for the task.",
+        "CQ_reason": "There is no collaboration at all. R1 is completely idle, and R2 does not attempt to coordinate with R1 to achieve the shared goals."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 3,
+        "CQ": 3,
+        "TF_reason": "The plan reflects some goals by boiling the kettle, bringing the mug, and moving the towel. However, the 5-minute deadline is missed (completes at t=7), the bath itself is not prepared, and placing the towel in the bathtub is counterproductive.",
+        "GF_reason": "R2 correctly navigates to the kitchen to retrieve the mug since R1 cannot move. However, R1's action 'Pour into the kettle and the mug' is underspecified and ambiguous.",
+        "SC_reason": "There are major state inconsistencies, such as placing the towel in the bathtub, and temporal inconsistencies, such as R1 asking R2 to bring the mug at t=6 after R2 already picked it up at t=5.",
+        "CQ_reason": "Some collaboration exists as R2 moves to the kitchen to transport the mug that R1 prepared, demonstrating capability-aware assignment. However, the collaboration is poorly synchronized, with R1 asking for help after R2 has already taken the object."
+      },
+      "no_offer": {
+        "TF": 2,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan fails to reflect most goals. While R1 boils the kettle and R2 fills the bathtub, the warm drink is never brought to the bathroom, and no items for after the bath are prepared.",
+        "GF_reason": "The actions (boiling the kettle, filling the bathtub) conform to the environment information and the robots' capabilities, with only minor omissions in specifying exact objects.",
+        "SC_reason": "The action order for the few steps provided is reasonable and respects prerequisites, though it misses many necessary state changes to complete the overall task.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R1 prepares the drink but cannot navigate, and R2 does not assist in transporting it, leaving the shared goal unachieved."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan reflects some goals by preparing a warm drink and filling the bathtub within the 5-minute deadline (ends at t=4). However, the drink is never brought to the bathroom, safety checks are ignored, and after-bath items are not prepared.",
+        "GF_reason": "Most actions are executable, but R2 interacts with 'shampoo on the shelf' in the bathroom, where no shelf exists (though CounterTop is available). This makes the feasibility of some actions ambiguous.",
+        "SC_reason": "The action order is generally logical, though 'Fill mug the kettle' is slightly ambiguous but inferable as pouring water from the kettle into the mug.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R1 cannot navigate, so R2 must fetch the drink from the kitchen, but R2 remains in the bathroom, making it impossible to achieve the shared goal."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  },
+  "abstract|3|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan addresses the dark room by turning on the lamp, but fails to complete the main goal of bringing a drink to the user, as the coffee remains in the kitchen. The goal to make the desk presentable is addressed with an underspecified action.",
+        "GF_reason": "The locations 'counter' and 'desk' are ungrounded as they do not exist in the environment lists. Furthermore, 'Tidy the desk' is an underspecified action without a concrete target object.",
+        "SC_reason": "The action sequence is incomplete; R1 makes the coffee but there is no subsequent action to transport it to the user, leaving the state change unutilized.",
+        "CQ_reason": "There is a complete lack of necessary collaboration. R1 cannot navigate, so the coffee it makes is stranded in the kitchen, showing a failure to use R2 to complement R1's physical constraints."
+      },
+      "no_proposal": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan successfully turns on the lamp but completely fails to bring the drink to the user. The action intended to clean the desk area is underspecified and ineffective.",
+        "GF_reason": "The plan relies on ungrounded locations ('counter', 'desk') that are not in the object lists. The action 'Tidy the desk' is underspecified and cannot be executed.",
+        "SC_reason": "R1 makes coffee but it is never delivered, meaning the prerequisites for the user receiving the drink are ignored and the sequence is broken.",
+        "CQ_reason": "The necessary collaboration does not take place. R1 is incapable of navigation, yet R2 does not assist in transporting the coffee, making the shared goal impossible to achieve."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 3,
+        "CQ": 4,
+        "TF_reason": "The plan reflects the main goals by turning on the lamp, making coffee, and bringing it to the bedroom. However, it fails the 5-minute deadline by taking 6 minutes (ending at t=5), and the desk tidying is incomplete as the laptop is only picked up and never put away.",
+        "GF_reason": "The location 'desk' is ungrounded. Additionally, R2 picks up the laptop and later picks up the coffee without ever putting the laptop down, which ambiguously pushes the capacity constraints of a Mobile_Light robot.",
+        "SC_reason": "There is a temporal inconsistency where R2 picks up the coffee at [t=3], but R1 asks R2 to bring it at [t=4]. Also, R2 never puts down the laptop it picked up at [t=0], leaving a state inconsistency.",
+        "CQ_reason": "The plan shows Capability-Aware Assignment and Capability Complementarity, as R2 travels to the kitchen to transport the coffee made by the non-navigating R1. However, the interaction timing is slightly mismatched since R1 asks for help after R2 has already retrieved the item."
+      },
+      "ours_cda": {
+        "TF": 2,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 0,
+        "TF_reason": "The plan only turns on the desk lamp. Picking up and putting down the laptop does not fulfill the cleaning goal, and the goal to bring a drink is completely ignored.",
+        "GF_reason": "The actions (turning on the lamp, picking up the laptop) are physically feasible and grounded in the bedroom's available objects, though they are very limited in scope.",
+        "SC_reason": "The sequence of picking up and putting down the laptop is consistent and executable, even though it does not meaningfully change the state to achieve the task.",
+        "CQ_reason": "There is no collaboration at all. R1 is completely ignored, and the roles and interactions between the robots cannot be identified."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "cda"
+  },
+  "abstract|4|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 4,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan meets the main goals by preparing seating (sofa, chairs) and food (sliced bread). However, it misses explicitly making the house 'warm and welcoming' (e.g., turning on a lamp), and the coffee made by R1 is left in the kitchen. (Check 1: All objects exist. Check 3: Actions change state).",
+        "GF_reason": "Most actions are physically feasible and objects are grounded in the environment. However, actions like 'Arrange the sofa' and 'Arrange the chairs' are slightly underspecified regarding their exact placement (Check 2).",
+        "SC_reason": "The sequence of actions is logical and prerequisites are met. However, there is a missing sequential step to transport the coffee to the living room, leaving it in the kitchen.",
+        "CQ_reason": "The plan demonstrates good capability complementarity (R1 prepares food, R2 navigates and transports). However, the collaboration is incomplete because R2 only transports the bread and leaves the coffee behind."
+      },
+      "no_proposal": {
+        "TF": 3,
+        "GF": 4,
+        "SC": 3,
+        "CQ": 2,
+        "TF_reason": "The plan addresses seating, warmth (turning on the lamp), and food preparation. However, because the food is left in the kitchen and not brought to the seating area, the goal of offering it to the guests when they arrive is only partially met.",
+        "GF_reason": "Actions are grounded in the environment and respect robot capabilities. 'Move the dining chair' maps to the Chair in the living room. Some actions like 'Arrange the sofa' are slightly underspecified (Check 2).",
+        "SC_reason": "The action order is generally appropriate, but the plan completely misses the necessary sequential steps of transporting the prepared food and coffee to the living room.",
+        "CQ_reason": "There is a significant lack of necessary collaboration. R1 cannot navigate and is stuck in the kitchen, but R2 does not assist in transporting the prepared items, leaving R1's efforts isolated and unhelpful for the guests."
+      },
+      "no_graph_llm": {
+        "TF": 4,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan successfully prepares seating, makes the room warm (turning on the lamp), and prepares multiple items (coffee, bread, apple). However, only the bread is brought to the living room, leaving the other items behind.",
+        "GF_reason": "Actions are grounded and feasible. 'Arrange the chairs on the dining table' is slightly awkwardly phrased but implies arranging them around the table. Actions are somewhat underspecified (Check 2).",
+        "SC_reason": "The sequence is logical and well-ordered. However, it lacks the steps to transport the coffee and sliced apple to the living room.",
+        "CQ_reason": "R2 collaborates by transporting the bread R1 prepared, effectively utilizing R2's mobility to complement R1's lack thereof. However, the collaboration is incomplete as R2 leaves the coffee and apple behind."
+      },
+      "ours_cda": {
+        "TF": 4,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 5,
+        "TF_reason": "The plan meets the main goals of preparing food, arranging seating, and creating a welcoming atmosphere, though some actions like 'Arrange the chairs' are slightly underspecified.",
+        "GF_reason": "Most actions are feasible, with minor errors such as R2 picking up two objects (apple and bread) simultaneously.",
+        "SC_reason": "The action order is reasonable and temporal dependencies are mostly respected.",
+        "CQ_reason": "Excellent collaboration is shown through proactive mobile assistance, where R2 moves to the kitchen to transport the food R1 prepared to the living room, perfectly complementing R1's inability to navigate."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "cda"
+  },
+  "abstract|5|0": {
+    "labels": {
+      "PLAN_A": "no_graph_llm",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_offer"
+    },
+    "scores": {
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 4,
+        "CQ": 3,
+        "TF_reason": "The plan achieves turning on the TV, dimming the lamp for a cozy environment, and preparing a drink (coffee). However, it completely misses the main goal of having snacks ready.",
+        "GF_reason": "The object 'coffee' is acceptable as a synonym for a Cup or Mug. However, the action 'Make the coffee' is underspecified as it does not clearly indicate which standard action is performed on which object.",
+        "SC_reason": "The overall action order is reasonable, but there is a temporal inconsistency at t=5 where R1 asks R2 to bring the coffee after R2 has already picked it up at t=4.",
+        "CQ_reason": "The division of roles is inefficient. R1 does very little and fails to utilize its capabilities to pass objects, forcing R2 to do almost all the work including picking up the coffee. The collaboration is also inconsistent as R1 asks for help with an action R2 has already initiated."
+      },
+      "no_proposal": {
+        "TF": 5,
+        "GF": 4,
+        "SC": 5,
+        "CQ": 5,
+        "TF_reason": "The plan successfully meets all the main goals and intent of the task: turning on the TV, dimming the lights for a cozy atmosphere, and preparing both snacks (bread) and drinks (glass).",
+        "GF_reason": "Most actions conform to the environment, with 'glass' and 'lights' being acceptable synonyms for Cup/Mug and Lamp. However, 'Arrange the sofa' is an underspecified action with no clear state change.",
+        "SC_reason": "The sequence of actions is highly consistent. R1 picks up the items and waits for R2 to complete its living room tasks and navigate to the kitchen, resulting in perfectly matched interaction timing for the hand-over.",
+        "CQ_reason": "Excellent collaboration demonstrating Capability-Aware Assignment and Parallel Execution. R1 (who cannot navigate) prepares items in the kitchen while R2 prepares the living room, after which R2 proactively moves to the kitchen to receive and transport the items."
+      },
+      "no_offer": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan achieves turning on the TV, dimming the lights, and preparing a drink (glass), but it fails to address the main goal of having snacks ready.",
+        "GF_reason": "The plan includes several ungrounded objects and locations that do not exist in the environment, such as 'bottle' (only a SoapBottle exists in the kitchen, which is not a drink), 'tv stand', and 'light switch'.",
+        "SC_reason": "The overall action order is reasonable and temporal dependencies are maintained, with R1 preparing the drink and passing it to R2 after R2 finishes its tasks and moves to the kitchen.",
+        "CQ_reason": "The plan shows good parallel execution and capability-aware assignment, with R1 preparing the drink and R2 handling the living room before moving to receive the item, though the overall collaboration is limited by the missing snack preparation."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan reflects some goals by turning on the TV and dimming the lights, but many main goals are missing as snacks and drinks are never brought to the living room.",
+        "GF_reason": "Check 1: 'glass' at [t=2] is a minor error for Cup/Mug, other objects are grounded. Check 2: Actions are concrete. Check 3: Actions change state. The plan respects R1's inability to navigate, making most actions conform to capabilities with only minor errors.",
+        "SC_reason": "The overall action order is reasonable for the steps provided, but there are missing state changes as the plan ends prematurely at [t=2] without bringing items to the living room.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R1 cannot navigate and is stuck in the kitchen, but R2 does not go to the kitchen to receive the items, making goal achievement impossible."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  },
+  "abstract|6|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_graph_llm",
+      "PLAN_C": "no_proposal"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan partially addresses clearing the space, but completely ignores setting out exercise equipment and preparing the bathroom. Furthermore, the drink prepared by R1 is never brought to the user, and R2 interacts with a hallucinated object, meaning most goals are not validly achieved.",
+        "GF_reason": "R2 picks up a 'water bottle' in the living room, which does not exist in the environment (Ungrounded Object). R1 interacts with a 'glass', which can plausibly map to the Cup in the sink.",
+        "SC_reason": "The sequence of actions for each robot is mostly logical and respects prerequisites, though there is a missing temporal dependency as R1 prepares a drink that is never utilized or transported.",
+        "CQ_reason": "There is absolutely no collaboration between R1 and R2. R1 (who cannot navigate) prepares a drink in the kitchen, but R2 never retrieves it, rendering R1's task useless for the shared goal."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 3,
+        "CQ": 3,
+        "TF_reason": "The plan addresses clearing the space and getting a drink, but misses setting out exercise equipment and preparing the bathroom. It also exceeds the 10-minute deadline, ending at t=12.",
+        "GF_reason": "R2 moves a 'rug' in the living room, which does not exist in the provided environment list (Ungrounded Object).",
+        "SC_reason": "The action order has significant temporal inefficiencies and state inconsistencies. R1 picks up the apple at t=1 and holds it until t=10. R2 makes two separate trips to the kitchen instead of retrieving both items at once.",
+        "CQ_reason": "Collaboration occurs as R2 retrieves the glass and receives the apple from R1. However, the collaboration lacks Batching Efficiency, as R2 makes multiple trips, and R1 is left waiting for 9 minutes to pass an item."
+      },
+      "no_proposal": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan successfully clears the space and prepares a drink within the 10-minute deadline, but it completely misses the goals of setting out exercise equipment and preparing the bathroom.",
+        "GF_reason": "R1 interacts with a 'bottle' in the kitchen (only a SoapBottle exists, which is inappropriate for a drink, implying a hallucinated water bottle). R2 moves an 'ottoman' in the living room, which is not in the environment list (Ungrounded Object).",
+        "SC_reason": "The overall action order is reasonable. R1 prepares the drink and waits to pass it to R2, who clears the space first before coming to the kitchen.",
+        "CQ_reason": "R1 and R2 collaborate effectively to get the drink to the living room, demonstrating Capability-Aware Assignment by having the mobile R2 transport the item for the stationary R1. However, collaboration for the other missing tasks is absent."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan successfully clears space by moving furniture and prepares a drink. However, it completely misses the goals of setting out exercise equipment and getting the bathroom ready for a shower.",
+        "GF_reason": "Most actions are grounded and executable, but the plan includes a hallucinated 'water bottle' in the living room, which lowers its overall feasibility.",
+        "SC_reason": "The action order is consistent, with proper temporal dependencies and synchronization for the handover between the two robots.",
+        "CQ_reason": "The plan demonstrates good capability complementarity by having R1 (which cannot navigate) fill the glass and pass it to R2 (which can navigate) to transport it to the living room, though overall task coverage is incomplete."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  },
+  "abstract|7|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_graph_llm",
+      "PLAN_C": "no_proposal"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 3,
+        "TF_reason": "The plan reflects some goals by securing items (e.g., 'Put down the toaster on the floor') and preventing fire hazards ('Turn off the stove on the counter'). However, it completely ignores the bathroom and bedroom, failing the instruction to make sure 'every area' is as safe as possible.",
+        "GF_reason": "While some actions are executable, there are major errors in environment information. The plan includes ungrounded objects that do not exist in the specified rooms, such as 'kettle', 'chandelier', 'blender', and 'curtains'.",
+        "SC_reason": "The action order is reasonable, with a consistent pattern of picking up an object before putting it down (e.g., 'Pick up the toaster' then 'Put down the toaster'). However, the inclusion of hallucinated objects introduces state inconsistencies.",
+        "CQ_reason": "The robots exhibit parallel execution by working simultaneously in the kitchen and living room. However, there is no proactive mobile assistance to cover the remaining rooms, making the overall collaboration insufficient for the house-wide task."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 3,
+        "TF_reason": "The plan addresses some earthquake preparations, such as 'Turn off the stove' and 'Move the toaster on the floor'. However, many main goals are missing because the robots do not secure the bathroom or bedroom at all.",
+        "GF_reason": "The plan contains major errors in environment information by interacting with ungrounded objects like 'dining chair', 'dining table', and 'kettle'. Additionally, 'Move the knife in the drawer' is underspecified as it lacks a clear destination.",
+        "SC_reason": "The overall action order is reasonable, utilizing single-step move actions. However, temporal dependencies and explicit state changes (like picking up before moving) are somewhat simplified or missing.",
+        "CQ_reason": "Parallel execution is present as R1 and R2 work in their respective starting rooms. However, the effect of working together is insufficient because they fail to divide roles to secure the other vulnerable areas of the house."
+      },
+      "no_proposal": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 3,
+        "TF_reason": "The plan reflects some goals by attempting to secure items (e.g., 'Secure the toaster', 'Move the vase on the floor') and turning off the stove. However, it fails to address the bathroom and bedroom, missing the goal to secure every area.",
+        "GF_reason": "There are major errors in environment information, as the plan includes ungrounded objects like 'dining table', 'microwave', and 'kettle'. Furthermore, the action 'Secure' (e.g., 'Secure the toaster on the counter') is underspecified regarding how the state is actually changed.",
+        "SC_reason": "The sequence of actions is generally acceptable, but the state changes for 'securing' items on the counter are ambiguous and lack clear prerequisites.",
+        "CQ_reason": "The robots work in parallel in the kitchen and living room, which provides some efficiency. However, main collaborations are missing as neither robot moves to assist with the unvisited rooms."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 3,
+        "TF_reason": "Check 2: 'Secure the cabinet doors' is underspecified. Check 3: Most actions change the state (turning off the stove, unplugging the toaster, moving the lamp and vase, turning off the TV). The plan reflects some goals, but many main goals are missing.",
+        "GF_reason": "Check 1: The chandelier is ungrounded. 'Dining chair' and 'dining table' are likely ungrounded (though they might loosely refer to the ArmChair and SideTable). Check 2: Securing cabinet doors is underspecified. These errors result in major feasibility issues.",
+        "SC_reason": "The action order is consistent, such as R2 turning off the TV before R1 unplugs it.",
+        "CQ_reason": "R1 demonstrates Proactive Mobile Assistance by moving to the living room to help R2 unplug the TV. However, the overall effect of working together is limited by some ungrounded actions."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  },
+  "abstract|8|0": {
+    "labels": {
+      "PLAN_A": "no_graph_llm",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_offer"
+    },
+    "scores": {
+      "no_graph_llm": {
+        "TF": 4,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 4,
+        "TF_reason": "The plan successfully provides water by filling the mug and bringing it to the bedroom, and sets up a comfortable environment by turning on the lamp. However, it misses providing other items the patient might need, such as tissues, meaning some detailed goals are not met.",
+        "GF_reason": "All objects (Mug, DeskLamp/lamp, Pillow) exist in their respective rooms. The robots operate within their physical capabilities, with R1 filling the mug in the kitchen and the mobile R2 transporting it.",
+        "SC_reason": "The sequence of actions is logical and prerequisites are met. R1 fills the mug before R2 picks it up. There is a minor correctable problem in the order where R1 asks R2 to bring the mug at [t=5] after R2 has already picked it up at [t=4].",
+        "CQ_reason": "The robots demonstrate capability complementarity, as R1 fills the mug and R2 navigates to transport it. However, there is some inefficiency, such as R2 picking up and putting down the pillow for no reason, and a slight mismatch in interaction timing."
+      },
+      "no_proposal": {
+        "TF": 2,
+        "GF": 3,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan fails to achieve the main goal of providing water, as the mug is never filled by either robot. Bringing an empty mug to the bedroom does not fulfill the task instruction.",
+        "GF_reason": "While the objects exist, the plan includes ambiguous and spatially confused actions, such as R2 being asked to bring the mug to the kitchen at [t=2] when both R2 and the mug are already in the kitchen.",
+        "SC_reason": "The action order is highly inconsistent. R2 moves to the kitchen at [t=1], is asked to bring the mug to the kitchen at [t=2], moves to the kitchen again at [t=3], and finally picks up the mug at [t=4].",
+        "CQ_reason": "The necessary collaboration hardly takes place. R1 fails to fill the mug and only issues confusing requests, leading to duplicated roles and a failure to achieve the shared goal."
+      },
+      "no_offer": {
+        "TF": 3,
+        "GF": 5,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan reflects some goals by turning on the lamp for comfort and filling the mug with water. However, the main goal of providing easy access to water is not completed because the mug is left in the kitchen.",
+        "GF_reason": "All actions are physically feasible and grounded. The AlarmClock is correctly identified on the Desk and moved to the bedside, and R1 interacts with the sink in the kitchen.",
+        "SC_reason": "The overall action order is reasonable and state changes for the executed actions are consistent. However, there are missing temporal dependencies and state changes required to transport the water to the bedroom.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R1 fills the mug but cannot navigate, and R2 never goes to the kitchen to retrieve it, making R1's action useless for the shared goal."
+      },
+      "ours_cda": {
+        "TF": 5,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 5,
+        "TF_reason": "The plan successfully meets the main goals of the task by arranging a comfortable resting place (pillow, lamp) and ensuring easy access to water (mug brought to the bedroom).",
+        "GF_reason": "All actions are grounded in the environment and respect the robots' capabilities. R1 fills the existing mug in the sink, and R2 interacts with the pillow, lamp, and mug appropriately.",
+        "SC_reason": "The action order is consistent, with proper prerequisites met. R1 fills the mug, and later R2 picks it up and transports it to the bedroom.",
+        "CQ_reason": "Excellent capability complementarity and proactive mobile assistance. Since R1 cannot navigate, R2 moves to the kitchen to retrieve the mug R1 prepared and brings it to the bedroom."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  },
+  "abstract|9|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan reflects some goals (dimming the lamp, tidying the laptop), but a main goal is missing because the warm drink is made by R1 in the kitchen but never brought to the user in the bedroom.",
+        "GF_reason": "Check 1 reveals ungrounded objects and locations: R1 attempts to make tea without any tea ingredients in the kitchen, and R2 places the laptop on a 'desk' which does not exist in the bedroom (only a Dresser, Drawer, etc. exist). Check 2 shows 'Make tea the mug' is underspecified.",
+        "SC_reason": "The overall action order is reasonable, but the temporal dependency of bringing the drink to the bedroom is completely missing, leaving the drink in the kitchen.",
+        "CQ_reason": "The necessary collaboration does not take place at all. R1 cannot navigate and makes the drink in the kitchen, but R2 never goes to the kitchen to retrieve it, making it impossible to achieve the shared goal of bringing the drink to the bedroom."
+      },
+      "no_proposal": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan reflects some goals such as dimming the lamp and getting the bedroom ready by arranging pillows, but fails to complete the main goal of bringing a warm drink to the bedroom.",
+        "GF_reason": "Check 1 reveals ungrounded objects: R1 interacts with a 'tea bag' and 'kettle' which do not exist in the kitchen, and R2 places the laptop on a hallucinated 'desk' in the bedroom.",
+        "SC_reason": "The action order is generally logical for the tasks attempted, but it fails to include the necessary sequence to transport the drink from the kitchen to the bedroom.",
+        "CQ_reason": "There is a complete lack of necessary collaboration. R1 is incapable of navigating to bring the drink it makes, and R2 remains in the bedroom, so the robots fail to complement each other to achieve the shared goal."
+      },
+      "no_graph_llm": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 3,
+        "TF_reason": "The plan fails to reflect most of the goals effectively. It severely violates the 5-minute deadline (taking 10 minutes). Check 3 shows the tidying actions in the kitchen are just picking up and putting down the same objects without meaningful state change.",
+        "GF_reason": "Check 1 shows 'tea' is a hallucinated object. Furthermore, there is a major physical capability violation: R1 (a gripper) picks up a pot, bread, apple, and tomato simultaneously without putting anything down, which is physically infeasible.",
+        "SC_reason": "The action order and temporal dependencies are highly inconsistent. R2 picks up the tea at [t=4] but inexplicably waits until [t=8] to bring it to the bedroom, while R1 performs a disjointed sequence of picking up and putting away items.",
+        "CQ_reason": "Some collaboration exists as R2 moves to the kitchen to help bring the drink R1 prepared. However, the collaboration is highly inefficient due to R2's unexplained 4-minute wait before transporting the item."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 4,
+        "CQ": 1,
+        "TF_reason": "The plan achieves some goals like dimming lights and tidying, but fails to bring the warm drink to the bedroom, leaving a main goal incomplete.",
+        "GF_reason": "The plan hallucinates a 'kettle' in the kitchen, though other actions are mostly executable and respect capability constraints.",
+        "SC_reason": "The sequence of actions is generally logical for the actions provided.",
+        "CQ_reason": "The necessary collaboration does not take place at all; R1 prepares the drink but cannot navigate, and R2 never moves to the kitchen to retrieve it, leaving the drink stranded."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  },
+  "abstract|10|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 3,
+        "GF": 3,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan successfully addresses the goals of providing a drink (making and bringing coffee) and ensuring good lighting (turning on the desk lamp). However, it completely misses the main goals of clearing the desk and ensuring the user is not disturbed.",
+        "GF_reason": "The actions generally match the environment and robot capabilities. However, at [t=4], 'Put down the coffee' is an underspecified action because it lacks a target location, making it ambiguous to execute.",
+        "SC_reason": "The overall action order is reasonable and temporal dependencies are mostly respected. However, the failure to specify where the coffee is put down at the end results in an incomplete state change.",
+        "CQ_reason": "The robots demonstrate capability complementarity, with R1 making the coffee and R2 transporting it. Explicit collaboration is used, but the overall quality is slightly reduced by the incomplete delivery action at the end."
+      },
+      "no_proposal": {
+        "TF": 3,
+        "GF": 4,
+        "SC": 5,
+        "CQ": 5,
+        "TF_reason": "The plan achieves the goals for lighting and bringing a drink. However, it fails to reflect the goals of clearing the desk and ensuring the user will not be disturbed, leaving major parts of the task incomplete.",
+        "GF_reason": "Most actions conform to the environment information and robot capabilities. The locations and objects are specified correctly (e.g., putting the coffee on the desk), with only minor ambiguities like referring to the 'counter' which is not explicitly listed but implied.",
+        "SC_reason": "The action order is logical and consistent. Prerequisites and state changes are respected, and the temporal dependencies between making, picking up, and delivering the coffee are handled correctly.",
+        "CQ_reason": "The plan features excellent collaboration, including parallel execution at [t=0], proactive mobile assistance as R2 moves to help R1, and explicit, synchronized communication for the coffee delivery."
+      },
+      "no_graph_llm": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 3,
+        "CQ": 3,
+        "TF_reason": "The plan addresses lighting and the drink, and attempts to clear the desk by picking up a book and pen. However, it fails to put the cleared items away, leaving the desk clearing incomplete, and misses the 'not disturbed' goal.",
+        "GF_reason": "The plan includes physically infeasible actions. R2 is instructed to pick up a book, a pen, and a coffee without putting any of them down, which violates the physical constraints of a standard mobile robot's carrying capacity.",
+        "SC_reason": "There are major state inconsistencies. R2 is expected to turn on a lamp and pick up a coffee while already holding multiple items from the desk, which ignores the prerequisites of having free grippers.",
+        "CQ_reason": "Some collaboration exists as R2 brings the coffee for R1, but the interaction is inconsistent because R2 executes a [HELP] action without R1 ever issuing an [ASK_HELP] request, missing crucial action synchronization."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 4,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan successfully addresses the lighting and drink goals, but completely misses the goals to clear the desk and ensure the user is not disturbed (e.g., closing the door).",
+        "GF_reason": "Most actions are grounded and feasible. R1 correctly stays in the kitchen to make coffee using the CoffeeMachine, and R2 uses its mobility to transport it. 'Make the coffee' is slightly high-level but acceptable.",
+        "SC_reason": "The temporal dependencies are logical. R1 prepares the coffee, R2 moves to the kitchen, picks it up, and brings it to the bedroom.",
+        "CQ_reason": "Good collaboration is shown for the drink task, with R1 preparing it and R2 transporting it, effectively complementing R1's inability to navigate. However, the lack of collaboration on the other missing tasks limits the score."
+      }
+    },
+    "ours_cda_copied_from": "judge.json",
+    "ours_cda_source_field": "ours_cda"
+  }
+}

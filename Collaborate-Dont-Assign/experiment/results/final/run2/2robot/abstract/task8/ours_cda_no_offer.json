@@ -1,0 +1,969 @@
+{
+  "task_n": "task8_abstract",
+  "mode": "multi_room",
+  "model": "gpt-4o",
+  "task_text": "Someone with COVID needs to be isolated. Set up a room within 10 minutes. Somewhere comfortable to rest, with easy access to water and anything they might need.",
+  "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Fill the mug in the sink.\n- R2 [LOCAL] Turn on the lamp on the bedside.\n\n[t=1]\n- R2 [LOCAL] Pick up the clock on the desk.\n\n[t=2]\n- R2 [LOCAL] Move to the bedside in the bedroom.\n\n[t=3]\n- R2 [LOCAL] Put down the clock on the bedside.",
+  "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Fill the mug in the sink.\n- R2 [LOCAL] Turn on the lamp on the bedside.\n\n[t=1]\n- R2 [LOCAL] Pick up the clock on the desk.\n\n[t=2]\n- R2 [LOCAL] Move to the bedside in the bedroom.\n\n[t=3]\n- R2 [LOCAL] Put down the clock on the bedside.\n\n### Provenance\n\n#### Collaborations\n- R1-2 ASK_HELP bring mug from R1 (target R2): candidates none; selected none [graph_llm] R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates.\n    Stage 3 NO: R2 \"I cannot carry objects from the kitchen to the bedroom.\"\n- R1-3 ASK_HELP bring bread from R1 (target R2): candidates none; selected none [graph_llm] R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates.\n    Stage 3 NO: R2 \"I cannot carry objects from the kitchen to the bedroom.\"\n- R2-5 RECEIVE receive water bottle from R2 (target -): candidates none; selected none [graph_llm] There are no candidates to receive the water bottle in the bedroom.\n- R2-6 RECEIVE receive snacks from R2 (target -): candidates none; selected none [graph_llm] There are no candidates to receive the snacks in the bedroom.\n\n#### Proposals (without a request)\n- R2-9 by R2 for R1 goal 0: bring bread @living_room -> not adopted [graph_llm] The proposal brings bread to the living room, which is not where the user wants it (bedroom).\n\n#### Order checks\n(none)\n\n#### Hand-over orders added by code\n(none)\n\n#### Batches (same action on several objects in one time step)\n- B1 R2 R2-7, R2-8: steps dropped R2 can place the water bottle and snacks on the bedside table together, reducing the makespan.\n\n#### Candidates not selected\n- R2-9 (R2) HELP bring bread\n\n#### Dropped\n- R1-2 (R1) ASK_HELP bring mug: dropped (unneeded) - R2 cannot carry the mug from the kitchen to the bedroom, leaving this request unmet.\n- R1-3 (R1) ASK_HELP bring bread: dropped (unneeded) - R2 cannot carry the bread from the kitchen to the bedroom, leaving this request unmet.\n- R2-5 (R2) RECEIVE receive water bottle: unmet request\n- R2-6 (R2) RECEIVE receive snacks: unmet request\n- R2-7 (R2) LOCAL put_down water bottle: depends on removed step R2-5\n- R2-8 (R2) LOCAL put_down snacks: depends on removed step R2-6\n\n#### Unresolved\n- rejected merge {'keep': 'R1-3', 'drop': ['R2-9']}: Stage 3 answers are chosen with select, not merged\n- R1-2 not met: R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates.\n- R1-3 not met: R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates.\n- R2-5 not met: There are no candidates to receive the water bottle in the bedroom.\n- R2-6 not met: There are no candidates to receive the snacks in the bedroom.\n\n#### Uncovered goals\n(none)",
+  "offers": {
+    "R1": {
+      "robot": "R1",
+      "room": "kitchen",
+      "mobile": false,
+      "capability": "Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.",
+      "can_do": [
+        "fill mug with water"
+      ],
+      "need_from_others": [
+        "take mug with water to bedroom",
+        "take bread to bedroom"
+      ],
+      "has_items": [
+        "mug",
+        "bread"
+      ],
+      "reasoning": "I can provide water and some basic kitchen items, but I cannot move them to the bedroom myself.",
+      "item_places": {
+        "mug": "sink",
+        "bread": "counter"
+      },
+      "out_of_reach": []
+    },
+    "R2": {
+      "robot": "R2",
+      "room": "bedroom",
+      "mobile": true,
+      "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+      "can_do": [
+        "turn on lamp",
+        "move clock to bedside"
+      ],
+      "need_from_others": [
+        "bring water bottle",
+        "bring snacks"
+      ],
+      "has_items": [
+        "lamp",
+        "clock"
+      ],
+      "reasoning": "I can assist by arranging items in the bedroom to make it comfortable for isolation, ensuring essentials like a lamp and clock are accessible.",
+      "item_places": {
+        "lamp": "bedside",
+        "clock": "desk"
+      },
+      "out_of_reach": []
+    }
+  },
+  "local_plans": {
+    "R1": {
+      "robot": "R1",
+      "goals": [
+        "provide water and bread for the isolated person"
+      ],
+      "steps": [
+        {
+          "id": "R1-1",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "fill",
+          "object": "mug",
+          "room": "kitchen",
+          "place": "sink",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "mug"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-2",
+          "robot": "R1",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "mug",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R2",
+          "after": [
+            "R1-1"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "mug"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-3",
+          "robot": "R1",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "bread",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R2",
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "bread"
+          ],
+          "from_room": "kitchen"
+        }
+      ],
+      "answers": []
+    },
+    "R2": {
+      "robot": "R2",
+      "goals": [
+        "arrange bedroom for comfortable isolation and ensure essentials are accessible"
+      ],
+      "steps": [
+        {
+          "id": "R2-1",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "turn_on",
+          "object": "lamp",
+          "room": "bedroom",
+          "place": "bedside",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "lamp"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R2-2",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "clock",
+          "room": "bedroom",
+          "place": "desk",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "clock"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R2-3",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "move",
+          "object": "",
+          "room": "bedroom",
+          "place": "bedside",
+          "target": null,
+          "after": [
+            "R2-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R2-4",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "clock",
+          "room": "bedroom",
+          "place": "bedside",
+          "target": null,
+          "after": [
+            "R2-3"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "clock"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R2-5",
+          "robot": "R2",
+          "type": "RECEIVE",
+          "verb": "receive",
+          "object": "water bottle",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [],
+          "enables": "R2-7",
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "water bottle"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R2-6",
+          "robot": "R2",
+          "type": "RECEIVE",
+          "verb": "receive",
+          "object": "snacks",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [],
+          "enables": "R2-8",
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "snacks"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R2-7",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "water bottle",
+          "room": "bedroom",
+          "place": "bedside",
+          "target": null,
+          "after": [
+            "R2-5"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "water bottle"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R2-8",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "snacks",
+          "room": "bedroom",
+          "place": "bedside",
+          "target": null,
+          "after": [
+            "R2-6"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "snacks"
+          ],
+          "from_room": "bedroom"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R2-9",
+          "robot": "R2",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "bread",
+          "room": "living_room",
+          "place": "coffee_table",
+          "target": "R1",
+          "after": [
+            "R1-2"
+          ],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": null,
+          "reason": "The bread needs to be brought to the living room for the isolated person.",
+          "proposal": true,
+          "for_goal": 0,
+          "flags": [],
+          "objects": [
+            "bread"
+          ],
+          "from_room": null
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "decisions": [
+      {
+        "request": null,
+        "robot": "R1",
+        "source": "proposal",
+        "decision": "YES",
+        "reason": "Bread is needed in the bedroom for isolation comfort.",
+        "for": "R2",
+        "status": "rejected",
+        "why": "a fixed robot cannot work in another room or carry objects"
+      },
+      {
+        "request": "R1-2",
+        "robot": "R2",
+        "source": "targeted",
+        "decision": "NO",
+        "reason": "I cannot carry objects from the kitchen to the bedroom.",
+        "status": "no"
+      },
+      {
+        "request": "R1-3",
+        "robot": "R2",
+        "source": "targeted",
+        "decision": "NO",
+        "reason": "I cannot carry objects from the kitchen to the bedroom.",
+        "status": "no"
+      },
+      {
+        "request": null,
+        "robot": "R2",
+        "source": "proposal",
+        "decision": "YES",
+        "reason": "The bread needs to be brought to the living room for the isolated person.",
+        "for": "R1",
+        "status": "accepted",
+        "answer": "R2-9"
+      }
+    ],
+    "candidates": []
+  },
+  "graph": {
+    "summary": "MAIN ROOM: bedroom (the user is in this room: \"me\", \"the room\" and places the TASK does not put in a room mean the bedroom)\n\nDEADLINE: 10 minutes = time steps t=0..9\n\nROBOTS\nR1 | kitchen | FIXED | Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.\nR2 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3; @a->b = the step starts in room a and ends in room b)\nR1 goals: [0] provide water and bread for the isolated person\n  R1-1 LOCAL fill mug @kitchen/sink (goal 0)\n  R1-2 ASK_HELP bring mug @kitchen->bedroom/bedroom (target R2; after R1-1; goal 0)\n  R1-3 ASK_HELP bring bread @kitchen->bedroom/bedroom (target R2; goal 0)\nR2 goals: [0] arrange bedroom for comfortable isolation and ensure essentials are accessible\n  R2-1 LOCAL turn_on lamp @bedroom/bedside (goal 0)\n  R2-2 LOCAL pick_up clock @bedroom/desk (goal 0)\n  R2-3 LOCAL move  @bedroom/bedside (after R2-2; goal 0)\n  R2-4 LOCAL put_down clock @bedroom/bedside (after R2-3; goal 0)\n  R2-5 RECEIVE receive water bottle @bedroom/bedroom (enables R2-7; goal 0)\n  R2-6 RECEIVE receive snacks @bedroom/bedroom (enables R2-8; goal 0)\n  R2-7 LOCAL put_down water bottle @bedroom/bedside (after R2-5; goal 0)\n  R2-8 LOCAL put_down snacks @bedroom/bedside (after R2-6; goal 0)\n\nREQUESTS\nR1-2 ASK_HELP bring mug @kitchen->bedroom/bedroom | from R1 | target R2 | if unmet, also lost: -\n  (no candidates)\n  Stage 3 NO: R2 \"I cannot carry objects from the kitchen to the bedroom.\"\nR1-3 ASK_HELP bring bread @kitchen->bedroom/bedroom | from R1 | target R2 | if unmet, also lost: -\n  (no candidates)\n  Stage 3 NO: R2 \"I cannot carry objects from the kitchen to the bedroom.\"\nR2-5 RECEIVE receive water bottle @bedroom/bedroom | from R2 | target - | if unmet, also lost: R2-7\n  (no candidates)\nR2-6 RECEIVE receive snacks @bedroom/bedroom | from R2 | target - | if unmet, also lost: R2-8\n  (no candidates)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n+ R2-9 by R2: bring bread @living_room/coffee_table | for R1 goal 0 \"provide water and bread for the isolated person\" | after R1-2 | cycle: no | makespan if adopted: 4 | \"The bread needs to be brought to the living room for the isolated person.\"\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\nB1: R2-7, R2-8 (R2 put_down water bottle / snacks @bedroom/bedside) | cycle: no | makespan if batched: 4\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n(none)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n(none)\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n(none)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n- bedroom: R1-2 (R1 ASK_HELP bring mug); R1-3 (R1 ASK_HELP bring bread); R2-5 (R2 RECEIVE receive water bottle); R2-6 (R2 RECEIVE receive snacks)\n\nSAME KIND OF OBJECT IN DIFFERENT PLACES (different physical objects, each robot handles its own. Read the TASK and answer every one: need = \"all\" when the task needs every one of them, \"one\" when one is enough; then keep = the robot whose object stays)\n(none)\n\nPOSSIBLE DUPLICATES\nD1: R1-3 (bring bread) | R2-9 (bring bread)\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\n(none)\n\nCONFLICTS\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 4 | R1 ends t=0 | R2 ends t=3",
+    "llm_output": {
+      "select": [
+        {
+          "request": "R1-2",
+          "candidate": null,
+          "reason": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates."
+        },
+        {
+          "request": "R1-3",
+          "candidate": null,
+          "reason": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates."
+        },
+        {
+          "request": "R2-5",
+          "candidate": null,
+          "reason": "There are no candidates to receive the water bottle in the bedroom."
+        },
+        {
+          "request": "R2-6",
+          "candidate": null,
+          "reason": "There are no candidates to receive the snacks in the bedroom."
+        }
+      ],
+      "adopt": [
+        {
+          "proposal": "R2-9",
+          "adopt": false,
+          "reason": "The proposal brings bread to the living room, which is not where the user wants it (bedroom)."
+        }
+      ],
+      "merge": [
+        {
+          "keep": "R1-3",
+          "drop": [
+            "R2-9"
+          ],
+          "reason": "R2-9 proposes to bring bread to the living room, which is not needed, and R1-3's goal is unmet anyway."
+        }
+      ],
+      "drop": [
+        {
+          "step": "R1-2",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R2 cannot carry the mug from the kitchen to the bedroom, leaving this request unmet."
+        },
+        {
+          "step": "R1-3",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R2 cannot carry the bread from the kitchen to the bedroom, leaving this request unmet."
+        }
+      ],
+      "order": [],
+      "order_check": [],
+      "copies": [],
+      "batch": [
+        {
+          "batch": "B1",
+          "together": true,
+          "reason": "R2 can place the water bottle and snacks on the bedside table together, reducing the makespan."
+        }
+      ],
+      "match": []
+    },
+    "applied_ops": [
+      {
+        "op": "select",
+        "request": "R1-2",
+        "candidate": null,
+        "by": "graph_llm",
+        "reason": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates."
+      },
+      {
+        "op": "select",
+        "request": "R1-3",
+        "candidate": null,
+        "by": "graph_llm",
+        "reason": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates."
+      },
+      {
+        "op": "select",
+        "request": "R2-5",
+        "candidate": null,
+        "by": "graph_llm",
+        "reason": "There are no candidates to receive the water bottle in the bedroom."
+      },
+      {
+        "op": "select",
+        "request": "R2-6",
+        "candidate": null,
+        "by": "graph_llm",
+        "reason": "There are no candidates to receive the snacks in the bedroom."
+      },
+      {
+        "op": "adopt",
+        "proposal": "R2-9",
+        "adopt": false,
+        "by": "graph_llm",
+        "reason": "The proposal brings bread to the living room, which is not where the user wants it (bedroom)."
+      },
+      {
+        "op": "drop",
+        "step": "R1-2",
+        "kind": "unneeded",
+        "duplicate_of": null,
+        "reason": "R2 cannot carry the mug from the kitchen to the bedroom, leaving this request unmet."
+      },
+      {
+        "op": "drop",
+        "step": "R1-3",
+        "kind": "unneeded",
+        "duplicate_of": null,
+        "reason": "R2 cannot carry the bread from the kitchen to the bedroom, leaving this request unmet."
+      },
+      {
+        "op": "batch",
+        "batch": "B1",
+        "together": true,
+        "steps": [
+          "R2-7",
+          "R2-8"
+        ],
+        "reason": "R2 can place the water bottle and snacks on the bedside table together, reducing the makespan."
+      }
+    ],
+    "rejected_ops": [
+      {
+        "op": "merge",
+        "input": {
+          "keep": "R1-3",
+          "drop": [
+            "R2-9"
+          ]
+        },
+        "why": "Stage 3 answers are chosen with select, not merged"
+      }
+    ],
+    "orders": [],
+    "selection": {
+      "R1-2": null,
+      "R1-3": null,
+      "R2-5": null,
+      "R2-6": null
+    },
+    "final": {
+      "makespan": 4,
+      "times": {
+        "R1-1": 0,
+        "R2-1": 0,
+        "R2-2": 1,
+        "R2-3": 2,
+        "R2-4": 3
+      },
+      "pairs": [],
+      "removed": {
+        "R1-2": {
+          "why": "dropped (unneeded)",
+          "root": "R1-2",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R1-3": {
+          "why": "dropped (unneeded)",
+          "root": "R1-3",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R2-5": {
+          "why": "unmet request",
+          "root": "R2-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-6": {
+          "why": "unmet request",
+          "root": "R2-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-7": {
+          "why": "depends on removed step R2-5",
+          "root": "R2-5",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-8": {
+          "why": "depends on removed step R2-6",
+          "root": "R2-6",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9": {
+          "why": "proposal not adopted",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9d": {
+          "why": "goes with a removed step",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9m": {
+          "why": "goes with a removed step",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9k": {
+          "why": "goes with a removed step",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        }
+      }
+    },
+    "repair": {
+      "problems": [],
+      "llm_output": null,
+      "left": []
+    }
+  },
+  "report": {
+    "copies": [],
+    "collaborations": [
+      {
+        "request": "R1-2",
+        "requester": "R1",
+        "type": "ASK_HELP",
+        "verb": "bring",
+        "object": "mug",
+        "target": "R2",
+        "candidates": [],
+        "stage3_no": [
+          {
+            "robot": "R2",
+            "reason": "I cannot carry objects from the kitchen to the bedroom."
+          }
+        ],
+        "selected": null,
+        "decided_by": "graph_llm",
+        "reason": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates.",
+        "in_plan": false,
+        "merged_into": null
+      },
+      {
+        "request": "R1-3",
+        "requester": "R1",
+        "type": "ASK_HELP",
+        "verb": "bring",
+        "object": "bread",
+        "target": "R2",
+        "candidates": [],
+        "stage3_no": [
+          {
+            "robot": "R2",
+            "reason": "I cannot carry objects from the kitchen to the bedroom."
+          }
+        ],
+        "selected": null,
+        "decided_by": "graph_llm",
+        "reason": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates.",
+        "in_plan": false,
+        "merged_into": null
+      },
+      {
+        "request": "R2-5",
+        "requester": "R2",
+        "type": "RECEIVE",
+        "verb": "receive",
+        "object": "water bottle",
+        "target": null,
+        "candidates": [],
+        "stage3_no": [],
+        "selected": null,
+        "decided_by": "graph_llm",
+        "reason": "There are no candidates to receive the water bottle in the bedroom.",
+        "in_plan": false,
+        "merged_into": null
+      },
+      {
+        "request": "R2-6",
+        "requester": "R2",
+        "type": "RECEIVE",
+        "verb": "receive",
+        "object": "snacks",
+        "target": null,
+        "candidates": [],
+        "stage3_no": [],
+        "selected": null,
+        "decided_by": "graph_llm",
+        "reason": "There are no candidates to receive the snacks in the bedroom.",
+        "in_plan": false,
+        "merged_into": null
+      }
+    ],
+    "proposals": [
+      {
+        "proposal": "R2-9",
+        "robot": "R2",
+        "for": "R1",
+        "goal": 0,
+        "text": "bring bread @living_room",
+        "proposal_reason": "The bread needs to be brought to the living room for the isolated person.",
+        "adopted": false,
+        "decided_by": "graph_llm",
+        "reason": "The proposal brings bread to the living room, which is not where the user wants it (bedroom)."
+      }
+    ],
+    "order_checks": [],
+    "auto_orders": [],
+    "batches": [
+      {
+        "batch": "B1",
+        "robot": "R2",
+        "steps": [
+          "R2-7",
+          "R2-8"
+        ],
+        "batched": [],
+        "together": true,
+        "reason": "R2 can place the water bottle and snacks on the bedside table together, reducing the makespan.",
+        "status": "steps dropped"
+      }
+    ],
+    "handovers": {},
+    "held": [],
+    "over_hands": [],
+    "repair": {
+      "problems": [],
+      "llm_output": null,
+      "left": []
+    },
+    "not_selected": [
+      {
+        "step": "R2-9",
+        "robot": "R2",
+        "text": "HELP bring bread",
+        "why": "proposal not adopted",
+        "covered_by": null,
+        "reason": ""
+      }
+    ],
+    "dropped": [
+      {
+        "step": "R1-2",
+        "robot": "R1",
+        "text": "ASK_HELP bring mug",
+        "why": "dropped (unneeded)",
+        "covered_by": null,
+        "reason": "R2 cannot carry the mug from the kitchen to the bedroom, leaving this request unmet."
+      },
+      {
+        "step": "R1-3",
+        "robot": "R1",
+        "text": "ASK_HELP bring bread",
+        "why": "dropped (unneeded)",
+        "covered_by": null,
+        "reason": "R2 cannot carry the bread from the kitchen to the bedroom, leaving this request unmet."
+      },
+      {
+        "step": "R2-5",
+        "robot": "R2",
+        "text": "RECEIVE receive water bottle",
+        "why": "unmet request",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R2-6",
+        "robot": "R2",
+        "text": "RECEIVE receive snacks",
+        "why": "unmet request",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R2-7",
+        "robot": "R2",
+        "text": "LOCAL put_down water bottle",
+        "why": "depends on removed step R2-5",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R2-8",
+        "robot": "R2",
+        "text": "LOCAL put_down snacks",
+        "why": "depends on removed step R2-6",
+        "covered_by": null,
+        "reason": ""
+      }
+    ],
+    "unresolved": [
+      {
+        "kind": "rejected_op",
+        "op": "merge",
+        "input": {
+          "keep": "R1-3",
+          "drop": [
+            "R2-9"
+          ]
+        },
+        "why": "Stage 3 answers are chosen with select, not merged"
+      },
+      {
+        "kind": "unmet_request",
+        "request": "R1-2",
+        "why": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates."
+      },
+      {
+        "kind": "unmet_request",
+        "request": "R1-3",
+        "why": "R2 cannot move objects from the kitchen to the bedroom, and there are no other candidates."
+      },
+      {
+        "kind": "unmet_request",
+        "request": "R2-5",
+        "why": "There are no candidates to receive the water bottle in the bedroom."
+      },
+      {
+        "kind": "unmet_request",
+        "request": "R2-6",
+        "why": "There are no candidates to receive the snacks in the bedroom."
+      }
+    ],
+    "coverage": [
+      {
+        "robot": "R1",
+        "goal": 0,
+        "text": "provide water and bread for the isolated person",
+        "status": "covered"
+      },
+      {
+        "robot": "R2",
+        "goal": 0,
+        "text": "arrange bedroom for comfortable isolation and ensure essentials are accessible",
+        "status": "covered"
+      }
+    ],
+    "uncovered": []
+  },
+  "events": [
+    {
+      "stage": "stage3",
+      "kind": "answer_rejected",
+      "request": null,
+      "robot": "R1",
+      "source": "proposal",
+      "why": "a fixed robot cannot work in another room or carry objects"
+    },
+    {
+      "stage": "stage4",
+      "kind": "op_rejected",
+      "op": "merge",
+      "input": {
+        "keep": "R1-3",
+        "drop": [
+          "R2-9"
+        ]
+      },
+      "why": "Stage 3 answers are chosen with select, not merged"
+    },
+    {
+      "stage": "stage4",
+      "kind": "batch",
+      "batch": "B1",
+      "steps": [
+        "R2-7",
+        "R2-8"
+      ],
+      "reason": "R2 can place the water bottle and snacks on the bedside table together, reducing the makespan."
+    }
+  ],
+  "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 14072,
+    "completion_tokens": 1260,
+    "total_tokens": 15332,
+    "by_stage": {
+      "stage1": {
+        "llm_calls": 2,
+        "prompt_tokens": 3075,
+        "completion_tokens": 167,
+        "api_sec": 8.78
+      },
+      "stage2": {
+        "llm_calls": 2,
+        "prompt_tokens": 4735,
+        "completion_tokens": 567,
+        "api_sec": 4.5
+      },
+      "stage3": {
+        "llm_calls": 2,
+        "prompt_tokens": 3078,
+        "completion_tokens": 180,
+        "api_sec": 3.09
+      },
+      "stage4": {
+        "llm_calls": 1,
+        "prompt_tokens": 3184,
+        "completion_tokens": 346,
+        "api_sec": 2.85
+      }
+    },
+    "stage_time_sec": {
+      "stage1": 4.72,
+      "stage2": 2.81,
+      "stage3": 1.55,
+      "stage4": 2.86
+    },
+    "makespan": 4,
+    "steps_per_robot": {
+      "R1": 1,
+      "R2": 4
+    },
+    "n_requests": 4,
+    "n_collaborations": 0,
+    "graph_llm_ops_applied": 8,
+    "graph_llm_ops_rejected": 1,
+    "selected_by_graph_llm": 4,
+    "selected_by_rule_default": 0,
+    "selected_by_rules_only": 0,
+    "unresolved_requests": 4,
+    "stage3_yes": 1,
+    "stage3_no": 2,
+    "stage3_rejected": 1,
+    "uncovered_goals": 0,
+    "n_proposals": 1,
+    "proposals_adopted": 0,
+    "order_checks": 0,
+    "order_checks_first": 0,
+    "order_checks_unanswered": 0,
+    "auto_orders": 0,
+    "batch_candidates": 1,
+    "batches_applied": 0,
+    "batched_steps_saved": 0,
+    "stage2_flagged_steps": 0,
+    "handovers": 0,
+    "held_at_end": 0,
+    "over_hands": 0,
+    "matches": 0,
+    "repair_found": 0,
+    "repair_left": 0,
+    "repair_ops": 0,
+    "stage2_rule_checks": 0,
+    "stage2_rewrites": 0,
+    "wall_time_sec": 11.9
+  },
+  "config": {
+    "share_offers": false,
+    "use_edge_proposal": true,
+    "use_graph_llm": true,
+    "deadline_min": 10
+  },
+  "settings": {
+    "model": "gpt-4o",
+    "temperature": 0.5,
+    "image_detail": "low"
+  }
+}
