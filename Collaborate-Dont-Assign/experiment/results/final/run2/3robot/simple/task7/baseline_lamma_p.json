@@ -6,7 +6,7 @@
     "method": "lamma_p",
     "task_text": "Clear all main tables and counters",
     "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task7_simple_n3_run2.json",
-    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Clear_all_main_tables_and_counters_plans_12-23-2026-00-25-05",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Clear_all_main_tables_and_counters_plans_12-24-2026-23-27-23",
     "settings": {
       "model": "gpt-4o",
       "temperature": 0.5,
@@ -14,70 +14,217 @@
     },
     "missing_images": {},
     "metrics": {
-      "wall_time_sec": 108.69203567504883,
-      "prompt_tokens": 34900,
-      "completion_tokens": 4988,
-      "llm_calls": 11,
-      "llm_calls_with_images": 6,
-      "convert_wall_time_sec": 0.0,
-      "convert_prompt_tokens": 0,
-      "convert_completion_tokens": 0,
-      "convert_llm_calls": 0
+      "wall_time_sec": 72.69490337371826,
+      "prompt_tokens": 32768,
+      "completion_tokens": 3996,
+      "llm_calls": 9,
+      "llm_calls_with_images": 5,
+      "convert_wall_time_sec": 1.467696189880371,
+      "convert_prompt_tokens": 363,
+      "convert_completion_tokens": 169,
+      "convert_llm_calls": 1
     },
     "log_txt": "Clear all main tables and counters\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pot (in Cabinet)', 'Egg (in Fridge)', 'Lettuce (in SinkBasin)'], 'robot2': ['Pot (in Cabinet)', 'Egg (in Fridge)', 'Lettuce (in SinkBasin)'], 'robot3': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
-    "decomposed_plan_py": "To clear all main tables and counters, let's break down the task based on the objects visible in the images for each robot. We'll assume that \"clearing\" means moving objects to a designated storage area or bin.\n\n### Task: Clear all main tables and counters\n\n#### For Robot1 (Kitchen):\n\n1. **Objects to Clear:**\n   - Apple\n   - Bread\n   - Pan\n   - Miscellaneous items (e.g., papers, cups)\n\n2. **Subtasks:**\n   - GoToObject and PickupObject for each item on the counter.\n   - GoToObject to storage area/bin.\n   - PutObject to place each item in the storage area/bin.\n\n#### For Robot2 (Kitchen):\n\n1. **Objects to Clear:**\n   - Apple\n   - Pan\n   - Miscellaneous items (e.g., cups, papers)\n\n2. **Subtasks:**\n   - GoToObject and PickupObject for each item on the counter.\n   - GoToObject to storage area/bin.\n   - PutObject to place each item in the storage area/bin.\n\n#### For Robot3 (Living Room):\n\n1. **Objects to Clear:**\n   - Papers\n   - Miscellaneous items (e.g., remote controls, books)\n\n2. **Subtasks:**\n   - GoToObject and PickupObject for each item on the tables.\n   - GoToObject to storage area/bin.\n   - PutObject to place each item in the storage area/bin.\n\n### Parallelization:\n\n- Robots can perform their tasks independently as they are in different rooms.\n- Within each robot's task, actions like PickupObject and PutObject can be parallelized for different objects if multiple arms are available.\n\n### General Steps for Each Robot:\n\n1. **Initialization:**\n   - Ensure the robot is not in an \"inaction\" state.\n\n2. **Clearing Process:**\n   - For each object on the table/counter:\n     - GoToObject (move to the object).\n     - PickupObject (pick up the object).\n     - GoToObject (move to the storage area).\n     - PutObject (place the object in the storage area).\n\n3. **Repeat** for all visible objects until the area is clear.\n\nThis plan assumes that the robots can identify and move to objects and storage areas autonomously. Adjustments may be needed based on the specific capabilities and constraints of each robot.",
-    "allocated_plan_py": "To clear all main tables and counters, we need to allocate tasks to the robots based on their room location and visible objects. Here's a plan for each robot:\n\n### Task: Clear All Main Tables and Counters\n\n#### Robot1 (Kitchen):\n- **Visible Objects:** Apple, Bread, Pan\n- **Subtasks:**\n  1. **GoToObject** (Apple) → **PickupObject** → **GoToObject** (Storage) → **PutObject**\n  2. **GoToObject** (Bread) → **PickupObject** → **GoToObject** (Storage) → **PutObject**\n  3. **GoToObject** (Pan) → **PickupObject** → **GoToObject** (Storage) → **PutObject**\n\n#### Robot2 (Kitchen):\n- **Visible Objects:** Apple, Pan\n- **Subtasks:**\n  1. Check if any objects remain after Robot1's task.\n  2. If yes, perform similar tasks as Robot1 for remaining items.\n\n#### Robot3 (Living Room):\n- **Visible Objects:** Papers, Miscellaneous Items\n- **Subtasks:**\n  1. For each paper or item:\n     - GoToObject → PickupObject → GoToObject (Storage/Bin) → PutObject\n\n### Parallelization:\n- Robots can work in parallel since they are located in different rooms.\n  \n### General Steps for Each Robot:\n1. Ensure the robot is not in an \"inaction\" state.\n2. For each object:\n   - Move to the object location.\n   - Pick up the object.\n   - Move to the designated storage area or bin.\n   - Place the object in storage.\n\n### Notes:\n- Hidden objects are not considered as they are inside cabinets or fridges.\n- Robots have sufficient skills and mobility to perform these tasks independently.\n\nThis allocation ensures that all visible objects are cleared efficiently using available robots in their respective rooms.",
-    "combined_plan_py": "To create a PDDL plan based on the initial plan examination and allocation examination, we need to ensure that the tasks for each robot are correctly allocated and that the tasks are structured in a way that allows for parallel execution where possible. Here's a breakdown of the tasks using timed durative actions, ensuring that all 'variablelocation' are corrected to just the variable itself. \n\n```plaintext\n; PDDL Plan Format\n\n; Define the plan for each robot with timed durative actions\n\n; Robot1 (Kitchen)\n0.0: (go-to apple)\n0.5: (pick-up apple)\n1.0: (go-to storage-area)\n1.5: (put apple)\n2.0: (go-to bread)\n2.5: (pick-up bread)\n3.0: (go-to storage-area)\n3.5: (put bread)\n4.0: (go-to pan)\n4.5: (pick-up pan)\n5.0: (go-to storage-area)\n5.5: (put pan)\n6.0: (go-to misc-item1)\n6.5: (pick-up misc-item1)\n7.0: (go-to storage-area)\n7.5: (put misc-item1)\n; Additional miscellaneous items can be added similarly\n\n; Robot2 (Kitchen)\n0.0: (go-to apple)\n0.5: (pick-up apple)\n1.0: (go-to storage-area)\n1.5: (put apple)\n2.0: (go-to pan)\n2.5: (pick-up pan)\n3.0: (go-to storage-area)\n3.5: (put pan)\n4.0: (go-to misc-item2)\n4.5: (pick-up misc-item2)\n5.0: (go-to storage-area)\n5.5: (put misc-item2)\n; Additional miscellaneous items can be added similarly\n\n; Robot3 (Living Room)\n0.0: (go-to papers)\n0.5: (pick-up papers)\n1.0: (go-to storage-area)\n1.5: (put papers)\n2.0: (go-to misc-item3)\n2.5: (pick-up misc-item3)\n3.0: (go-to storage-area)\n3.5: (put misc-item3)\n; Additional miscellaneous items can be added similarly\n\n; Note: Ensure the actions are synchronized and robots don't interfere with each other.\n; Parallel tasks are initiated at the same start time for each robot.\n```\n\n### Explanation:\n\n- **Timed Durative Actions**: The plan uses timed actions where each task is given a specific start time. This allows for parallel execution where possible.\n- **Variable Correction**: Each action directly references the object or location without additional qualifiers, ensuring clarity.\n- **Parallel Execution**: Robots are assigned tasks that can be executed in parallel, assuming they operate in different rooms and do not interfere with each other.\n- **Synchronization**: The plan assumes that robots can autonomously navigate and execute tasks without collision, and that the storage areas are accessible to all robots simultaneously if needed.\n\nThis plan should be adjusted further based on the specific capabilities and constraints of the robots, such as the number of arms they have and their movement speed.",
-    "code_planpddl_py": "```plaintext\n; PDDL Plan Format\n\n; Define the plan for each robot with timed durative actions\n\n; Robot1 (Kitchen)\n0.0: (go-to apple)\n0.5: (pick-up apple)\n1.0: (go-to storage-area)\n1.5: (put apple)\n2.0: (go-to bread)\n2.5: (pick-up bread)\n3.0: (go-to storage-area)\n3.5: (put bread)\n4.0: (go-to pan)\n4.5: (pick-up pan)\n5.0: (go-to storage-area)\n5.5: (put pan)\n6.0: (go-to misc-item1)\n6.5: (pick-up misc-item1)\n7.0: (go-to storage-area)\n7.5: (put misc-item1)\n\n; Robot2 (Kitchen)\n0.0: (go-to apple)\n0.5: (pick-up apple)\n1.0: (go-to storage-area)\n1.5: (put apple)\n2.0: (go-to pan)\n2.5: (pick-up pan)\n3.0: (go-to storage-area)\n3.5: (put pan)\n4.0: (go-to misc-item2)\n4.5: (pick-up misc-item2)\n5.0: (go-to storage-area)\n5.5: (put misc-item2)\n\n; Robot3 (Living Room)\n0.0: (go-to papers)\n0.5: (pick-up papers)\n1.0: (go-to storage-area)\n1.5: (put papers)\n2.0: (go-to misc-item3)\n2.5: (pick-up misc-item3)\n3.0: (go-to storage-area)\n3.5: (put misc-item3)\n\n; Note: Ensure the actions are synchronized and robots don't interfere with each other.\n; Parallel tasks are initiated at the same start time for each robot.\n```\n\n### Explanation:\n\n- **Corrected Variable Names**: All actions directly reference the objects without additional qualifiers, ensuring clarity.\n- **Parallel Execution**: Tasks are structured to allow robots to operate in parallel without interference.\n- **Synchronization**: Assumes autonomous navigation and task execution by robots.",
-    "validated_plan_py": "The problem file you provided needs some adjustments to ensure that it aligns with the domain's preconditions and syntax. Below is a validated version of your problem file with corrections and a placeholder for goals:\n\n```lisp\n(define (problem clear_kitchen_problem)\n  (:domain robot2)\n  (:objects\n    robot2 - robot\n    apple - object\n    pan - object\n    coffeeMachine - object\n    knife - object\n    bread - object\n    pot - object\n    egg - object\n    lettuce - object\n    cabinet - object\n    fridge - object\n    sinkBasin - object\n    counterTop - object\n  )\n  (:init\n    (at robot2 counterTop)\n    (at-location apple counterTop)\n    (at-location pan counterTop)\n    (at-location coffeeMachine counterTop)\n    (at-location knife counterTop)\n    (at-location bread counterTop)\n    (inaction robot2) ;; Note: This should be set correctly as per your domain logic.\n  )\n  (:goal\n     ;; Placeholder for actual goals. Specify the desired end state.\n     ;; Example:\n     ;; (not(at-location apple counterTop))\n     ;; Repeat for other objects as needed.\n     ;; Ensure each goal is achievable with defined actions in the domain.\n  )\n)\n```\n\n### Key Points:\n1. **Preconditions and Effects**: Ensure that actions in your domain can achieve the desired goals. The preconditions for actions like `GoToObject`, `PickupObject`, etc., require certain predicates to be true, such as `(not(inaction ?robot))`. Make sure these are correctly set in `:init` or through sequences of valid actions.\n\n2. **Goal Specification**: The `:goal` section should list predicates that represent the desired state of the world after executing a sequence of actions. Right now, it's a placeholder, so you'll need to specify what \"clearing\" the kitchen means, such as moving objects away from their initial locations.\n\n3. **Syntax**: The parentheses and syntax structure look correct based on standard PDDL formatting.\n\n4. **Inaction Predicate**: You have `(inaction robot2)` in your `:init`, which seems to conflict with the requirement `(not(inaction ?robot))` for most actions. You may need to revise this based on how you want to model action initiation.\n\nMake sure your goals align with achievable states given your domain's action capabilities, and adjust any logical inconsistencies regarding predicates like `inaction`.",
-    "joint_plan_text": "### Joint Plan",
-    "parsed_steps": [],
+    "decomposed_plan_py": "To accomplish the task of clearing all main tables and counters, we'll need to follow a structured approach using the available actions in the PDDL domain. Here's how we can decompose the task:\n\n### Task Description: Clear all main tables and counters\n\n#### Observations:\n- **Robot1** and **Robot2** are in the kitchen.\n- **Robot3** is in the living room.\n- The task involves moving objects from tables and counters to appropriate storage or disposal locations.\n\n#### General Task Decomposition:\n\n1. **Identify Objects to be Cleared:**\n   - Use the images to identify objects on tables and counters.\n   - For Robot1 and Robot2 in the kitchen, focus on kitchen counters.\n   - For Robot3 in the living room, focus on tables.\n\n2. **Plan Actions for Each Robot:**\n   - **SubTask 1:** Clear Kitchen Counters with Robot1 and Robot2.\n   - **SubTask 2:** Clear Living Room Tables with Robot3.\n\n#### SubTask 1: Clear Kitchen Counters\n\n- **Robots Involved:** Robot1, Robot2\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n**Steps:**\n\n1. **Identify Objects on Counters:**\n   - Use images to list objects on the kitchen counters.\n\n2. **Move Objects to Storage or Disposal:**\n   - For each object:\n     - `GoToObject`: Move to the object's location.\n     - `PickupObject`: Pick up the object.\n     - `GoToObject`: Move to the storage/disposal location.\n     - `PutObject`: Place the object in the storage/disposal location.\n\n#### SubTask 2: Clear Living Room Tables\n\n- **Robot Involved:** Robot3\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n**Steps:**\n\n1. **Identify Objects on Tables:**\n   - Use images to list objects on the living room tables.\n\n2. **Move Objects to Storage or Disposal:**\n   - For each object:\n     - `GoToObject`: Move to the object's location.\n     - `PickupObject`: Pick up the object.\n     - `GoToObject`: Move to the storage/disposal location.\n     - `PutObject`: Place the object in the storage/disposal location.\n\n#### Execution:\n\n- Execute SubTask 1 and SubTask 2 in parallel to optimize time, as they are independent of each other.\n- Ensure that robots are not in `inaction` state before starting tasks.\n\nThis structured approach will help in efficiently clearing all main tables and counters using the available robots and actions.",
+    "allocated_plan_py": "To clear all main tables and counters efficiently, we'll allocate tasks to the robots based on their location and skills. Here's the plan:\n\n### Task Allocation\n\n#### SubTask 1: Clear Kitchen Counters\n- **Robots Involved:** Robot1, Robot2\n- **Location:** Kitchen\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n**Steps for Robot1 and Robot2:**\n1. **Identify Objects on Counters:**\n   - Objects visible in images include pans, bread, apple, etc.\n\n2. **Move Objects to Storage or Disposal:**\n   - For each object:\n     - `GoToObject`: Move to the object's location.\n     - `PickupObject`: Pick up the object.\n     - `GoToObject`: Move to the storage/disposal location (e.g., cabinet or trash).\n     - `PutObject`: Place the object in storage/disposal.\n\n3. **Hidden Objects Handling:**\n   - Open cabinets and fridge if needed using `OpenObject`.\n   - Retrieve hidden objects like Pot (in Cabinet), Egg (in Fridge).\n\n#### SubTask 2: Clear Living Room Tables\n- **Robot Involved:** Robot3\n- **Location:** Living Room\n- **Skills Required:** GoToObject, PickupObject, PutObject\n\n**Steps for Robot3:**\n1. **Identify Objects on Tables:**\n   - Visible objects such as a vase or paper.\n\n2. **Move Objects to Storage or Disposal:**\n   - For each object:\n     - `GoToObject`: Move to the object's location.\n     - `PickupObject`: Pick up the object.\n     - `GoToObject`: Move to storage/disposal location (e.g., shelf or trash).\n     - `PutObject`: Place the object in storage/disposal.\n\n### Execution Plan\n\n- Execute SubTask 1 and SubTask 2 in parallel since they are independent of each other.\n- Ensure that robots are not in an inactive state before starting tasks.\n\n### Important Considerations\n\n- Verify that all robots have necessary skills for their assigned tasks.\n- Use images to ensure no objects are missed during clearing.\n  \nThis plan ensures efficient use of available resources by leveraging parallel task execution where possible.",
+    "combined_plan_py": "To merge the subtasks into a single plan using timed durative actions in PDDL format, we need to ensure that the actions are structured to reflect parallel execution where applicable. Below is the corrected and merged plan with the necessary adjustments:\n\n```pddl\n; PDDL Plan for Clearing Kitchen Counters and Living Room Tables\n\n; Define timed durative actions for the plan\n; Assume that each action has a duration of 1 time unit for simplicity\n\n0.0: (start-task ClearKitchenCounters)\n0.0: (start-task ClearLivingRoomTables)\n\n; SubTask 1: Clear Kitchen Counters with Robot1 and Robot2\n; Actions for Robot1\n0.0: (GoToObject Robot1 Object1-Counter)\n1.0: (PickupObject Robot1 Object1-Counter)\n2.0: (GoToObject Robot1 StorageLocation1)\n3.0: (PutObject Robot1 StorageLocation1)\n\n; Actions for Robot2\n0.0: (GoToObject Robot2 Object2-Counter)\n1.0: (PickupObject Robot2 Object2-Counter)\n2.0: (GoToObject Robot2 StorageLocation2)\n3.0: (PutObject Robot2 StorageLocation2)\n\n; SubTask 2: Clear Living Room Tables with Robot3\n; Actions for Robot3\n0.0: (GoToObject Robot3 Object1-Table)\n1.0: (PickupObject Robot3 Object1-Table)\n2.0: (GoToObject Robot3 StorageLocation3)\n3.0: (PutObject Robot3 StorageLocation3)\n\n; Additional actions for Robot3 if there are more objects\n4.0: (GoToObject Robot3 Object2-Table)\n5.0: (PickupObject Robot3 Object2-Table)\n6.0: (GoToObject Robot3 StorageLocation4)\n7.0: (PutObject Robot3 StorageLocation4)\n\n; End of tasks\n8.0: (end-task ClearKitchenCounters)\n8.0: (end-task ClearLivingRoomTables)\n\n; Ensure that each robot's actions are correctly aligned with the variable itself and not just the location\n```\n\n### Key Points:\n\n- **Parallel Execution:** The plan starts with both `ClearKitchenCounters` and `ClearLivingRoomTables` tasks at time 0.0, indicating they run in parallel.\n- **Corrected Variables:** The actions are specified with the correct object and storage locations, ensuring clarity in execution.\n- **Timed Durative Actions:** Each action has a defined start time, allowing for clear sequencing and parallelism.\n- **End of Tasks:** The plan concludes with the end of tasks, ensuring a clear termination of the operations.\n\nThis plan assumes that the robots can execute actions independently and concurrently, and each action takes a uniform duration for simplicity. Adjustments may be needed based on specific domain constraints or robot capabilities.",
+    "code_planpddl_py": "Below is the modified PDDL plan with corrected variable names and locations:\n\n```pddl\n; PDDL Plan for Clearing Kitchen Counters and Living Room Tables\n\n; Define timed durative actions for the plan\n; Assume that each action has a duration of 1 time unit for simplicity\n\n0.0: (start-task ClearKitchenCounters)\n0.0: (start-task ClearLivingRoomTables)\n\n; SubTask 1: Clear Kitchen Counters with Robot1 and Robot2\n; Actions for Robot1\n0.0: (GoToObject Robot1 Counter1)\n1.0: (PickupObject Robot1 Counter1)\n2.0: (GoToObject Robot1 Storage1)\n3.0: (PutObject Robot1 Storage1)\n\n; Actions for Robot2\n0.0: (GoToObject Robot2 Counter2)\n1.0: (PickupObject Robot2 Counter2)\n2.0: (GoToObject Robot2 Storage2)\n3.0: (PutObject Robot2 Storage2)\n\n; SubTask 2: Clear Living Room Tables with Robot3\n; Actions for Robot3\n0.0: (GoToObject Robot3 Table1)\n1.0: (PickupObject Robot3 Table1)\n2.0: (GoToObject Robot3 Storage3)\n3.0: (PutObject Robot3 Storage3)\n\n; Additional actions for Robot3 if there are more objects\n4.0: (GoToObject Robot3 Table2)\n5.0: (PickupObject Robot3 Table2)\n6.0: (GoToObject Robot3 Storage4)\n7.0: (PutObject Robot3 Storage4)\n\n; End of tasks\n8.0: (end-task ClearKitchenCounters)\n8.0: (end-task ClearLivingRoomTables)\n```\n\n### Key Points:\n\n- The variable names now directly reflect the objects and locations involved in the tasks.\n- The plan maintains parallel execution, starting both tasks at time 0.0.\n- Each action is sequenced with a defined start time to allow for clear execution flow.",
+    "validated_plan_py": "To validate the problem file, we need to ensure that all objects referenced in the preconditions and goals are defined in the `:objects` section. Additionally, we must verify that the problem file's syntax is correct and aligns with the domain file. Based on your provided domain description, let's make sure everything is consistent and correct:\n\n1. **Preconditions and Objects**: The problem file currently uses `vase`, `paper`, `table`, and `storage`. These are all correctly defined as objects.\n\n2. **Goal Conditions**: The goal conditions commented out in your problem file refer to predicates like `(in-storage vase storage)` which aren't defined in the domain. We need to use existing predicates like `(at-location ?object ?location)` to specify goals.\n\n3. **Initial State**: The initial state includes `(inaction robot3)`, which implies that robot3 is not performing any actions initially.\n\n4. **Syntax and Parentheses**: Ensure that all parentheses are correctly matched and closed.\n\nHere's a validated version of your problem file with adjustments for the goal conditions using existing predicates:\n\n```pddl\n(define (problem clear_living_room_tables_problem)\n  (:domain robot3)\n  (:objects\n    robot3 - robot\n    vase - object\n    paper - object\n    table - object\n    storage - object ; Assume a storage location is defined.\n  )\n  (:init\n    (at-location vase table)\n    (at-location paper table)\n    (inaction robot3)\n  )\n  (:goal\n    (and\n      ;; Using existing predicates for goal conditions:\n      (at-location vase storage) ; Goal condition for storing the vase.\n      (at-location paper storage) ; Goal condition for storing the paper.\n    )\n  )\n)\n```\n\nThis version assumes that moving objects to a \"storage\" location satisfies the goal conditions by using `(at-location ?object storage)` as per your domain's available predicates.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to Counter1.\n- R2: Go to Counter2.\n- R3: Go to Table1.\n\n[t=1]\n- R1: Pick up the object from Counter1.\n- R2: Pick up the object from Counter2.\n- R3: Pick up the object from Table1.\n\n[t=2]\n- R1: Go to Storage1.\n- R2: Go to Storage2.\n- R3: Go to Storage3.\n\n[t=3]\n- R1: Put the object in Storage1.\n- R2: Put the object in Storage2.\n- R3: Put the object in Storage3.\n\n[t=4]\n- R3: Go to Table2.\n\n[t=5]\n- R3: Pick up the object from Table2.\n\n[t=6]\n- R3: Go to Storage4.\n\n[t=7]\n- R3: Put the object in Storage4.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to Counter1.",
+        "source": "(GoToObject Robot1 Counter1)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to Counter2.",
+        "source": "(GoToObject Robot2 Counter2)"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to Table1.",
+        "source": "(GoToObject Robot3 Table1)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the object from Counter1.",
+        "source": "(PickupObject Robot1 Counter1)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the object from Counter2.",
+        "source": "(PickupObject Robot2 Counter2)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the object from Table1.",
+        "source": "(PickupObject Robot3 Table1)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to Storage1.",
+        "source": "(GoToObject Robot1 Storage1)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to Storage2.",
+        "source": "(GoToObject Robot2 Storage2)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to Storage3.",
+        "source": "(GoToObject Robot3 Storage3)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the object in Storage1.",
+        "source": "(PutObject Robot1 Storage1)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the object in Storage2.",
+        "source": "(PutObject Robot2 Storage2)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put the object in Storage3.",
+        "source": "(PutObject Robot3 Storage3)"
+      },
+      {
+        "t": 4,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to Table2.",
+        "source": "(GoToObject Robot3 Table2)"
+      },
+      {
+        "t": 5,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the object from Table2.",
+        "source": "(PickupObject Robot3 Table2)"
+      },
+      {
+        "t": 6,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to Storage4.",
+        "source": "(GoToObject Robot3 Storage4)"
+      },
+      {
+        "t": 7,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put the object in Storage4.",
+        "source": "(PutObject Robot3 Storage4)"
+      }
+    ],
     "convert_raw_output": {
       "convert_version": 2,
       "method": "lamma_p",
       "issues": [
-        "no robot in PDDL line, left out: 0.0: (go-to apple)",
-        "no robot in PDDL line, left out: 0.5: (pick-up apple)",
-        "no robot in PDDL line, left out: 1.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 1.5: (put apple)",
-        "no robot in PDDL line, left out: 2.0: (go-to bread)",
-        "no robot in PDDL line, left out: 2.5: (pick-up bread)",
-        "no robot in PDDL line, left out: 3.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 3.5: (put bread)",
-        "no robot in PDDL line, left out: 4.0: (go-to pan)",
-        "no robot in PDDL line, left out: 4.5: (pick-up pan)",
-        "no robot in PDDL line, left out: 5.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 5.5: (put pan)",
-        "no robot in PDDL line, left out: 6.0: (go-to misc-item1)",
-        "no robot in PDDL line, left out: 6.5: (pick-up misc-item1)",
-        "no robot in PDDL line, left out: 7.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 7.5: (put misc-item1)",
-        "no robot in PDDL line, left out: 0.0: (go-to apple)",
-        "no robot in PDDL line, left out: 0.5: (pick-up apple)",
-        "no robot in PDDL line, left out: 1.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 1.5: (put apple)",
-        "no robot in PDDL line, left out: 2.0: (go-to pan)",
-        "no robot in PDDL line, left out: 2.5: (pick-up pan)",
-        "no robot in PDDL line, left out: 3.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 3.5: (put pan)",
-        "no robot in PDDL line, left out: 4.0: (go-to misc-item2)",
-        "no robot in PDDL line, left out: 4.5: (pick-up misc-item2)",
-        "no robot in PDDL line, left out: 5.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 5.5: (put misc-item2)",
-        "no robot in PDDL line, left out: 0.0: (go-to papers)",
-        "no robot in PDDL line, left out: 0.5: (pick-up papers)",
-        "no robot in PDDL line, left out: 1.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 1.5: (put papers)",
-        "no robot in PDDL line, left out: 2.0: (go-to misc-item3)",
-        "no robot in PDDL line, left out: 2.5: (pick-up misc-item3)",
-        "no robot in PDDL line, left out: 3.0: (go-to storage-area)",
-        "no robot in PDDL line, left out: 3.5: (put misc-item3)",
-        "no timed PDDL action lines found in the final plan"
+        "no robot in PDDL line, left out: 0.0: (start-task ClearKitchenCounters)",
+        "no robot in PDDL line, left out: 0.0: (start-task ClearLivingRoomTables)",
+        "no robot in PDDL line, left out: 8.0: (end-task ClearKitchenCounters)",
+        "no robot in PDDL line, left out: 8.0: (end-task ClearLivingRoomTables)"
       ],
-      "actions": [],
-      "llm_outputs": [],
-      "n_actions": 0,
-      "n_steps": 0
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject Robot1 Counter1)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject Robot2 Counter2)"
+        },
+        {
+          "id": 3,
+          "raw": "(GoToObject Robot3 Table1)"
+        },
+        {
+          "id": 4,
+          "raw": "(PickupObject Robot1 Counter1)"
+        },
+        {
+          "id": 5,
+          "raw": "(PickupObject Robot2 Counter2)"
+        },
+        {
+          "id": 6,
+          "raw": "(PickupObject Robot3 Table1)"
+        },
+        {
+          "id": 7,
+          "raw": "(GoToObject Robot1 Storage1)"
+        },
+        {
+          "id": 8,
+          "raw": "(GoToObject Robot2 Storage2)"
+        },
+        {
+          "id": 9,
+          "raw": "(GoToObject Robot3 Storage3)"
+        },
+        {
+          "id": 10,
+          "raw": "(PutObject Robot1 Storage1)"
+        },
+        {
+          "id": 11,
+          "raw": "(PutObject Robot2 Storage2)"
+        },
+        {
+          "id": 12,
+          "raw": "(PutObject Robot3 Storage3)"
+        },
+        {
+          "id": 13,
+          "raw": "(GoToObject Robot3 Table2)"
+        },
+        {
+          "id": 14,
+          "raw": "(PickupObject Robot3 Table2)"
+        },
+        {
+          "id": 15,
+          "raw": "(GoToObject Robot3 Storage4)"
+        },
+        {
+          "id": 16,
+          "raw": "(PutObject Robot3 Storage4)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to Counter1.\", \"2\": \"Go to Counter2.\", \"3\": \"Go to Table1.\", \"4\": \"Pick up the object from Counter1.\", \"5\": \"Pick up the object from Counter2.\", \"6\": \"Pick up the object from Table1.\", \"7\": \"Go to Storage1.\", \"8\": \"Go to Storage2.\", \"9\": \"Go to Storage3.\", \"10\": \"Put the object in Storage1.\", \"11\": \"Put the object in Storage2.\", \"12\": \"Put the object in Storage3.\", \"13\": \"Go to Table2.\", \"14\": \"Pick up the object from Table2.\", \"15\": \"Go to Storage4.\", \"16\": \"Put the object in Storage4.\"}}"
+      ],
+      "n_actions": 16,
+      "n_steps": 16
     }
   },
   "llm_judge": null
