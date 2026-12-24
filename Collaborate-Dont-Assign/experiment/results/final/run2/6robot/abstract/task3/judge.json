@@ -1,62 +1,62 @@
 {
  "abstract|3|0": {
   "labels": {
-   "PLAN_A": "baseline_smart_llm",
-   "PLAN_B": "baseline_lamma_p",
-   "PLAN_C": "ours_cda",
-   "PLAN_D": "baseline_independent",
-   "PLAN_E": "baseline_central"
+   "PLAN_A": "lamma_p",
+   "PLAN_B": "independent",
+   "PLAN_C": "smart_llm",
+   "PLAN_D": "central",
+   "PLAN_E": "cda"
   },
   "scores": {
-   "baseline_smart_llm": {
-    "TF": 0,
-    "GF": 0,
-    "SC": 0,
-    "CQ": 0,
-    "TF_reason": "No plan is presented.",
-    "GF_reason": "No plan is presented.",
-    "SC_reason": "No plan is presented.",
-    "CQ_reason": "No plan is presented."
-   },
-   "baseline_lamma_p": {
-    "TF": 1,
-    "GF": 1,
-    "SC": 1,
-    "CQ": 1,
-    "TF_reason": "The plan mentions the goals of cleaning and getting a drink, but there is no valid action to achieve these goals as all actions are underspecified.",
-    "GF_reason": "Every action in the plan is underspecified (e.g., 'Clean and organize the desk', 'Ensure... is well-lit') and does not target specific objects from the environment list.",
-    "SC_reason": "Because there are almost no valid actions, the action order cannot be properly evaluated and lacks valid state changes.",
-    "CQ_reason": "There is no collaboration between the robots, and R5 and R6 have duplicated, underspecified roles in the bedroom."
-   },
-   "ours_cda": {
-    "TF": 3,
+   "lamma_p": {
+    "TF": 2,
     "GF": 2,
-    "SC": 3,
-    "CQ": 3,
-    "TF_reason": "The plan reflects the goals of getting a drink and turning on the light, but the cleaning goal is not properly completed due to underspecified actions and hallucinated objects.",
-    "GF_reason": "The plan hallucinates a 'notebook' and a 'pen' in the bedroom. Additionally, actions like 'Organize the items on desk' are underspecified.",
-    "SC_reason": "The action order has temporal inconsistencies, such as R1 asking R4 for help at [t=2] after R4 already picked up the coffee at [t=1]. R5 also redundantly picks up and puts down the same items.",
-    "CQ_reason": "There is some collaboration between R1 and R4 to deliver the drink, but the interaction timing is mismatched. Furthermore, R2 brings a bowl to the bedroom for no clear reason, which does not contribute to the goal."
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan mentions cleaning the desk and getting a drink, but fails to reflect most goals properly because the actions are underspecified and do not concretely achieve the required state for the video call.",
+    "GF_reason": "Almost all actions are underspecified (e.g., 'Clean and organize the desk', 'Ensure... is well-lit') and lack specific target objects, making them unexecutable.",
+    "SC_reason": "The action order and state changes are insufficiently considered, as the plan relies on vague directives rather than a logical sequence of state-changing steps.",
+    "CQ_reason": "Necessary collaboration hardly takes place; the robots act independently with vague instructions and there is no meaningful division of roles."
    },
-   "baseline_independent": {
+   "independent": {
     "TF": 2,
     "GF": 1,
     "SC": 2,
     "CQ": 1,
-    "TF_reason": "The plan fails to meet the 5-minute deadline (taking 8 minutes). Many actions are underspecified, and the goal of getting a drink is confused by multiple robots attempting it simultaneously.",
-    "GF_reason": "The plan hallucinates a 'sink' in the kitchen and a 'light switch' in multiple rooms. Many actions are also underspecified (e.g., 'Straighten any items', 'Ensure the sofa is clear').",
-    "SC_reason": "The action order is chaotic, with multiple robots trying to fill a glass from a non-existent sink in the kitchen, and temporal dependencies are poorly managed.",
-    "CQ_reason": "There is massive duplication of roles and a central hub bottleneck in the kitchen, with R2, R3, R4, R5, and R6 all trying to get a drink, leading to highly inefficient and conflicting actions."
+    "TF_reason": "The plan exceeds the 5-minute deadline (taking 8 minutes) and fails to achieve the cleaning goals due to underspecified actions.",
+    "GF_reason": "There are major errors in environment information, such as relying on a non-existent sink in the kitchen to get water, and many actions are underspecified (e.g., 'straighten any items', 'tidy up').",
+    "SC_reason": "The action order is chaotic and inconsistent, with multiple robots deciding to fetch a drink at different times, leading to a jumbled sequence.",
+    "CQ_reason": "Most collaborative actions contradict each other, with severe duplication of roles as almost all robots (R3, R4, R5, R6) attempt to go to the kitchen to get a drink simultaneously."
    },
-   "baseline_central": {
+   "smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan exceeds the 5-minute deadline (taking 8 minutes) and the cleaning goals are not completed because the actions are entirely underspecified.",
+    "GF_reason": "Actions such as 'Clean the living room' and 'Clean the desk' are underspecified and lack concrete target objects, making them unexecutable.",
+    "SC_reason": "The sequence is sparse and inefficient, taking too long to complete simple tasks, and state changes are insufficiently considered.",
+    "CQ_reason": "Collaboration is expressed poorly (e.g., 'together with R6') without a clear division of roles, making the joint work inefficient and ambiguous."
+   },
+   "central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan meets the 5-minute deadline and successfully prepares a drink and turns on lights, but the cleaning goals are not concretely achieved due to underspecified actions.",
+    "GF_reason": "Drink preparation and lighting actions are grounded and executable, but the feasibility of the cleaning actions (e.g., 'Tidy up the living room', 'Ensure... presentable') is insufficient because they are underspecified.",
+    "SC_reason": "The overall action order is reasonable and logical, with R1 preparing the drink and passing it to R5, though the cleaning steps lack concrete state changes.",
+    "CQ_reason": "The main collaborative relationships are formed effectively, demonstrating Capability-Aware Assignment by having R1 (who cannot navigate) prepare the drink and R5 (who can navigate) transport it."
+   },
+   "cda": {
     "TF": 3,
     "GF": 2,
     "SC": 3,
     "CQ": 3,
-    "TF_reason": "The plan meets the deadline and achieves the drink and light goals, but the cleaning goal is not achieved because the tidying actions are underspecified and verification-only.",
-    "GF_reason": "Most tidying actions are underspecified (e.g., 'Tidy up the living room') or verification-only (e.g., 'Ensure the living room background is presentable'). The main cleaning goal depends entirely on these invalid actions.",
-    "SC_reason": "The overall order is reasonable, but there are redundant actions (R4 turns on bedroom lights after R5 already did) and many verification-only steps that do not change the state of the environment.",
-    "CQ_reason": "R1 and R5 collaborate effectively to deliver the drink, but the other robots (R2, R3, R4, R6) are assigned underspecified or verification-only tasks, failing to contribute meaningfully to the shared goals."
+    "TF_reason": "The plan meets the deadline and successfully delivers a drink and turns on the lamp, but the desk cleaning actions are ineffective as they merely involve picking up and putting down the same items.",
+    "GF_reason": "The plan includes ungrounded objects in the bedroom (notebook, pen) which do not exist in the environment, making those actions physically infeasible.",
+    "SC_reason": "Some of the action order is appropriate, but there are inconsistencies in temporal dependencies, such as R4 picking up the coffee at t=1 before R1 asks for help to bring it at t=2.",
+    "CQ_reason": "Some collaboration exists between R1 and R4 for the drink delivery, but the interaction timing is slightly disjointed and the overall effect of working together is limited."
    }
   }
  }

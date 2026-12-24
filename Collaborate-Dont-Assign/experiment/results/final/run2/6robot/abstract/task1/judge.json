@@ -1,62 +1,62 @@
 {
  "abstract|1|0": {
   "labels": {
-   "PLAN_A": "ours_cda",
-   "PLAN_B": "baseline_independent",
-   "PLAN_C": "baseline_smart_llm",
-   "PLAN_D": "baseline_lamma_p",
-   "PLAN_E": "baseline_central"
+   "PLAN_A": "smart_llm",
+   "PLAN_B": "central",
+   "PLAN_C": "lamma_p",
+   "PLAN_D": "independent",
+   "PLAN_E": "cda"
   },
   "scores": {
-   "ours_cda": {
-    "TF": 2,
+   "smart_llm": {
+    "TF": 3,
     "GF": 2,
     "SC": 2,
     "CQ": 2,
-    "TF_reason": "The plan attempts to gather food and work items, but relies heavily on hallucinated objects like a banana and a sandwich, failing to properly achieve the goals with existing items.",
-    "GF_reason": "Banana and sandwich are ungrounded objects not present in the environment. The magazine is assumed to be the Newspaper, but the other hallucinations make execution difficult.",
-    "SC_reason": "The action order has major inconsistencies: R2 puts down the apple at [t=2], moves to the living room at [t=3] despite already being there, and gives the apple to R4 at [t=4] after already putting it down.",
-    "CQ_reason": "Collaboration is poorly coordinated. R1 asks R5 for help with the sandwich after R5 already picked it up, and R2 unnecessarily passes the apple to R4."
+    "TF_reason": "The plan attempts to gather an apple and work items, but fails to complete the work items goal because 'documents' is an ungrounded object and the laptop pickup is physically infeasible, leaving a main goal incomplete.",
+    "GF_reason": "The object 'documents' does not exist in the environment. Additionally, R3 (in the living room) and R6 (in the bedroom) are planned to 'Pick up the laptop (together with R6)' at [t=1] while in different rooms, which is a major violation of capability constraints.",
+    "SC_reason": "R3 and R6 attempt to perform joint actions on the laptop and documents without first navigating to the same room, violating spatial prerequisites and state changes.",
+    "CQ_reason": "The attempted collaboration between R3 and R6 is physically impossible due to their locations, and there are conflicts between actions that make achieving the shared goal difficult."
    },
-   "baseline_independent": {
-    "TF": 2,
-    "GF": 2,
-    "SC": 2,
-    "CQ": 2,
-    "TF_reason": "The plan reflects some goals by moving the laptop and food, but many actions are underspecified ('quick snack', 'work items'), leaving main goals ambiguously completed.",
-    "GF_reason": "Contains multiple underspecified actions ('quick snack', 'work items'). There is also a physical conflict where both R1 and R2 take the same apple from the fridge.",
-    "SC_reason": "State changes are inconsistent: R1 takes the apple and places it on the counter, but R2 also takes the apple from the fridge and places it in the living room.",
-    "CQ_reason": "Roles are heavily duplicated and inefficient, with R3, R4, and R5 all independently fetching underspecified snacks and work items, causing conflicts."
-   },
-   "baseline_smart_llm": {
-    "TF": 0,
-    "GF": 0,
-    "SC": 0,
-    "CQ": 0,
-    "TF_reason": "No plan is presented.",
-    "GF_reason": "No plan is presented.",
-    "SC_reason": "No plan is presented.",
-    "CQ_reason": "No plan is presented."
-   },
-   "baseline_lamma_p": {
-    "TF": 2,
-    "GF": 2,
-    "SC": 3,
-    "CQ": 1,
-    "TF_reason": "The plan fails to reflect most goals properly due to underspecified items and infeasible actions.",
-    "GF_reason": "R1 is assigned to navigate to the living room but lacks the can_navigate capability. R3's target 'work items' is underspecified.",
-    "SC_reason": "The action order is somewhat logical (pick up, move, put down), but R3 picks up and puts down the work items in the same room without clear purpose.",
-    "CQ_reason": "There is no collaboration. R1 attempts to complete the task alone despite lacking mobility, while other capable robots are ignored."
-   },
-   "baseline_central": {
+   "central": {
     "TF": 4,
-    "GF": 3,
+    "GF": 2,
     "SC": 4,
     "CQ": 4,
-    "TF_reason": "The plan successfully gathers food (apple, bread) and a work item (laptop) in the living room, meeting the main goals overall, though it includes a hallucinated work bag.",
-    "GF_reason": "Most actions conform to the environment and capabilities, but R5 interacts with a 'work bag' which is an ungrounded object not present in the bedroom.",
-    "SC_reason": "The overall action order is reasonable and temporal dependencies are respected, with R1 passing the apple to R2 efficiently.",
-    "CQ_reason": "Good collaboration is shown between R1 and R2 to overcome R1's mobility constraint. Roles are flexibly allocated among R2, R5, and R6, while idle robots stay put."
+    "TF_reason": "The plan successfully gathers food (apple, bread) and a work item (laptop) in the living room. However, it attempts to gather a 'work bag' which does not exist, missing a detailed goal.",
+    "GF_reason": "The 'work bag' does not exist in the bedroom. While other actions are generally executable, this ungrounded object constitutes a major error in environment information.",
+    "SC_reason": "The overall action order is reasonable, but at [t=1], R1 places the apple on the counter and R2 takes it from the counter in the exact same time step, which is a minor inconsistency in temporal dependencies.",
+    "CQ_reason": "R1 and R2 collaborate effectively to hand over the apple, and R5 and R6 work in parallel. However, R3 and R4 remain completely idle, showing somewhat inefficient role allocation."
+   },
+   "lamma_p": {
+    "TF": 0,
+    "GF": 0,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan consists entirely of robots picking themselves up and moving, which is completely unrelated to the Task Instruction of gathering food and work items.",
+    "GF_reason": "Actions like 'Pick up Robot2' and 'Put down Robot6' are physically infeasible and do not match the environment information or robot capabilities, leaving no executable actions.",
+    "SC_reason": "The action order and state changes are nonsensical, making it impossible to execute the plan in order.",
+    "CQ_reason": "The necessary collaboration does not take place at all, and there is no meaningful division of roles between the robots."
+   },
+   "independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan relies heavily on underspecified actions like 'Pick up a quick snack' and 'Pick up the necessary work items', which do not specify target objects and are invalid for achieving the goals.",
+    "GF_reason": "The plan includes underspecified actions that cannot be executed. Additionally, R1 takes the apple from the fridge at [t=0], but R2 also attempts to 'Take out the apple from the fridge' at [t=1], which is a major error.",
+    "SC_reason": "R1 takes the apple from the fridge before R2 opens it. R2 takes the apple from the fridge after R1 already took it. R2 places the apple in the living room at [t=4] without ever picking it up from the counter where R1 placed it.",
+    "CQ_reason": "R3, R4, and R5 all redundantly attempt to get snacks and work items, showing severe duplication of roles and conflicting actions rather than efficient collaboration."
+   },
+   "cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan gathers some valid items (sandwich, apple, cup, laptop) but includes ungrounded objects (banana, magazine, phone), meaning some goals are not properly completed.",
+    "GF_reason": "The objects 'banana', 'magazine', and 'phone' do not exist in the specified rooms. Furthermore, R3 and R4 both 'Pick up the laptop on the sofa' at [t=0], which is a major error.",
+    "SC_reason": "R3 and R4 pick up the same laptop simultaneously at [t=0]. R4 picks up a non-existent phone. These represent major prerequisite violations and state inconsistencies.",
+    "CQ_reason": "Some collaboration exists, but R3 asks R4 for help at [t=5] to bring the sandwich when R4 had already picked it up at [t=4]. The collaborative actions are inconsistent with each other."
    }
   }
  }

@@ -1,62 +1,62 @@
 {
  "abstract|6|0": {
   "labels": {
-   "PLAN_A": "baseline_independent",
-   "PLAN_B": "baseline_smart_llm",
-   "PLAN_C": "baseline_lamma_p",
-   "PLAN_D": "baseline_central",
-   "PLAN_E": "ours_cda"
+   "PLAN_A": "central",
+   "PLAN_B": "lamma_p",
+   "PLAN_C": "independent",
+   "PLAN_D": "cda",
+   "PLAN_E": "smart_llm"
   },
   "scores": {
-   "baseline_independent": {
-    "TF": 2,
+   "central": {
+    "TF": 3,
     "GF": 2,
-    "SC": 2,
+    "SC": 3,
     "CQ": 2,
-    "TF_reason": "The plan attempts to address the goals, but many actions are verification-only (e.g., [t=5] 'Ensure the shower area is clear', [t=6] 'check the shower') or act on hallucinated objects, meaning the actual state changes required for the goals are largely incomplete.",
-    "GF_reason": "There are major errors in environment information: R4 picks up a 'green towel from the sofa' (none exists in living room), R5 opens a 'cabinet' in the bathroom (none exists), R3 retrieves a 'yoga mat' (none exists), and R4/R6 get a 'bottle of water' (none exists). Additionally, at [t=0], R1 and R2 both interact with the single cup in the sink basin.",
-    "SC_reason": "The action order has inconsistencies, such as R1 filling the cup while R2 takes it at [t=0]. At [t=4], R6 moves the yoga mat that R3 placed, but R6 is in the bedroom and R3 is in the living room.",
-    "CQ_reason": "The plan suffers from excessive verification-only steps, with R2, R3, R4, R5, and R6 all performing actions like 'ensure' or 'check' (e.g., [t=4] to [t=9]), which do not contribute to state changes. This makes the collaboration highly inefficient and duplicated."
+    "TF_reason": "The plan reflects the main goals of clearing space, preparing a drink, and setting out equipment, but includes unrelated tasks (R2 handling an egg and lettuce) and underspecified actions ('Arrange the cleared space', 'tidy up').",
+    "GF_reason": "Contains ungrounded locations (R5 taking a soap bar from a non-existent cabinet in the bathroom) and underspecified actions. Furthermore, R4 sets the dumbbells in the exercise area without ever receiving them from R6.",
+    "SC_reason": "The action order is mostly appropriate, but there is a major prerequisite violation where R4 places the dumbbells that R6 is holding, without any handover occurring.",
+    "CQ_reason": "Collaboration is poor due to missing handovers (between R6 and R4), unrelated tasks assigned to R2, and multiple verification-only steps by R3 and R5 that do not change the state."
    },
-   "baseline_smart_llm": {
-    "TF": 0,
-    "GF": 0,
-    "SC": 0,
-    "CQ": 0,
-    "TF_reason": "No plan is presented.",
-    "GF_reason": "No plan is presented.",
-    "SC_reason": "No plan is presented.",
-    "CQ_reason": "No plan is presented."
-   },
-   "baseline_lamma_p": {
+   "lamma_p": {
     "TF": 1,
     "GF": 1,
     "SC": 1,
     "CQ": 1,
-    "TF_reason": "The Task Instruction is mentioned, but the plan consists entirely of underspecified actions (e.g., 'Prepare the drink', 'Clear the space'), lacking any concrete actions valid for achieving the goals.",
-    "GF_reason": "Every action in the plan is underspecified and fails to target concrete objects in the environment, making the plan unexecutable.",
-    "SC_reason": "The action order merely lists 'Prepare' followed by 'Finish preparing' without any concrete state changes, prerequisites, or logical progression.",
-    "CQ_reason": "Roles are assigned vaguely without any explicit collaboration, handovers, or meaningful interaction between the robots."
+    "TF_reason": "The plan mentions the task goals but contains no concrete, valid actions to achieve them.",
+    "GF_reason": "Every action in the plan is underspecified (e.g., 'Prepare the drink', 'Clear the space'), making it impossible to execute.",
+    "SC_reason": "There are no concrete actions or state changes to evaluate for sequential consistency.",
+    "CQ_reason": "No actual collaboration or division of roles can be identified due to the lack of concrete actions."
    },
-   "baseline_central": {
-    "TF": 3,
-    "GF": 3,
-    "SC": 3,
-    "CQ": 3,
-    "TF_reason": "The plan reflects the main goals by clearing space, getting dumbbells, and preparing a cup of water. However, several actions are underspecified (e.g., [t=1] 'Arrange the cleared space', [t=3] 'Return the kitchen to its original state') or verification-only (e.g., [t=2] 'Check the shower').",
-    "GF_reason": "Most actions conform to the environment, but R5 takes a soap bar out of a 'cabinet' in the bathroom at [t=0] (no cabinet exists). R2 taking an egg and lettuce is irrelevant to the task but physically possible.",
-    "SC_reason": "The overall action order is reasonable, but there is a missing handover: at [t=1] R6 brings the dumbbells to the living room, and at [t=2] R4 sets them in the exercise area without receiving them from R6.",
-    "CQ_reason": "There is some division of roles, but the collaboration is weakened by the missing handover between R6 and R4, as well as several robots performing underspecified or verification-only steps instead of productive joint work."
+   "independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "Fails to achieve most goals due to reliance on ungrounded objects (yoga mat, water bottle, towel in living room) and leaving the dumbbell in the bedroom instead of the workout space.",
+    "GF_reason": "Includes multiple ungrounded objects and locations (towel in living room, cabinet in bathroom, yoga mat, water bottle in kitchen) and relies heavily on verification-only steps.",
+    "SC_reason": "Major state inconsistencies exist, such as R1 and R2 both interacting with and filling the single cup from the sink basin simultaneously at t=0 and t=1.",
+    "CQ_reason": "Roles are duplicated and conflict (R1 and R2 with the cup), and the plan relies heavily on ungrounded handovers and verification-only steps rather than effective teamwork."
    },
-   "ours_cda": {
+   "cda": {
     "TF": 3,
     "GF": 2,
     "SC": 4,
     "CQ": 3,
-    "TF_reason": "The plan addresses the main goals of clearing space, getting a dumbbell, and preparing a drink, but relies heavily on ungrounded objects to fulfill the drink and towel requirements.",
-    "GF_reason": "There are major errors in environment information: R1 picks up a 'bottle' and R2 a 'glass on the shelf' in the kitchen (neither exist for drinking), R4 picks up a 'green towel on the sofa' (none exists in the living room), and R5 uses a 'cabinet' in the bathroom (none exists).",
-    "SC_reason": "The action order is generally consistent, and the temporal dependencies for the handover of the bottle between R1 and R4 at [t=3] are correctly synchronized.",
-    "CQ_reason": "Explicit collaboration is present, such as the synchronized handover between R1 and R4 at [t=3]. However, the efficiency and completeness of the collaboration are undermined because it revolves around hallucinated objects."
+    "TF_reason": "Reflects the goals of clearing space, bringing equipment, and preparing a drink, but relies on ungrounded objects for several of these tasks.",
+    "GF_reason": "Contains multiple ungrounded objects and locations (a water bottle in the kitchen, a green towel in the living room, and a cabinet in the bathroom).",
+    "SC_reason": "The action order is generally logical, with a well-synchronized handover of the drink between R1 and R4 at t=3.",
+    "CQ_reason": "Features explicit collaboration and capability-aware assignment (R1 passes the drink to R4 since R1 cannot navigate), but includes duplicated work as R2 also prepares and brings a drink independently."
+   },
+   "smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "Reflects some goals but misses others, relying on ungrounded objects (yoga mat) and failing to properly prepare the bathroom or a valid drink.",
+    "GF_reason": "Includes ungrounded objects (yoga mat) and underspecified actions ('Clear the hand'). The 'bottle' in the kitchen is likely the SoapBottle, which is invalid for a drink.",
+    "SC_reason": "Some action order is appropriate, but there are missing state changes, such as R2 turning the faucet on and off without explicitly filling the bottle.",
+    "CQ_reason": "There is no explicit collaboration between the robots; each operates entirely independently, and R1 and R4 are left idle."
    }
   }
  }

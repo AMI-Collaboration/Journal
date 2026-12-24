@@ -1,62 +1,62 @@
 {
  "abstract|4|0": {
   "labels": {
-   "PLAN_A": "baseline_independent",
-   "PLAN_B": "baseline_smart_llm",
-   "PLAN_C": "baseline_lamma_p",
-   "PLAN_D": "ours_cda",
-   "PLAN_E": "baseline_central"
+   "PLAN_A": "central",
+   "PLAN_B": "lamma_p",
+   "PLAN_C": "independent",
+   "PLAN_D": "smart_llm",
+   "PLAN_E": "cda"
   },
   "scores": {
-   "baseline_independent": {
-    "TF": 3,
-    "GF": 2,
-    "SC": 3,
-    "CQ": 2,
-    "TF_reason": "The plan exceeds the 10-minute deadline (taking 15 minutes). It prepares seating and food, but the food is never brought to the living room where the guests will be, and R2 hallucinates bringing snacks.",
-    "GF_reason": "At [t=3], R2 places 'drinks and snacks' on the coffee table without ever picking them up. At [t=4], R2's action 'Adjust the lighting' is underspecified.",
-    "SC_reason": "There is a major state inconsistency at [t=3] where R2 places items it never acquired, violating prerequisites.",
-    "CQ_reason": "R2 goes to the kitchen but fails to collaborate with R1 to bring the prepared food to the living room, leaving R1's prepared food stranded since R1 cannot navigate."
-   },
-   "baseline_smart_llm": {
-    "TF": 3,
-    "GF": 4,
-    "SC": 4,
-    "CQ": 2,
-    "TF_reason": "The plan completes within the deadline and prepares seating and food, but fails to deliver the food to the living room, leaving it in the kitchen.",
-    "GF_reason": "Most actions are feasible. R1's 'Go to' actions are within its starting room (kitchen), which is acceptable since it does not require room-to-room navigation.",
-    "SC_reason": "The action order is reasonable, though the food is never moved to the living room, which is a missing state change for task completion.",
-    "CQ_reason": "There is no collaboration between the robots. R1 prepares food but cannot navigate, and R2 does not assist in bringing the food to the living room."
-   },
-   "baseline_lamma_p": {
+   "central": {
     "TF": 2,
     "GF": 2,
     "SC": 2,
     "CQ": 2,
-    "TF_reason": "The plan significantly exceeds the 10-minute deadline (taking 19 minutes) and relies on underspecified objects, failing to effectively achieve the goals.",
-    "GF_reason": "The plan uses underspecified objects like 'furniture1', 'furniture2', and 'drinks'. Furthermore, at [t=14], R2 picks up the kitchen plate while in the dining room without navigating to the kitchen first, violating spatial constraints.",
-    "SC_reason": "R2 interacts with an object in the kitchen while located in another room, showing insufficient consideration for prerequisites and state changes.",
-    "CQ_reason": "Collaboration is attempted when R2 tries to pick up the plate R1 prepared, but it is physically infeasible due to spatial constraint violations."
+    "TF_reason": "The plan fails to reflect most goals properly because many actions are underspecified (e.g., 'Prepare a simple salad', 'Adjust lighting') or ungrounded, and the food is not clearly served to the guests.",
+    "GF_reason": "The plan includes ungrounded objects like 'coasters' and 'glasses' which do not exist in the environment, and relies heavily on underspecified actions.",
+    "SC_reason": "The action order is somewhat logical, but the reliance on underspecified actions means many necessary state changes are missing or insufficiently considered.",
+    "CQ_reason": "R2 mostly performs underspecified or verification-only steps (e.g., 'Ensure all seating is clean', 'Do a final check'), and there is no effective collaboration to serve the guests."
    },
-   "ours_cda": {
-    "TF": 5,
-    "GF": 5,
-    "SC": 5,
-    "CQ": 5,
-    "TF_reason": "The plan successfully prepares food, arranges seating, creates a warm atmosphere by turning on a lamp, and brings the food to the living room, all within the 10-minute deadline.",
-    "GF_reason": "All actions use grounded objects (apple, bread, coffee maker, chairs, sofa, lamp, side table) and respect the robots' capabilities and locations.",
-    "SC_reason": "The sequence of actions is logical, with R1 preparing the food and R2 subsequently picking it up and delivering it.",
-    "CQ_reason": "Excellent capability complementarity and proactive mobile assistance. R1 prepares food since it cannot navigate, and R2 prepares the living room before moving to the kitchen to fetch R1's prepared food."
-   },
-   "baseline_central": {
+   "lamma_p": {
     "TF": 3,
-    "GF": 2,
+    "GF": 4,
     "SC": 4,
     "CQ": 2,
-    "TF_reason": "The plan prepares food and seating within the deadline, but the food remains in the kitchen, and several actions are ungrounded or verification-only.",
-    "GF_reason": "The plan includes ungrounded objects like 'coasters' and 'glasses'. Actions like 'Ensure all seating is clean' and 'Do a final check' are verification-only and do not change the state. 'Adjust lighting' is underspecified.",
-    "SC_reason": "The overall action order is reasonable, but it misses the crucial state change of moving the food to the living room.",
-    "CQ_reason": "R2 performs verification-only steps instead of providing necessary mobile assistance to R1, leaving the prepared food in the kitchen since R1 cannot navigate."
+    "TF_reason": "The plan prepares food and arranges seating, but fails to serve the food to the guests in the living room, leaving it in the kitchen.",
+    "GF_reason": "Most actions conform to the environment and capabilities, with minor ambiguities in how R1 interacts with the coffee maker.",
+    "SC_reason": "The overall action order is reasonable, though putting the cup on the coffee maker after switching it on is slightly inconsistent.",
+    "CQ_reason": "The necessary collaboration is missing; R1 cannot navigate, so R2 needs to bring the prepared food to the living room, but this does not happen."
+   },
+   "independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan exceeds the 10-minute deadline (taking 15 minutes) and fails to achieve the goals properly as R2 hallucinates bringing snacks.",
+    "GF_reason": "R2 places 'drinks and snacks' on the coffee table without ever picking them up, and R1's salad preparation is underspecified.",
+    "SC_reason": "There is a major state inconsistency where R2 places objects it never acquired.",
+    "CQ_reason": "R2 goes to the kitchen but does not actually collaborate with R1, leading to duplicated and ineffective roles."
+   },
+   "smart_llm": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan prepares food and seating within the deadline, but fails to bring the food to the living room for the guests.",
+    "GF_reason": "The actions are mostly feasible and grounded in the environment, with minor ambiguities.",
+    "SC_reason": "The action order is mostly consistent and logical.",
+    "CQ_reason": "There is a lack of necessary collaboration; R1 cannot navigate, so R2 must transport the food to the living room, which it fails to do."
+   },
+   "cda": {
+    "TF": 4,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 5,
+    "TF_reason": "The plan meets the main goals of preparing food, arranging seating, and creating a welcoming atmosphere, though some actions like 'Arrange the chairs' are slightly underspecified.",
+    "GF_reason": "Most actions are feasible, with minor errors such as R2 picking up two objects (apple and bread) simultaneously.",
+    "SC_reason": "The action order is reasonable and temporal dependencies are mostly respected.",
+    "CQ_reason": "Excellent collaboration is shown through proactive mobile assistance, where R2 moves to the kitchen to transport the food R1 prepared to the living room, perfectly complementing R1's inability to navigate."
    }
   }
  }
