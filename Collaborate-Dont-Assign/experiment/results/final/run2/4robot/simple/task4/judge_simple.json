@@ -1,0 +1,63 @@
+{
+ "simple|4|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_smart_llm"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan includes actions that address the goals, but the tasks are repeated unnecessarily by different robots (e.g., washing the lettuce multiple times), failing to reflect the intent of a coordinated and finalized plan.",
+    "GF_reason": "There are major errors in environment information and state tracking. For example, at [t=1] R2 attempts to pick up the CD from the living room before it is brought there, and at [t=5] R1 tries to pick up the CD from the shelf after it was already stored in a drawer.",
+    "SC_reason": "The action order is jumbled and state changes are completely ignored, as robots repeatedly perform tasks that have already been completed by others, making it impossible to execute the plan logically.",
+    "CQ_reason": "There is no effective collaboration. Instead, robots duplicate roles, perform conflicting actions, and overwrite each other's work, making the joint work highly inefficient and uncoordinated."
+   },
+   "ours_cda": {
+    "TF": 5,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 5,
+    "TF_reason": "The plan successfully achieves all main goals: R1 washes the lettuce, R2 clears the remote control from the ottoman, R3 and R2 collaborate to store the CD, and R4 fills the bathtub.",
+    "GF_reason": "All actions are grounded in the environment. The objects (lettuce, remote control, CD, bathtub) exist in their respective rooms, and the robots' physical capabilities are respected.",
+    "SC_reason": "The sequence of actions is logical and consistent. Prerequisites are met, and the handoff of the CD between R3 and R2 is perfectly synchronized at [t=2].",
+    "CQ_reason": "Excellent collaboration and parallel execution are demonstrated. R3 and R2 explicitly collaborate to store the CD with matched interaction timing, while R1 and R4 efficiently work in parallel on independent tasks."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the goals overall, but the goal to clear the ottoman is not fully achieved due to underspecified actions ('Pick up the items'), which do not clearly change the state of a specific object.",
+    "GF_reason": "The plan contains underspecified actions and locations, such as 'Pick up the items' and 'Put the items in the storage', making their feasibility ambiguous and failing Check 2.",
+    "SC_reason": "The overall action order (go to, pick up, go to, act) is reasonable, though the underspecified actions lead to some missing clear state changes.",
+    "CQ_reason": "The robots work in parallel, which improves efficiency, but there is no explicit collaboration or capability complementarity, and the division of roles is somewhat basic."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects most goals, but the goal to store the CD is not successfully completed because it is placed in a non-existent location, leaving a main goal unachieved.",
+    "GF_reason": "There is a major error in environment information: R3 attempts to store the CD in the 'living room shelf' at [t=2], but there is no shelf in the living room, making the action ungrounded.",
+    "SC_reason": "The action order is generally logical, with a clear sequence for washing the lettuce, clearing the ottoman, and filling the bathtub.",
+    "CQ_reason": "The robots execute tasks in parallel, but R4 performs a verification-only step ('Monitor the bathtub filling') at [t=1] which does not change the state, reducing the overall efficiency of the joint work."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The Task Instruction is mentioned through the objects, but there is no valid action at all that contributes to achieving the goals.",
+    "GF_reason": "Almost all actions are physically infeasible or nonsensical, such as robots giving an ottoman or a bathtub to themselves, completely violating capability constraints.",
+    "SC_reason": "There is no logical action order, and prerequisites and state changes are completely ignored throughout the plan.",
+    "CQ_reason": "No meaningful collaboration takes place, and the roles of the robots are entirely duplicated and nonsensical."
+   }
+  }
+ }
+}

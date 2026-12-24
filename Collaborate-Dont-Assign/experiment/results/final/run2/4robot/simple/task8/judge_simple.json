@@ -1,0 +1,63 @@
+{
+ "simple|8|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_central",
+   "PLAN_C": "baseline_independent",
+   "PLAN_D": "baseline_smart_llm",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 5,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals of the Task Instruction. It only attempts to turn on two lamps and misses all machines (CoffeeMachine, Kettle, Microwave, Toaster, Laptops, Television, AlarmClock) as well as the FloorLamp.",
+    "GF_reason": "The plan includes an ungrounded object: 'lamp on the table' in the living room is hallucinated, as only a FloorLamp exists there. The DeskLamp in the bedroom is valid.",
+    "SC_reason": "The action order and state changes for the few planned actions are consistent and have no temporal issues.",
+    "CQ_reason": "There is a severe lack of role allocation. R1 and R4 are completely idle, leaving all the work to R2 and R3, which results in an incomplete task."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 5,
+    "CQ": 3,
+    "TF_reason": "The plan fails to reflect most of the goals, missing almost all machines in the environment (CoffeeMachine, Kettle, Microwave, Toaster, Laptops, AlarmClock).",
+    "GF_reason": "The plan hallucinates 'ceiling lights' in all four rooms and a 'table lamp' in the living room. Additionally, R4's action 'Turn on the kitchen appliance' is underspecified.",
+    "SC_reason": "The sequence of actions and movements is logically ordered and temporally consistent.",
+    "CQ_reason": "There is some parallel execution, but the collaboration is inefficient. R1 and R4 move to other rooms, but R4's resulting action is underspecified, limiting the effectiveness of the joint work."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan misses many main goals, including the CoffeeMachine, Kettle, Toaster, AlarmClock, and the living room Laptop.",
+    "GF_reason": "The plan hallucinates several objects and locations, including 'ceiling lights', 'oven', 'piano', and 'hallway'. Furthermore, R4's actions are underspecified and conditional ('Check for any lamps... and turn them on if found').",
+    "SC_reason": "The overall action order is reasonable, but R4's actions are conditional and verification-only, which does not guarantee actual state changes.",
+    "CQ_reason": "R4 is relegated to verification-only steps that do not change the state of the environment, meaning it does not meaningfully contribute to the shared goal."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 5,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals by turning on the CoffeeMachine, TV (Television), Microwave, and some lamps, but it misses many main goals like the Kettle, Toaster, Laptops, and AlarmClock.",
+    "GF_reason": "The plan includes multiple ungrounded objects, hallucinating a 'KitchenLamp', 'BathroomLamp', and 'Oven'.",
+    "SC_reason": "The action order is highly consistent, with robots explicitly navigating to objects before interacting with them.",
+    "CQ_reason": "The robots execute tasks in parallel within their starting rooms, but the lack of cross-room assistance leaves many objects untouched, showing limited collaboration."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals, missing the Kettle, Toaster, AlarmClock, and the living room Laptop.",
+    "GF_reason": "The plan hallucinates a 'kitchen lamp', 'bathroom lamp', and 'piano'. Actions like 'Start the robot' and 'Complete the task' are underspecified and do not change the environment state.",
+    "SC_reason": "The action order is jumbled and violates spatial prerequisites. For example, R1 goes to the kitchen lamp, coffee maker, and microwave in sequence (t=1 to t=3), but then switches them on in the same order (t=4 to t=6) without moving back to them.",
+    "CQ_reason": "The robots operate independently with jumbled sequences and hallucinated objects. The inclusion of verification-only/underspecified steps reduces the efficiency of the joint work."
+   }
+  }
+ }
+}

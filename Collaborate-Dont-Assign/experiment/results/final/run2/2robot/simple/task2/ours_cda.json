@@ -1,0 +1,398 @@
+{
+  "method": "cda",
+  "task_n": "task2_simple",
+  "raw_result": {
+    "task_n": "task2_simple",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "Turn off the room light, turn on faucet",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R2 [LOCAL] Turn off the light in the bathroom.\n\n[t=1]\n- R2 [LOCAL] Turn on the faucet in the bathroom.",
+    "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R2 [LOCAL] Turn off the light in the bathroom.\n\n[t=1]\n- R2 [LOCAL] Turn on the faucet in the bathroom.\n\n### Provenance\n\n#### Collaborations\n(none)\n\n#### Proposals (without a request)\n- R1-1 by R1 for R2 goal 0: turn_off light @bathroom -> not adopted [graph_llm] R2 already turns off the light in the bathroom, and R2's steps are aligned with the task's goal.\n\n#### Order checks\n(none)\n\n#### Hand-over orders added by code\n(none)\n\n#### Batches (same action on several objects in one time step)\n(none)\n\n#### Candidates not selected\n- R1-1 (R1) HELP turn_off light\n\n#### Dropped\n(none)\n\n#### Unresolved\n- rejected merge {'keep': 'R2-1', 'drop': ['R1-1']}: Stage 3 answers are chosen with select, not merged\n\n#### Uncovered goals\n(none)",
+    "offers": {
+      "R1": {
+        "robot": "R1",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [],
+        "need_from_others": [],
+        "has_items": [],
+        "reasoning": "The task is related to the bathroom, and my room has no relevant objects or actions for it.",
+        "item_places": {},
+        "out_of_reach": []
+      },
+      "R2": {
+        "robot": "R2",
+        "room": "bathroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "turn on faucet",
+          "turn off light"
+        ],
+        "need_from_others": [],
+        "has_items": [
+          "cloth"
+        ],
+        "reasoning": "I can turn on the faucet and turn off the light in the bathroom.",
+        "item_places": {
+          "cloth": "BathtubBasin"
+        },
+        "out_of_reach": []
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "robot": "R1",
+        "goals": [
+          "help other robots"
+        ],
+        "steps": [],
+        "answers": [
+          {
+            "id": "R1-1",
+            "robot": "R1",
+            "type": "HELP",
+            "verb": "turn_off",
+            "object": "light",
+            "room": "bathroom",
+            "place": null,
+            "target": "R2",
+            "after": [],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "R2 needs the light turned off in the bathroom.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "light"
+            ],
+            "from_room": null
+          }
+        ]
+      },
+      "R2": {
+        "robot": "R2",
+        "goals": [
+          "turn off the room light, turn on faucet"
+        ],
+        "steps": [
+          {
+            "id": "R2-1",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "turn_off",
+            "object": "light",
+            "room": "bathroom",
+            "place": "bathroom",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "light"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-2",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "faucet",
+            "room": "bathroom",
+            "place": "bathroom",
+            "target": null,
+            "after": [
+              "R2-1"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "faucet"
+            ],
+            "from_room": "bathroom"
+          }
+        ],
+        "answers": []
+      }
+    },
+    "proposal": {
+      "decisions": [
+        {
+          "request": null,
+          "robot": "R1",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R2 needs the light turned off in the bathroom.",
+          "for": "R2",
+          "status": "accepted",
+          "answer": "R1-1"
+        }
+      ],
+      "candidates": []
+    },
+    "graph": {
+      "summary": "MAIN ROOM: bathroom (the user is in this room: \"me\", \"the room\" and places the TASK does not put in a room mean the bathroom)\n\nDEADLINE: 10 minutes = time steps t=0..9\n\nROBOTS\nR1 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR2 | bathroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3; @a->b = the step starts in room a and ends in room b)\nR1 goals: [0] help other robots\nR2 goals: [0] turn off the room light, turn on faucet\n  R2-1 LOCAL turn_off light @bathroom/bathroom (goal 0)\n  R2-2 LOCAL turn_on faucet @bathroom/bathroom (after R2-1; goal 0)\n\nREQUESTS\n(none)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n+ R1-1 by R1: turn_off light @bathroom | for R2 goal 0 \"turn off the room light, turn on faucet\" | cycle: no | makespan if adopted: 2 | \"R2 needs the light turned off in the bathroom.\"\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\n(none)\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n(none)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n(none)\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n(none)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n(none)\n\nSAME KIND OF OBJECT IN DIFFERENT PLACES (different physical objects, each robot handles its own. Read the TASK and answer every one: need = \"all\" when the task needs every one of them, \"one\" when one is enough; then keep = the robot whose object stays)\n(none)\n\nPOSSIBLE DUPLICATES\nD1: R1-1 (turn_off light) | R2-1 (turn_off light)\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\n(none)\n\nCONFLICTS\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 2 | R1 no steps | R2 ends t=1",
+      "llm_output": {
+        "select": [],
+        "adopt": [
+          {
+            "proposal": "R1-1",
+            "adopt": false,
+            "reason": "R2 already turns off the light in the bathroom, and R2's steps are aligned with the task's goal."
+          }
+        ],
+        "merge": [
+          {
+            "keep": "R2-1",
+            "drop": [
+              "R1-1"
+            ],
+            "reason": "R2-1 and R1-1 are duplicates, and R2-1 aligns with the task's goal to turn off the light in the bathroom."
+          }
+        ],
+        "drop": [],
+        "order": [],
+        "order_check": [],
+        "copies": [],
+        "batch": [],
+        "match": []
+      },
+      "applied_ops": [
+        {
+          "op": "adopt",
+          "proposal": "R1-1",
+          "adopt": false,
+          "by": "graph_llm",
+          "reason": "R2 already turns off the light in the bathroom, and R2's steps are aligned with the task's goal."
+        }
+      ],
+      "rejected_ops": [
+        {
+          "op": "merge",
+          "input": {
+            "keep": "R2-1",
+            "drop": [
+              "R1-1"
+            ]
+          },
+          "why": "Stage 3 answers are chosen with select, not merged"
+        }
+      ],
+      "orders": [],
+      "selection": {},
+      "final": {
+        "makespan": 2,
+        "times": {
+          "R2-1": 0,
+          "R2-2": 1
+        },
+        "pairs": [],
+        "removed": {
+          "R1-1": {
+            "why": "proposal not adopted",
+            "root": "R1-1",
+            "covered_by": null,
+            "bridge": false
+          },
+          "R1-1m": {
+            "why": "goes with a removed step",
+            "root": "R1-1",
+            "covered_by": null,
+            "bridge": false
+          }
+        }
+      },
+      "repair": {
+        "problems": [],
+        "llm_output": null,
+        "left": []
+      }
+    },
+    "report": {
+      "copies": [],
+      "collaborations": [],
+      "proposals": [
+        {
+          "proposal": "R1-1",
+          "robot": "R1",
+          "for": "R2",
+          "goal": 0,
+          "text": "turn_off light @bathroom",
+          "proposal_reason": "R2 needs the light turned off in the bathroom.",
+          "adopted": false,
+          "decided_by": "graph_llm",
+          "reason": "R2 already turns off the light in the bathroom, and R2's steps are aligned with the task's goal."
+        }
+      ],
+      "order_checks": [],
+      "auto_orders": [],
+      "batches": [],
+      "handovers": {},
+      "held": [],
+      "over_hands": [],
+      "repair": {
+        "problems": [],
+        "llm_output": null,
+        "left": []
+      },
+      "not_selected": [
+        {
+          "step": "R1-1",
+          "robot": "R1",
+          "text": "HELP turn_off light",
+          "why": "proposal not adopted",
+          "covered_by": null,
+          "reason": ""
+        }
+      ],
+      "dropped": [],
+      "unresolved": [
+        {
+          "kind": "rejected_op",
+          "op": "merge",
+          "input": {
+            "keep": "R2-1",
+            "drop": [
+              "R1-1"
+            ]
+          },
+          "why": "Stage 3 answers are chosen with select, not merged"
+        }
+      ],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "help other robots",
+          "status": "no help used",
+          "helps": []
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "turn off the room light, turn on faucet",
+          "status": "covered"
+        }
+      ],
+      "uncovered": []
+    },
+    "events": [
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "merge",
+        "input": {
+          "keep": "R2-1",
+          "drop": [
+            "R1-1"
+          ]
+        },
+        "why": "Stage 3 answers are chosen with select, not merged"
+      }
+    ],
+    "metrics": {
+      "llm_calls": 7,
+      "prompt_tokens": 12783,
+      "completion_tokens": 417,
+      "total_tokens": 13200,
+      "by_stage": {
+        "stage1": {
+          "llm_calls": 2,
+          "prompt_tokens": 2928,
+          "completion_tokens": 95,
+          "api_sec": 3.89
+        },
+        "stage2": {
+          "llm_calls": 2,
+          "prompt_tokens": 4574,
+          "completion_tokens": 128,
+          "api_sec": 2.63
+        },
+        "stage3": {
+          "llm_calls": 2,
+          "prompt_tokens": 2680,
+          "completion_tokens": 73,
+          "api_sec": 2.45
+        },
+        "stage4": {
+          "llm_calls": 1,
+          "prompt_tokens": 2601,
+          "completion_tokens": 121,
+          "api_sec": 1.64
+        }
+      },
+      "stage_time_sec": {
+        "stage1": 2.24,
+        "stage2": 1.65,
+        "stage3": 1.54,
+        "stage4": 1.64
+      },
+      "makespan": 2,
+      "steps_per_robot": {
+        "R1": 0,
+        "R2": 2
+      },
+      "n_requests": 0,
+      "n_collaborations": 0,
+      "graph_llm_ops_applied": 1,
+      "graph_llm_ops_rejected": 1,
+      "selected_by_graph_llm": 0,
+      "selected_by_rule_default": 0,
+      "selected_by_rules_only": 0,
+      "unresolved_requests": 0,
+      "stage3_yes": 1,
+      "stage3_no": 0,
+      "stage3_rejected": 0,
+      "uncovered_goals": 0,
+      "n_proposals": 1,
+      "proposals_adopted": 0,
+      "order_checks": 0,
+      "order_checks_first": 0,
+      "order_checks_unanswered": 0,
+      "auto_orders": 0,
+      "batch_candidates": 0,
+      "batches_applied": 0,
+      "batched_steps_saved": 0,
+      "stage2_flagged_steps": 0,
+      "handovers": 0,
+      "held_at_end": 0,
+      "over_hands": 0,
+      "matches": 0,
+      "repair_found": 0,
+      "repair_left": 0,
+      "repair_ops": 0,
+      "stage2_rule_checks": 0,
+      "stage2_rewrites": 0,
+      "wall_time_sec": 7.1
+    },
+    "config": {
+      "share_offers": true,
+      "use_edge_proposal": true,
+      "use_graph_llm": true,
+      "deadline_min": 10
+    },
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    }
+  },
+  "llm_judge": null
+}

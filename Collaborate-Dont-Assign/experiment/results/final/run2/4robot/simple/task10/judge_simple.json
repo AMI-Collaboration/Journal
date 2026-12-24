@@ -1,0 +1,63 @@
+{
+ "simple|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_central",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan aims to empty the trash cans, but relies entirely on an ungrounded 'main trash collection area' for disposal (e.g., '[t=2] R1: Dispose of the kitchen trash bag in the main trash collection area'). Because this location does not exist, the main goal is not achieved.",
+    "GF_reason": "The plan directs all robots to move to and dispose of trash in a 'main trash collection area' (e.g., '[t=1] R1: Move to the main trash collection area'). This location is ungrounded as it does not exist in the environment, making these actions unexecutable.",
+    "SC_reason": "The temporal sequence of actions is logical for each robot, following a consistent order of picking up the trash bag at [t=0], moving to a destination at [t=1], and disposing of it at [t=2]. However, the invalid destination prevents proper state changes.",
+    "CQ_reason": "The plan effectively utilizes parallel execution, with all four robots simultaneously handling the trash in their respective starting rooms, which reduces bottlenecks, though there is no direct collaboration between them."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan attempts to empty the trash cans by simply emptying them 'on the floor' or 'on the corner' (e.g., '[t=0] R1 [LOCAL] Empty the trash can on the floor'). This does not properly achieve the goal of the task and fails to reflect a valid disposal method.",
+    "GF_reason": "While the target objects like the trash cans and trash bag exist in the rooms, the actions of emptying them directly onto the floor are underspecified and do not constitute a valid or clean disposal method in the environment.",
+    "SC_reason": "The sequence for R3 and R2 has some logical flow (R3 brings the bag, R2 empties it), but R1 and R4 perform isolated, single-step actions at [t=0] ('Empty the trash can on the floor') that lack proper prerequisites like picking up the can.",
+    "CQ_reason": "There is a basic level of explicit collaboration between R3 and R2 at [t=3] ('R2 [HELP] Empty the trash bag for R3'), but the overall plan lacks coordination, leaving R1 and R4 to perform unhelpful, isolated actions."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan relies on a 'MainDisposalArea' to complete the task (e.g., '[t=3] R1: Put the trash in the MainDisposalArea'). Since this location is not present in the environment, the disposal actions are invalid and the main goal is not achieved.",
+    "GF_reason": "The 'MainDisposalArea' used by all robots at [t=2] and [t=3] is an ungrounded location. Actions involving moving to and placing trash in this non-existent area cannot be executed.",
+    "SC_reason": "The order of actions is sequentially consistent for all robots, progressing logically from going to the trash can at [t=0], picking up the trash at [t=1], moving to a disposal area at [t=2], and putting the trash down at [t=3].",
+    "CQ_reason": "The plan demonstrates good parallel execution by having each robot independently and simultaneously handle the trash in its respective room, which is an efficient division of roles despite the lack of cross-robot interaction."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan fails to achieve the main goal because it depends on an ungrounded 'disposal-area' to deposit the trash (e.g., '[t=3] R1: Put the trash-disposal'). Without a valid disposal location, the task is incomplete.",
+    "GF_reason": "The 'disposal-area' referenced by all robots at [t=2] and [t=3] does not exist in the provided environment list. This makes the movement and disposal actions physically infeasible.",
+    "SC_reason": "The action sequence is logical and consistent, including picking up the trash, moving, disposing, and finally returning to their initial positions at [t=4].",
+    "CQ_reason": "The plan uses parallel execution effectively, with all four robots working concurrently to empty the trash in their starting rooms, demonstrating a clear and efficient division of independent tasks."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan fails to achieve the main goal as it relies on several ungrounded locations for disposal, such as the 'main trash disposal area' and 'larger trash bin' (e.g., '[t=3] R2: Empty the trash into the main trash disposal').",
+    "GF_reason": "The plan includes multiple ungrounded locations and objects, including 'main trash disposal area', 'designated trash disposal area', and 'larger trash bin'. Actions targeting these non-existent entities cannot be executed.",
+    "SC_reason": "The action sequences for individual robots are highly detailed and logically ordered (e.g., R4 picking up the can, moving, emptying, and returning it). However, there are minor inconsistencies, such as R3 disposing of trash in the kitchen bin at [t=3] while R1 is simultaneously handling that same bin.",
+    "CQ_reason": "The robots primarily work in parallel to handle their respective rooms. However, the division of roles lacks clear coordination, as seen when R3 moves to the kitchen to dispose of trash without explicit synchronization with R1, who is already working there."
+   }
+  }
+ }
+}

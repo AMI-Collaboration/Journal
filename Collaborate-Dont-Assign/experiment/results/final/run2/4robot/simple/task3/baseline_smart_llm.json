@@ -1,0 +1,161 @@
+{
+  "method": "smart_llm",
+  "task_n": "task3_simple",
+  "raw_result": {
+    "task_n": "task3_simple",
+    "method": "smart_llm",
+    "task_text": "Take cabbage out of the fridge and put it in the bowl, open laptop",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task3_simple_n4_run2.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task3_simple_12-23-2026-03-29-31-263369",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 42.55267548561096,
+      "prompt_tokens": 17888,
+      "completion_tokens": 1509,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.451993703842163,
+      "convert_prompt_tokens": 1062,
+      "convert_completion_tokens": 165,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Take cabbage out of the fridge and put it in the bowl, open laptop\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'ButterKnife (in Drawer)', 'Apple (in Fridge)', 'Lettuce (in Fridge)'], 'robot2': [], 'robot3': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'ButterKnife (in Drawer)', 'Apple (in Fridge)', 'Lettuce (in Fridge)'], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot4', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "To complete the task of taking the cabbage out of the fridge and putting it in the bowl, and opening the laptop, we can decompose it into two independent subtasks:\n\n### Task Description: Take cabbage out of the fridge and put it in the bowl, open laptop\n\n### GENERAL TASK DECOMPOSITION\n- **SubTask 1**: Take cabbage out of the fridge and put it in the bowl.\n  - **Skills Required**: GoToObject, PickupObject, OpenObject, PutObject, CloseObject\n- **SubTask 2**: Open the laptop.\n  - **Skills Required**: GoToObject, OpenObject\n\nSince these subtasks are independent, they can be executed in parallel.\n\n### CODE\n\n```python\ndef take_cabbage_and_put_in_bowl():\n    # 0: SubTask 1: Take cabbage out of the fridge and put it in the bowl\n    # 1: Go to the Fridge.\n    GoToObject('Fridge')\n    # 2: Open the Fridge.\n    OpenObject('Fridge')\n    # 3: Pick up the Cabbage.\n    PickupObject('Cabbage')\n    # 4: Go to the Bowl.\n    GoToObject('Bowl')\n    # 5: Put the Cabbage in the Bowl.\n    PutObject('Cabbage', 'Bowl')\n    # 6: Close the Fridge.\n    CloseObject('Fridge')\n\ndef open_laptop():\n    # 0: SubTask 2: Open the laptop\n    # 1: Go to the Laptop.\n    GoToObject('Laptop')\n    # 2: Open the Laptop.\n    OpenObject('Laptop')\n\n# Parallelize SubTask 1 and SubTask 2\ntask1_thread = threading.Thread(target=take_cabbage_and_put_in_bowl)\ntask2_thread = threading.Thread(target=open_laptop)\n\n# Start executing SubTask 1 and SubTask 2 in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both SubTask 1 and SubTask 2 to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Task take cabbage out of the fridge and put it in the bowl, open laptop is done\n```\n\nThis code assumes that:\n- The cabbage is in the fridge.\n- The bowl is accessible.\n- The laptop is in the room visible to the robot.",
+    "allocated_plan_py": "### Task Allocation Solution\n\n#### SubTask 1: Take cabbage out of the fridge and put it in the bowl\n- **Skills Required**: GoToObject, PickupObject, OpenObject, PutObject, CloseObject\n- **Location**: Kitchen\n\n#### SubTask 2: Open the laptop\n- **Skills Required**: GoToObject, OpenObject\n- **Location**: Bedroom\n\n### Robot Allocation:\n\n1. **SubTask 1 (Kitchen)**:\n   - **Eligible Robots**: Robot 1 and Robot 3 (both located in the kitchen)\n   - Both robots have all necessary skills.\n   - Assign to **Robot 1** to perform this task.\n\n2. **SubTask 2 (Bedroom)**:\n   - **Eligible Robots**: Robot 2 and Robot 4 (both located in the bedroom)\n   - Both robots have all necessary skills.\n   - Assign to **Robot 2** to perform this task.\n\n### Reasoning:\n- Tasks are independent and can be executed in parallel.\n- Each subtask is assigned based on location proximity to minimize movement time.\n- All assigned robots possess the required skills for their respective tasks.\n\n### Execution Plan:\n```python\nimport threading\n\ndef take_cabbage_and_put_in_bowl():\n    # Actions for SubTask 1 by Robot 1\n    GoToObject('Fridge')\n    OpenObject('Fridge')\n    PickupObject('Cabbage')\n    GoToObject('Bowl')\n    PutObject('Cabbage', 'Bowl')\n    CloseObject('Fridge')\n\ndef open_laptop():\n    # Actions for SubTask 2 by Robot 2\n    GoToObject('Laptop')\n    OpenObject('Laptop')\n\n# Parallel execution of both subtasks\ntask1_thread = threading.Thread(target=take_cabbage_and_put_in_bowl)\ntask2_thread = threading.Thread(target=open_laptop)\n\ntask1_thread.start()\ntask2_thread.start()\n\ntask1_thread.join()\ntask2_thread.join()\n```\n\nThis allocation ensures efficiency by leveraging available resources optimally while adhering to skill and location constraints.",
+    "code_plan_py": "To complete the task of taking the cabbage out of the fridge and putting it in the bowl, and opening the laptop, we can decompose it into two independent subtasks:\n\n### Task Description: Take cabbage out of the fridge and put it in the bowl, open laptop\n\n### GENERAL TASK DECOMPOSITION\n- **SubTask 1**: Take cabbage out of the fridge and put it in the bowl.\n  - **Skills Required**: GoToObject, PickupObject, OpenObject, PutObject, CloseObject\n- **SubTask 2**: Open the laptop.\n  - **Skills Required**: GoToObject, OpenObject\n\nSince these subtasks are independent, they can be executed in parallel.\n\n### CODE\n\n```python\nimport threading\n\ndef take_cabbage_and_put_in_bowl():\n    # Actions for SubTask 1 by Robot 1\n    GoToObject('Fridge')\n    OpenObject('Fridge')\n    PickupObject('Cabbage')\n    GoToObject('Bowl')\n    PutObject('Cabbage', 'Bowl')\n    CloseObject('Fridge')\n\ndef open_laptop():\n    # Actions for SubTask 2 by Robot 2\n    GoToObject('Laptop')\n    OpenObject('Laptop')\n\n# Parallel execution of both subtasks\ntask1_thread = threading.Thread(target=take_cabbage_and_put_in_bowl)\ntask2_thread = threading.Thread(target=open_laptop)\n\ntask1_thread.start()\ntask2_thread.start()\n\ntask1_thread.join()\ntask2_thread.join()\n```\n\n### TASK ALLOCATION\n\n#### SubTask 1: Take cabbage out of the fridge and put it in the bowl\n- **Skills Required**: GoToObject, PickupObject, OpenObject, PutObject, CloseObject\n- **Location**: Kitchen\n\n#### SubTask 2: Open the laptop\n- **Skills Required**: GoToObject, OpenObject\n- **Location**: Bedroom\n\n### Robot Allocation:\n\n1. **SubTask 1 (Kitchen)**:\n   - **Eligible Robots**: Robot 1 and Robot 3 (both located in the kitchen)\n   - Both robots have all necessary skills.\n   - Assign to **Robot 1** to perform this task.\n\n2. **SubTask 2 (Bedroom)**:\n   - **Eligible Robots**: Robot 2 and Robot 4 (both located in the bedroom)\n   - Both robots have all necessary skills.\n   - Assign to **Robot 2** to perform this task.\n\n### Reasoning:\n- Tasks are independent and can be executed in parallel.\n- Each subtask is assigned based on location proximity to minimize movement time.\n- All assigned robots possess the required skills for their respective tasks.\n\nThis allocation ensures efficiency by leveraging available resources optimally while adhering to skill and location constraints.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the fridge.\n- R2: Go to the laptop.\n\n[t=1]\n- R1: Open the fridge.\n- R2: Open the laptop.\n\n[t=2]\n- R1: Pick up the cabbage.\n\n[t=3]\n- R1: Go to the bowl.\n\n[t=4]\n- R1: Put the cabbage in the bowl.\n\n[t=5]\n- R1: Close the fridge.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the fridge.",
+        "source": "GoToObject('Fridge')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Open the fridge.",
+        "source": "OpenObject('Fridge')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the cabbage.",
+        "source": "PickupObject('Cabbage')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the bowl.",
+        "source": "GoToObject('Bowl')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the cabbage in the bowl.",
+        "source": "PutObject('Cabbage', 'Bowl')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Close the fridge.",
+        "source": "CloseObject('Fridge')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the laptop.",
+        "source": "GoToObject('Laptop')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the laptop.",
+        "source": "OpenObject('Laptop')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "take_cabbage_and_put_in_bowl": [
+          "robot1"
+        ],
+        "open_laptop": [
+          "robot2"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot1",
+        "4": "robot1",
+        "5": "robot1",
+        "6": "robot1",
+        "7": "robot2",
+        "8": "robot2"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Fridge')",
+          "func": "take_cabbage_and_put_in_bowl"
+        },
+        {
+          "id": 2,
+          "raw": "OpenObject('Fridge')",
+          "func": "take_cabbage_and_put_in_bowl"
+        },
+        {
+          "id": 3,
+          "raw": "PickupObject('Cabbage')",
+          "func": "take_cabbage_and_put_in_bowl"
+        },
+        {
+          "id": 4,
+          "raw": "GoToObject('Bowl')",
+          "func": "take_cabbage_and_put_in_bowl"
+        },
+        {
+          "id": 5,
+          "raw": "PutObject('Cabbage', 'Bowl')",
+          "func": "take_cabbage_and_put_in_bowl"
+        },
+        {
+          "id": 6,
+          "raw": "CloseObject('Fridge')",
+          "func": "take_cabbage_and_put_in_bowl"
+        },
+        {
+          "id": 7,
+          "raw": "GoToObject('Laptop')",
+          "func": "open_laptop"
+        },
+        {
+          "id": 8,
+          "raw": "OpenObject('Laptop')",
+          "func": "open_laptop"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"take_cabbage_and_put_in_bowl\": [\"robot1\"], \"open_laptop\": [\"robot2\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot1\", \"4\": \"robot1\", \"5\": \"robot1\", \"6\": \"robot1\", \"7\": \"robot2\", \"8\": \"robot2\"}, \"sentences\": {\"1\": \"Go to the fridge.\", \"2\": \"Open the fridge.\", \"3\": \"Pick up the cabbage.\", \"4\": \"Go to the bowl.\", \"5\": \"Put the cabbage in the bowl.\", \"6\": \"Close the fridge.\", \"7\": \"Go to the laptop.\", \"8\": \"Open the laptop.\"}}"
+      ],
+      "n_actions": 8,
+      "n_steps": 8
+    }
+  },
+  "llm_judge": null
+}

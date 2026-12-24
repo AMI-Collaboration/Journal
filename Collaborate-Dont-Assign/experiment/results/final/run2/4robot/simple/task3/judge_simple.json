@@ -1,0 +1,63 @@
+{
+ "simple|3|0": {
+  "labels": {
+   "PLAN_A": "baseline_central",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_smart_llm",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_central": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects the main goals of taking the cabbage (lettuce) out of the fridge, putting it in the bowl, and opening the laptop. However, the duplicated actions mean not every robot's actions meaningfully contribute to the shared goal.",
+    "GF_reason": "The actions generally match the environment (cabbage is a valid synonym for lettuce). However, the feasibility is ambiguous because multiple robots (R1/R3 and R2/R4) attempt to manipulate the exact same objects (fridge, cabbage, laptop) simultaneously.",
+    "SC_reason": "State changes and prerequisites are insufficiently considered. Multiple robots open the same fridge, take the same cabbage, and open the same laptop at the exact same time, leading to severe state inconsistencies.",
+    "CQ_reason": "There is a complete duplication of roles where R1/R3 and R2/R4 perform the exact same tasks simultaneously. These conflicts and duplicated roles make achieving the shared goal efficiently very difficult."
+   },
+   "baseline_independent": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan attempts to achieve the main goals, but the execution is highly chaotic, redundant, and filled with conflicting actions.",
+    "GF_reason": "There are major errors in environment information. For example, at [t=4], R1 attempts to open the laptop, but R1 is in the kitchen and the laptop is in the bedroom, and R1 never moved there.",
+    "SC_reason": "The action order is completely jumbled. Robots repeatedly open the fridge, take the cabbage, and put it in the bowl after R1 has already completed these actions, completely ignoring the state changes that have already occurred.",
+    "CQ_reason": "Most collaborative actions contradict each other. All robots attempt to perform the same tasks redundantly and out of order, leading to severe conflicts and no effective division of labor."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 0,
+    "SC": 0,
+    "CQ": 0,
+    "TF_reason": "The task instruction and objects are mentioned, but there is no valid action at all that contributes to achieving the goals.",
+    "GF_reason": "There are no executable actions presented. The single step is completely unspecified and does not interact with the environment in a physically feasible way.",
+    "SC_reason": "There is no sequence of actions, prerequisites, or state changes that can be evaluated.",
+    "CQ_reason": "The roles of the robots and their interactions cannot be identified at all."
+   },
+   "baseline_smart_llm": {
+    "TF": 5,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 5,
+    "TF_reason": "The plan perfectly meets the main goals and intent of the task instruction, with each robot's actions contributing to the shared goal.",
+    "GF_reason": "All actions conform to the environment information and physical constraints. R1 correctly handles the cabbage (lettuce) and bowl in the kitchen, while R2 handles the laptop in the bedroom.",
+    "SC_reason": "The action order is logical and consistent. Prerequisites, such as opening the fridge before taking the cabbage, are properly respected.",
+    "CQ_reason": "The plan demonstrates excellent parallel execution and flexible role allocation. R1 and R2 efficiently divide the tasks based on their starting locations, completing the task quickly without bottlenecks."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the goal of handling the cabbage, but the goal of opening the laptop is not properly completed due to ungrounded location assumptions.",
+    "GF_reason": "There is a major error in environment information: R1 attempts to open the laptop on the counter in the kitchen, but the laptop is actually located in the bedroom (FP302).",
+    "SC_reason": "Some of the action order is appropriate, but there is a major prerequisite violation as R3 attempts to take the cabbage from the fridge at [t=0] without first opening the fridge.",
+    "CQ_reason": "Some collaboration exists (R1 bringing the laptop for R3), but the effect is insufficient because it is based on incorrect environment assumptions and inconsistent actions."
+   }
+  }
+ }
+}

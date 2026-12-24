@@ -1,0 +1,63 @@
+{
+ "simple|2|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_central",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to achieve both goals. The faucet goal is achieved by R4, but R1, R2, and R3 redundantly attempt to turn it on afterwards. The 'room light' and 'switch' are ungrounded as they do not exist in the object lists, meaning this goal is not achieved.",
+    "GF_reason": "The 'room light' and 'switch' are ungrounded objects. Furthermore, R2 and R4 attempt to turn off a room light in the bathroom, which has no light objects listed at all. This makes these actions physically infeasible.",
+    "SC_reason": "At t=0, all robots attempt to turn off the light simultaneously. At t=2, R1, R2, and R3 attempt to turn on the faucet that R4 already turned on at t=1, violating state consistency by interacting with an already-on object.",
+    "CQ_reason": "There is no division of roles; all four robots attempt to perform the exact same tasks simultaneously, leading to duplicated work, conflicts, and highly inefficient collaboration."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to achieve the goals. It hallucinates a 'kitchen' and a 'kitchen faucet', meaning the faucet goal is not achieved. The 'bedroom light' is also ungrounded as there is no room light or switch listed in the bedroom.",
+    "GF_reason": "The plan includes completely ungrounded locations and objects, specifically the 'kitchen' and 'kitchen faucet'. The 'bedroom light' is also ungrounded.",
+    "SC_reason": "While the internal sequence of actions is ordered logically, the reliance on hallucinated locations and objects makes the state changes invalid.",
+    "CQ_reason": "R1 and R3 duplicate the exact same action of turning off the light, while R2 and R4 duplicate moving to a hallucinated kitchen. The role allocation is poor and redundant."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan attempts both goals. R2 and R4 successfully turn on the faucet. However, the 'light switch' is ungrounded as it does not exist in the bedroom's object list, so that goal is not achieved.",
+    "GF_reason": "The 'light switch' is an ungrounded object. The faucet is correctly grounded in the bathroom.",
+    "SC_reason": "The sequence of navigating to the objects at t=0 and then interacting with them at t=1 is logical and consistent.",
+    "CQ_reason": "The plan explicitly groups robots (R1 with R3, R2 with R4) to perform the exact same actions together. While this shows explicit collaboration, it is an inefficient division of roles that duplicates work unnecessarily."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan addresses both goals. R2 successfully turns on the faucet. R1 attempts to turn off the 'light switch', but this object is ungrounded in the bedroom, so the light goal is not achieved.",
+    "GF_reason": "The 'light switch' is an ungrounded object, as there is no such object listed in the bedroom. The faucet is correctly grounded.",
+    "SC_reason": "The action order is logical, with robots first navigating to their respective objects before interacting with them.",
+    "CQ_reason": "The plan demonstrates parallel execution and flexible role allocation by assigning R1 to the light and R2 to the faucet based on their starting locations. R3 and R4 are left idle, which avoids unnecessary duplication."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan attempts both goals using only R2. R2 successfully turns on the faucet. However, R2 attempts to turn off the 'light in the bathroom', which is ungrounded as there are no lights listed in the bathroom.",
+    "GF_reason": "The 'light in the bathroom' is an ungrounded object. The faucet is correctly grounded.",
+    "SC_reason": "The sequence of actions performed by R2 is logical and executable for the grounded parts.",
+    "CQ_reason": "R2 performs all tasks sequentially. While valid, it fails to utilize the other available robots (like R1 or R3 in the bedroom) for parallel execution, missing an opportunity for efficiency and bottleneck reduction."
+   }
+  }
+ }
+}
