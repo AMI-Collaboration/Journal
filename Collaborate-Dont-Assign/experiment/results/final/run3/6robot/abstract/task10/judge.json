@@ -1,0 +1,63 @@
+{
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_lamma_p",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan mentions the goals from the Task Instruction (e.g., 'Ensure no disturbance', 'Bring something to drink', 'Clear the desk'), but there is no valid, concrete action at all for achieving these goals.",
+    "GF_reason": "Every action in the plan is underspecified. The robots do not interact with any specific, grounded objects from the environment, making the plan impossible to execute.",
+    "SC_reason": "The action order is non-existent, as the exact same underspecified actions are simply repeated at [t=0] and [t=1] without any state changes.",
+    "CQ_reason": "There is no collaboration between the robots; they are merely assigned high-level goals in isolation without any coordinated effort."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (e.g., switching on the lamp), but fails to reflect most goals properly because actions like picking up a 'drink' or 'items' are underspecified and not valid for achieving the goals.",
+    "GF_reason": "While the lamp is grounded, objects like 'drink', 'items', and 'door' do not exist in the environment lists or are underspecified, violating grounded feasibility.",
+    "SC_reason": "The overall action order is somewhat logical, but there are inconsistencies, such as R2 picking up a drink at [t=1] and then moving to the bedroom at [t=2] without a clear state change for the drink in between.",
+    "CQ_reason": "Collaboration is highly inefficient and duplicated, as seen when R2, R3, R4, R5, and R6 all go to the door and close it 'together' at [t=4] and [t=5]."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some main goals (making coffee, clearing the bowl from the desk, turning on the lamp), but the goal of ensuring no disturbances is left underspecified.",
+    "GF_reason": "Most objects (CoffeeMachine, Bowl, Desk, DeskLamp) are grounded. However, 'coffee' is used ambiguously instead of a specific container, and 'ensure the no disturbances' is an underspecified action.",
+    "SC_reason": "There are major state inconsistencies: R4 puts down the coffee in the bedroom at [t=3] but then moves to the bedroom at [t=4]. Additionally, R2 picks up the mug on the table at [t=0] but brings the 'mug on the desk' at [t=1].",
+    "CQ_reason": "Explicit collaboration exists (R1 asks R4 to bring the coffee), but the effect is insufficient due to the inconsistent execution order of R4's actions."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most goals properly because actions like 'Clear the desk', 'Adjust the lighting', and 'Close the living room door' are underspecified or ungrounded.",
+    "GF_reason": "There are major errors in environment information: 'door' is ungrounded, and actions like clearing the desk and adjusting lighting do not target specific objects.",
+    "SC_reason": "Some of the action order is appropriate, but there are spatial inconsistencies, such as R2 adjusting lighting in the living room at [t=1] and then bringing coffee from the kitchen at [t=2] without moving there first.",
+    "CQ_reason": "The necessary collaboration hardly takes place. R4, R5, and R6 simply move to the living room and 'Stand by for further instructions', contributing nothing to the shared goal."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most goals properly because almost all actions ('Clear the desk of any clutter', 'Find a drink', 'Adjust the lighting') are underspecified.",
+    "GF_reason": "The plan includes many ungrounded objects ('clutter', 'drink', 'door', 'window blinds') and underspecified actions, making it largely unexecutable.",
+    "SC_reason": "There are many inconsistencies, such as R3, R5, and R6 moving to the kitchen to get a drink and returning with it without ever executing a 'pick up' action for a specific object.",
+    "CQ_reason": "There are severe conflicts and duplicated roles, particularly with R5 and R6 executing the exact same sequence of underspecified actions simultaneously."
+   }
+  }
+ }
+}
