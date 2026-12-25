@@ -1,0 +1,237 @@
+{
+  "method": "lamma_p",
+  "task_n": "task8_abstract",
+  "raw_result": {
+    "task_n": "task8_abstract",
+    "method": "lamma_p",
+    "task_text": "Someone with COVID needs to be isolated. Set up a room within 10 minutes. Somewhere comfortable to rest, with easy access to water and anything they might need.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task8_abstract_n2_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Someone_with_COVID_needs_to_be_isolated._Set_up_a_room_within_10_minutes._Somewhere_comfortable_to_rest,_with_easy_access_to_water_and_anything_they_might_need._plans_12-25-2026-02-19-01",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 73.71509075164795,
+      "prompt_tokens": 32978,
+      "completion_tokens": 3878,
+      "llm_calls": 11,
+      "llm_calls_with_images": 6,
+      "convert_wall_time_sec": 1.2776198387145996,
+      "convert_prompt_tokens": 355,
+      "convert_completion_tokens": 155,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Someone with COVID needs to be isolated. Set up a room within 10 minutes. Somewhere comfortable to rest, with easy access to water and anything they might need.\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pan (in Cabinet)', 'Tomato (in Fridge)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To set up a room for isolation within 10 minutes, you can follow these task decompositions and assign them to the appropriate robots based on their skills and capabilities.\n\n### Task Decomposition\n\n#### SubTask 1: Ensure Comfort (Robot2)\n- **Objective**: Ensure the room is comfortable for rest.\n- **Actions**:\n  1. **GoToObject**: Move to the bed.\n  2. **Arrange Bed**: Ensure the bed is made and comfortable.\n  3. **GoToObject**: Move to the couch.\n  4. **Arrange Couch**: Ensure the couch is comfortable.\n\n#### SubTask 2: Provide Easy Access to Water (Robot1)\n- **Objective**: Ensure water is available in the room.\n- **Actions**:\n  1. **GoToObject**: Move to the sink.\n  2. **PickupObject**: Pick up a bottle or jug.\n  3. **FillObject**: Fill the bottle/jug with water.\n  4. **GoToObject**: Move to the door to the bedroom.\n  5. **PutObject**: Place the water in the bedroom.\n\n#### SubTask 3: Ensure Necessary Items are Available (Robot2)\n- **Objective**: Provide necessary items like tissues, sanitizer, etc.\n- **Actions**:\n  1. **GoToObject**: Move to the desk.\n  2. **PickupObject**: Pick up necessary items.\n  3. **GoToObject**: Move to the bedside table.\n  4. **PutObject**: Place items on the bedside table.\n\n### Parallel Execution\n- **Robot1** can handle water-related tasks in the kitchen.\n- **Robot2** can manage comfort and necessary items in the bedroom.\n\n### Additional Considerations\n- Ensure that both robots are not in an \"inaction\" state at the start.\n- Monitor the time to ensure the setup is completed within the 10-minute window.\n\nBy dividing tasks based on location and robot capabilities, you can efficiently prepare the room for isolation.",
+    "allocated_plan_py": "### Task Allocation\n\nTo set up a room for isolation within 10 minutes, we need to allocate tasks based on the available robots' skills and capabilities.\n\n#### SubTask 1: Ensure Comfort\n- **Robot**: Robot2 (Mobile, located in the bedroom)\n- **Actions**:\n  - Go to the bed and arrange it for comfort.\n  - Go to the couch and arrange it for comfort.\n\n#### SubTask 2: Provide Easy Access to Water\n- **Robot**: Robot1 (Fixed in the kitchen)\n- **Actions**:\n  - Use visible objects to fill a container with water from the sink.\n  - Place the water at a convenient spot visible from its location.\n\n#### SubTask 3: Ensure Necessary Items are Available\n- **Robot**: Robot2 (Mobile, located in the bedroom)\n- **Actions**:\n  - Collect necessary items like tissues or sanitizer from visible locations.\n  - Place them on the bedside table or any convenient location in the bedroom.\n\n### Execution Strategy\n\n1. **Parallel Execution**:\n   - Robot1 handles water-related tasks in parallel since it's fixed in one spot but has all necessary skills for handling kitchen tasks.\n   - Robot2 simultaneously manages comfort and item arrangement tasks due to its mobility within rooms.\n\n2. **Considerations**:\n   - Ensure both robots start without delay by confirming they are not \"inaction.\"\n   - Monitor task progress to ensure completion within allocated time.\n\nBy dividing tasks based on robot capabilities and room assignments, this setup ensures efficiency while preparing the room for isolation.",
+    "combined_plan_py": "To merge the subtasks into a single plan using a timed durative actions format, we need to ensure that tasks are executed in parallel where possible and adhere to the capabilities of each robot. Additionally, we will correct the variable locations as instructed. Here's the PDDL plan format:\n\n```lisp\n; Time 0: Start both robots' tasks\n0: (start-task robot1)\n0: (start-task robot2)\n\n; Robot1 - Provide Easy Access to Water\n0: (go-to-object robot1 sink)\n1: (pickup-object robot1 bottle)\n2: (fill-object robot1 bottle)\n3: (go-to-object robot1 door-bedroom)\n4: (put-object robot1 bottle)\n\n; Robot2 - Ensure Comfort\n0: (go-to-object robot2 bed)\n1: (arrange-bed robot2)\n2: (go-to-object robot2 couch)\n3: (arrange-couch robot2)\n\n; Robot2 - Ensure Necessary Items are Available\n4: (go-to-object robot2 desk)\n5: (pickup-object robot2 necessary-items)\n6: (go-to-object robot2 bedside-table)\n7: (put-object robot2 necessary-items)\n\n; Time 8: End both robots' tasks\n8: (end-task robot1)\n8: (end-task robot2)\n```\n\n### Explanation:\n\n- **Parallel Execution**: Both robots start their tasks at time 0.\n- **Robot1** handles the water-related tasks, starting with moving to the sink, picking up a bottle, filling it, and placing it in the bedroom.\n- **Robot2** manages comfort and necessary items, starting with ensuring the bed and couch are comfortable, then picking up necessary items and placing them on the bedside table.\n- Tasks are arranged such that both robots can work simultaneously where possible, and each action is assigned a specific time step to ensure the tasks are completed within the 10-minute window.\n- The plan is structured to ensure that all actions are completed efficiently, with each robot performing tasks suited to its capabilities.",
+    "code_planpddl_py": "```lisp\n; Time 0: Start both robots' tasks\n0: (start-task robot1)\n0: (start-task robot2)\n\n; Robot1 - Provide Easy Access to Water\n0: (go-to-object robot1 sink)\n1: (pickup-object robot1 bottle)\n2: (fill-object robot1 bottle)\n3: (go-to-object robot1 door-bedroom)\n4: (put-object robot1 bottle)\n\n; Robot2 - Ensure Comfort\n0: (go-to-object robot2 bed)\n1: (arrange-bed robot2)\n2: (go-to-object robot2 couch)\n3: (arrange-couch robot2)\n\n; Robot2 - Ensure Necessary Items are Available\n4: (go-to-object robot2 desk)\n5: (pickup-object robot2 necessary-items)\n6: (go-to-object robot2 bedside-table)\n7: (put-object robot2 necessary-items)\n\n; Time 8: End both robots' tasks\n8: (end-task robot1)\n8: (end-task robot2)\n```",
+    "validated_plan_py": "The problem file you provided has some issues that need to be addressed:\n\n1. The predicate `arranged-comfortable` is used in the goal, but it is not defined in the domain description. This needs to be added to the domain file or replaced with existing predicates that can achieve a similar goal.\n\n2. The initial state includes `(inaction robot2)`, which conflicts with the preconditions of actions since most actions require `(not(inaction ?robot))`. This should be reconsidered based on the intended initial state.\n\n3. Syntax and structure such as parentheses seem correct, but ensuring preconditions and effects align between domain and problem files is crucial.\n\nSince I can only provide feedback on the problem file and not modify the domain, here’s a corrected version of the problem file under the assumption that you might want to use existing predicates:\n\n```lisp\n(define (problem ensure_comfort_problem)\n  (:domain robot2)\n  (:objects\n    robot2 - robot\n    bed - object\n    couch - object\n    bedroom - object\n  )\n  (:init\n    (at robot2 bedroom)\n    (at-location bed bedroom)\n    (at-location couch bedroom)\n    ; Assuming you want robot2 to start being able to act:\n    ; Remove (inaction robot2)\n  )\n  (:goal\n    ; Replace with predicates available in your domain.\n    ; Example: ensure both bed and couch are clean for comfort.\n    (and\n      (cleaned robot2 bed)\n      (cleaned robot2 couch)\n    )\n  )\n)\n```\n\nPlease ensure that any new predicates like `arranged-comfortable` are defined in your domain file if they are required for your goals. Otherwise, use existing predicates from your domain that align with your intended outcomes.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Start the task.\n- R2: Start the task.\n\n[t=1]\n- R1: Go to the sink.\n- R2: Go to the bed.\n\n[t=2]\n- R1: Pick up the bottle.\n- R2: Arrange the bed.\n\n[t=3]\n- R1: Fill the bottle.\n- R2: Go to the couch.\n\n[t=4]\n- R1: Go to the door-bedroom.\n- R2: Arrange the couch.\n\n[t=5]\n- R1: Put down the bottle.\n- R2: Go to the desk.\n\n[t=6]\n- R2: Pick up the necessary items.\n\n[t=7]\n- R2: Go to the bedside table.\n\n[t=8]\n- R1: End the task.\n- R2: Put down the necessary items.\n\n[t=9]\n- R2: End the task.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Start the task.",
+        "source": "(start-task robot1)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Start the task.",
+        "source": "(start-task robot2)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the sink.",
+        "source": "(go-to-object robot1 sink)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "(go-to-object robot2 bed)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the bottle.",
+        "source": "(pickup-object robot1 bottle)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Arrange the bed.",
+        "source": "(arrange-bed robot2)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Fill the bottle.",
+        "source": "(fill-object robot1 bottle)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the couch.",
+        "source": "(go-to-object robot2 couch)"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the door-bedroom.",
+        "source": "(go-to-object robot1 door-bedroom)"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Arrange the couch.",
+        "source": "(arrange-couch robot2)"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put down the bottle.",
+        "source": "(put-object robot1 bottle)"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the desk.",
+        "source": "(go-to-object robot2 desk)"
+      },
+      {
+        "t": 6,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the necessary items.",
+        "source": "(pickup-object robot2 necessary-items)"
+      },
+      {
+        "t": 7,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bedside table.",
+        "source": "(go-to-object robot2 bedside-table)"
+      },
+      {
+        "t": 8,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put down the necessary items.",
+        "source": "(put-object robot2 necessary-items)"
+      },
+      {
+        "t": 8,
+        "robot": "R1",
+        "tag": null,
+        "text": "End the task.",
+        "source": "(end-task robot1)"
+      },
+      {
+        "t": 9,
+        "robot": "R2",
+        "tag": null,
+        "text": "End the task.",
+        "source": "(end-task robot2)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(start-task robot1)"
+        },
+        {
+          "id": 2,
+          "raw": "(start-task robot2)"
+        },
+        {
+          "id": 3,
+          "raw": "(go-to-object robot1 sink)"
+        },
+        {
+          "id": 4,
+          "raw": "(go-to-object robot2 bed)"
+        },
+        {
+          "id": 5,
+          "raw": "(pickup-object robot1 bottle)"
+        },
+        {
+          "id": 6,
+          "raw": "(arrange-bed robot2)"
+        },
+        {
+          "id": 7,
+          "raw": "(fill-object robot1 bottle)"
+        },
+        {
+          "id": 8,
+          "raw": "(go-to-object robot2 couch)"
+        },
+        {
+          "id": 9,
+          "raw": "(go-to-object robot1 door-bedroom)"
+        },
+        {
+          "id": 10,
+          "raw": "(arrange-couch robot2)"
+        },
+        {
+          "id": 11,
+          "raw": "(put-object robot1 bottle)"
+        },
+        {
+          "id": 12,
+          "raw": "(go-to-object robot2 desk)"
+        },
+        {
+          "id": 13,
+          "raw": "(pickup-object robot2 necessary-items)"
+        },
+        {
+          "id": 14,
+          "raw": "(go-to-object robot2 bedside-table)"
+        },
+        {
+          "id": 15,
+          "raw": "(put-object robot2 necessary-items)"
+        },
+        {
+          "id": 16,
+          "raw": "(end-task robot1)"
+        },
+        {
+          "id": 17,
+          "raw": "(end-task robot2)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Start the task.\", \"2\": \"Start the task.\", \"3\": \"Go to the sink.\", \"4\": \"Go to the bed.\", \"5\": \"Pick up the bottle.\", \"6\": \"Arrange the bed.\", \"7\": \"Fill the bottle.\", \"8\": \"Go to the couch.\", \"9\": \"Go to the door-bedroom.\", \"10\": \"Arrange the couch.\", \"11\": \"Put down the bottle.\", \"12\": \"Go to the desk.\", \"13\": \"Pick up the necessary items.\", \"14\": \"Go to the bedside table.\", \"15\": \"Put down the necessary items.\", \"16\": \"End the task.\", \"17\": \"End the task.\"}}"
+      ],
+      "n_actions": 17,
+      "n_steps": 17
+    }
+  },
+  "llm_judge": null
+}
