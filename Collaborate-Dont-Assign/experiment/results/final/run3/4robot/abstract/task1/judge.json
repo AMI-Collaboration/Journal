@@ -1,0 +1,63 @@
+{
+ "abstract|1|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan successfully brings food (bread, tomato, egg) and a work item (laptop) to the living room. However, it exceeds the 10-minute deadline (the plan ends at [t=10], which is 11 minutes) and includes a hallucinated object ('kiwi').",
+    "GF_reason": "The 'kiwi' mentioned at [t=1] and [t=2] is a hallucinated object not present in the kitchen (Ungrounded Object). Additionally, both R1 and R3 are planned to pick up the lettuce and kiwi, which is a conflict.",
+    "SC_reason": "There are major state inconsistencies: R3 picks up the lettuce and kiwi at [t=1], but R1 picks them up at [t=2] and puts them down at [t=3], yet R3 brings them to the living room at [t=6].",
+    "CQ_reason": "R1 delegates tasks to R2 and R3 at [t=5] and [t=6], but R3's collaborative actions conflict with R1's state regarding the lettuce and kiwi, reducing the efficiency of the collaboration."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "R4 successfully brings the laptop to the living room at [t=2]. However, the food prepared by R1 remains in the kitchen at [t=5], and R2 and R3 rely on underspecified actions to gather snacks and work items, leaving main goals partially uncompleted.",
+    "GF_reason": "The plan relies heavily on underspecified actions such as 'Pick up a quick snack' at [t=1] and 'Pick up necessary work items' at [t=4] (Underspecified Action).",
+    "SC_reason": "There are temporal inconsistencies: R1 prepares the bread and apple on a plate at [t=3] and [t=4], but R2 and R3 already picked up a 'snack' at [t=1].",
+    "CQ_reason": "Collaboration is poor as R2, R3, and R4 all go to the bedroom to gather work items between [t=3] and [t=5], leading to duplicated work. Furthermore, R1's prepared food is ignored by the mobile robots."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan attempts to bring bread and the laptop to the living room, but the food transport fails completely because it relies on physically infeasible actions for R1.",
+    "GF_reason": "R1 is planned to 'Go to the living room' at [t=1] but CANNOT navigate. Furthermore, R3 is in the bathroom at [t=0] but picks up bread in the kitchen without moving there (Physically Infeasible Action).",
+    "SC_reason": "R3 picks up the bread at [t=0] without first moving to the kitchen, violating spatial prerequisites.",
+    "CQ_reason": "The collaboration 'together with R1' at [t=0], [t=1], and [t=2] is physically infeasible since R1 cannot move, making the shared goal impossible to achieve as planned."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to provide concrete actions to achieve the goals, relying entirely on high-level, underspecified summaries.",
+    "GF_reason": "Almost all actions are underspecified (e.g., 'Prepare the snack' at [t=0], 'Gather the work items' at [t=0]), lacking concrete target objects and executable steps.",
+    "SC_reason": "Due to the underspecified nature of the actions, valid state changes and temporal dependencies are not established.",
+    "CQ_reason": "While roles are assigned to the robots, the lack of concrete actions makes the collaboration ineffective. R3's action at [t=2] is a Verification-only Step."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "R4 successfully brings the laptop to the living room at [t=2], but the food transport relies on a hallucinated 'bag' and an infeasible handover.",
+    "GF_reason": "The 'bag' mentioned at [t=1] and [t=2] is a hallucinated object (Ungrounded Object). Furthermore, R1 (in the kitchen) hands over the bag to R2 (in the living room) at [t=3], which is a Physically Infeasible Action.",
+    "SC_reason": "There are major state inconsistencies regarding the bag: R3 picks up a bag in the bedroom at [t=1], while R1 puts food in a bag in the kitchen at [t=2].",
+    "CQ_reason": "The planned handover at [t=3] between R1 and R2 is physically infeasible across different rooms, and R3's actions with the bag are completely disconnected from R1's."
+   }
+  }
+ }
+}
