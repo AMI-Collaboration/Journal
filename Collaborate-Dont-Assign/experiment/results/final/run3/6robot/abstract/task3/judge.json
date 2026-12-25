@@ -1,0 +1,63 @@
+{
+ "abstract|3|0": {
+  "labels": {
+   "PLAN_A": "baseline_smart_llm",
+   "PLAN_B": "baseline_lamma_p",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_independent",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. The actions 'Pick up the drink' and 'Clean the desk' use ungrounded objects ('drink') or are underspecified, failing to achieve the task.",
+    "GF_reason": "There are many ungrounded objects ('drink', 'light switch'). Furthermore, R2 puts the drink on the desk at [t=2] without ever navigating to the room where the desk is located.",
+    "SC_reason": "The action order is inconsistent as R2 places an object on a desk in a different room without navigating there first.",
+    "CQ_reason": "There is no effective collaboration. R5 and R6 are assigned to 'Clean the desk (together)' which is underspecified, and R2 works entirely independently but fails due to spatial constraints."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan mentions the goals but contains no valid actions to achieve them. Actions like 'Clean the desk area' and 'Clean the background area' are underspecified, and 'drink' is ungrounded.",
+    "GF_reason": "R1 is a Gripper that cannot navigate, yet it is assigned to 'Go to the drink location' and 'Go to the delivery location'. Objects and locations like 'drink location' and 'light switch' are ungrounded.",
+    "SC_reason": "The plan is impossible to execute in order because R1 is instructed to navigate despite lacking the capability.",
+    "CQ_reason": "The necessary collaboration does not take place at all. Robots act independently on ungrounded or underspecified tasks, and R1 is assigned impossible movement tasks."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals like making coffee and turning on the lamp, but tidying the desk is underspecified ('Tidy the desk on the desk').",
+    "GF_reason": "R5 picks up a 'notebook' which does not exist in the bedroom. R2 picks up the coffee at [t=3] while located in the bedroom, even though the coffee was made in the kitchen, which is physically infeasible.",
+    "SC_reason": "There is a major state inconsistency: R2 moves to the bedroom at [t=1] but then picks up the coffee from the kitchen at [t=3] without navigating back.",
+    "CQ_reason": "R1 asks R2 to bring the coffee to the bedroom at [t=4], but R2 is already in the bedroom and magically picked up the coffee in the previous step, making the collaboration physically infeasible."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals properly and misses the 5-minute deadline (takes 10 minutes). Actions like 'Straighten any visible items' and 'Organize the items' are underspecified.",
+    "GF_reason": "Many objects are ungrounded: there is no 'sink', 'tap', or 'water bottle' in the kitchen. R5 and R6 try to turn on a 'light switch' which is ungrounded.",
+    "SC_reason": "The action order is jumbled and redundant. R3, R4, R5, and R6 all move to the kitchen to get a drink at [t=2] and [t=3]. R2 and R4 both turn on the living room lights.",
+    "CQ_reason": "Collaboration is highly inefficient and conflicting. Multiple robots are assigned to get a drink simultaneously, and many actions are verification-only ('Ensure the desk area... is tidy')."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals like making coffee and turning on lights, but tidying actions ('Tidy up the desk area', 'Tidy up the bed') are underspecified.",
+    "GF_reason": "R2 moves to the living room at [t=0] but then picks up the coffee cup from the kitchen at [t=1] without navigating back, which is physically infeasible.",
+    "SC_reason": "There are major inconsistencies in temporal dependencies and state changes, such as R2 picking up an object in the kitchen while being in the living room, and R5 turning on lights that R3 already turned on.",
+    "CQ_reason": "While R1 and R2 attempt to collaborate on the coffee, the hand-over is broken due to R2's location inconsistency. Additionally, R4 and R6 perform verification-only steps ('Ensure the bedroom is well-lit')."
+   }
+  }
+ }
+}
