@@ -1,0 +1,63 @@
+{
+ "abstract|6|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (R2 clears space, R1 prepares a drink, R4 moves equipment), but many main goals are missing or incomplete. The equipment is not set out in the cleared space, the drink is left in the kitchen, and ungrounded objects ('green mat', 'bottle of water') are used.",
+    "GF_reason": "Check 1 fails for several actions: R3 interacts with an ungrounded 'cabinet' in the bathroom, R2 interacts with an ungrounded 'green mat', and R2 and R4 attempt to get an ungrounded 'bottle of water' from the kitchen.",
+    "SC_reason": "The action order is mostly logical for valid actions, but there are state inconsistencies: R2 and R4 both go to the kitchen for a water bottle (conflict), and R1 leaves the prepared drink in the kitchen.",
+    "CQ_reason": "R2 and R4 duplicate efforts by both going to the kitchen for a water bottle. R1 prepares a drink but does not hand it over to a mobile robot, leaving it isolated (Central Hub Bottleneck). R2, R3, and R4 perform verification-only steps at the end (Check 3)."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals properly. R1 attempts to prepare a drink but cannot navigate. R4 places equipment in an underspecified 'exercise area' and tries to use an ungrounded 'yoga mat'.",
+    "GF_reason": "Check 1 fails: 'bottle' and 'yoga mat' are ungrounded. Furthermore, R1 is given navigation commands ('Go to the bottle', 'Go to the sink') despite lacking the can_navigate capability, which is a major physical violation.",
+    "SC_reason": "The sequence is broken by R1's physical infeasibility and R4's interaction with ungrounded objects, making the plan hard to execute.",
+    "CQ_reason": "There is no effective collaboration. R1 is isolated and fails due to capability violations, and R4 works independently with ungrounded objects."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan consists entirely of underspecified actions (e.g., 'Prepare the drink', 'Clear the space') without any concrete objects or state changes (Check 2 fails). No valid actions achieve the goals.",
+    "GF_reason": "All actions are underspecified (Check 2) and therefore cannot be executed in the environment.",
+    "SC_reason": "The action order is vague and lacks concrete state changes, making it impossible to execute in order.",
+    "CQ_reason": "No identifiable collaboration takes place due to the underspecified nature of the actions."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (R2 clears space, R1 prepares a drink, R4 brings dumbbells to the living room), but the drink is left in the kitchen, and R3 and R4 interact with ungrounded objects.",
+    "GF_reason": "Check 1 fails: R3 attempts to take soap from an ungrounded 'cabinet' in the bathroom, and R4 attempts to bring an ungrounded 'yoga mat' from the bedroom.",
+    "SC_reason": "The action order is mostly appropriate, but R1 leaves the filled cup in the kitchen without it reaching the exercise area. R2, R3, and R4 perform verification-only steps (Check 3).",
+    "CQ_reason": "R4 successfully brings equipment to the living room where R2 cleared space. However, R1 is isolated in the kitchen and does not hand over the drink, and multiple robots perform verification-only steps (Check 3)."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (R2 clears space, R1 fills a glass, R4 brings equipment to the living room), but R3 uses an ungrounded cabinet, R2 uses ungrounded objects, and the final shower preparation is underspecified.",
+    "GF_reason": "Check 1 fails: R3 interacts with an ungrounded 'cabinet' in the bathroom, and R2 attempts to move an ungrounded 'rug' and 'yoga mat'.",
+    "SC_reason": "The action order is mostly logical, but R1 picks up an apple and then fills a glass without clear state management, and R3's final action is underspecified (Check 2).",
+    "CQ_reason": "R4 brings equipment to the living room where R2 is clearing space. However, R1 is isolated in the kitchen, and R2's request for help from R3 results in an underspecified action."
+   }
+  }
+ }
+}
