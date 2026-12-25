@@ -1,7 +1,8 @@
 """Hand-translated CDA Joint Plans for the MAT-THOR replay (replay_plan.py).
 
 Source of every plan: origin/main
-  Collaborate-Dont-Assign/experiment/results/final/run1/4robot/matthor/<task>/ours_cda.json
+  Collaborate-Dont-Assign/experiment/results/final/run2/4robot/matthor/<task>/ours_cda.json  (moved from run1 on 2026-12-25; the videos of
+  mat_compound, mat_compound_2 and mat_compound_3 replay the run1 plans, which run2 replaced)
   -> raw_result.joint_plan_text
 Each step keeps the original sentence in "src"; "acts" is its translation to simulator actions.
 Nothing is added to make a plan succeed. The only liberties taken, all recorded in the log:
