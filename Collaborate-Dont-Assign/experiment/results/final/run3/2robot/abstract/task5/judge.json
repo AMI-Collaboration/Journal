@@ -1,0 +1,63 @@
+{
+ "abstract|5|0": {
+  "labels": {
+   "PLAN_A": "baseline_central",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_smart_llm",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (turning on the TV, dimming lights, making the couch cozy), but the snacks and drinks are not properly prepared or delivered to the living room, leaving main goals incomplete.",
+    "GF_reason": "R2 interacts with a hallucinated 'blanket'. R2 also sets up the 'dining table with snacks' and 'drinks' which are underspecified actions, and the dining table is in the kitchen while R2 is in the living room.",
+    "SC_reason": "Some of the action order is appropriate, but there are major prerequisite violations: R2 places snacks and drinks on the table without ever picking them up or receiving them from R1.",
+    "CQ_reason": "Necessary collaboration hardly takes place. R1 prepares ingredients in the kitchen while R2 magically places unspecified snacks and drinks in the living room, showing a lack of necessary hand-overs."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals like turning on the TV and dimming lights, but misses the 10-minute deadline (takes 14 minutes). Furthermore, R1 leaves the prepared snacks in the kitchen, and R2 places magically obtained snacks in the living room.",
+    "GF_reason": "The plan includes hallucinated objects like 'curtains' and 'stove'. R2's actions to retrieve 'snacks' and 'drinks' are underspecified.",
+    "SC_reason": "There is a major temporal inconsistency: R2 places snacks on the coffee table at t=6, while R1 is still preparing the snacks in the kitchen until t=13.",
+    "CQ_reason": "Collaboration fails as R1 and R2 work on snacks independently and conflictingly. R1 cannot navigate, so R2 should have received the prepared snacks from R1, but this hand-over never occurs."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully turns on the TV and a lamp, and brings a glass and kettle to the living room. However, it completely misses the goal of preparing snacks, and the drinks are just empty containers.",
+    "GF_reason": "Most actions conform to the environment and capabilities. R1 correctly stays in the kitchen (as it cannot navigate) and passes objects to R2. 'Glass' is a reasonable synonym for Cup/Mug.",
+    "SC_reason": "The action order is logical and respects prerequisites, but there are missing state changes such as actually preparing snacks or pouring drinks into the glass.",
+    "CQ_reason": "The robots demonstrate good capability-aware collaboration, with R2 moving to the kitchen to receive items from the non-navigating R1. However, the division of roles is incomplete since snacks are ignored."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals validly because the actions intended to achieve the snacks and drinks goals are physically impossible for R1.",
+    "GF_reason": "R1 is assigned navigation tasks ('Go to the snacks', 'Put the snacks on the coffee table') despite lacking the can_navigate capability. Additionally, 'snacks' and 'drinks' are underspecified, and 'fireplace' is hallucinated.",
+    "SC_reason": "The plan is hard to execute due to R1 moving between rooms without the capability to do so, violating fundamental prerequisites.",
+    "CQ_reason": "Necessary collaboration does not take place at all. Instead of R2 assisting the non-navigating R1, R1 is assigned impossible moving tasks."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals validly because R1's actions to get snacks and drinks are impossible to execute.",
+    "GF_reason": "R1 is instructed to 'Go to the snack' and 'Go to the table' despite lacking the can_navigate capability. 'snack', 'drink', and 'light switch' are underspecified or ungrounded.",
+    "SC_reason": "The sequence relies entirely on R1 moving around the house, which violates physical prerequisites and makes the plan unexecutable.",
+    "CQ_reason": "There is no collaboration. R1 is forced to perform navigation tasks it cannot do, while R2 only interacts with the TV and lights."
+   }
+  }
+ }
+}

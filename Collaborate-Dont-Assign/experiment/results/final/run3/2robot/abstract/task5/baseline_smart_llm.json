@@ -1,0 +1,213 @@
+{
+  "method": "smart_llm",
+  "task_n": "task5_abstract",
+  "raw_result": {
+    "task_n": "task5_abstract",
+    "method": "smart_llm",
+    "task_text": "I am watching a movie in 10 minutes. The TV is off. Make the living room cozy and dim, and have some snacks and drinks ready.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task5_abstract_n2_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task5_abstract_12-25-2026-02-10-39-053947",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 27.077338457107544,
+      "prompt_tokens": 16617,
+      "completion_tokens": 1483,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.6167819499969482,
+      "convert_prompt_tokens": 1117,
+      "convert_completion_tokens": 237,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am watching a movie in 10 minutes. The TV is off. Make the living room cozy and dim, and have some snacks and drinks ready.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Tomato (in Fridge)', 'DishSponge (in SinkBasin)', 'Lettuce (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}]",
+    "decomposed_plan_py": "To make the living room cozy and dim, and have some snacks and drinks ready, we can decompose the task into several subtasks. Here's how we can approach it:\n\n### GENERAL TASK DECOMPOSITION\n\n**SubTask 1:** Prepare Snacks and Drinks  \n(Skills Required: GoToObject, PickupObject, PutObject)\n\n**SubTask 2:** Set Up Living Room Ambiance  \n(Skills Required: GoToObject, SwitchOn, SwitchOff)\n\n### CODE\n\n#### SubTask 1: Prepare Snacks and Drinks\n\nRobot1 (in the kitchen) will handle this task.\n\n```python\ndef prepare_snacks_and_drinks():\n    # 1: Go to the Snacks.\n    GoToObject('Snacks')\n    # 2: Pick up the Snacks.\n    PickupObject('Snacks')\n    # 3: Go to the Drinks.\n    GoToObject('Drinks')\n    # 4: Pick up the Drinks.\n    PickupObject('Drinks')\n    # 5: Go to the LivingRoom.\n    GoToObject('LivingRoom')\n    # 6: Put Snacks and Drinks on the CoffeeTable.\n    PutObject('Snacks', 'CoffeeTable')\n    PutObject('Drinks', 'CoffeeTable')\n\n# Execute SubTask 1\nprepare_snacks_and_drinks()\n```\n\n#### SubTask 2: Set Up Living Room Ambiance\n\nRobot2 (in the living room) will handle this task.\n\n```python\ndef setup_living_room_ambiance():\n    # 1: Go to the TV.\n    GoToObject('TV')\n    # 2: Switch on the TV.\n    SwitchOn('TV')\n    # 3: Go to the Lights.\n    GoToObject('Lights')\n    # 4: Dim the Lights.\n    SwitchOff('Lights')\n    # 5: Go to the Fireplace.\n    GoToObject('Fireplace')\n    # 6: Switch on the Fireplace.\n    SwitchOn('Fireplace')\n\n# Execute SubTask 2\nsetup_living_room_ambiance()\n```\n\n### EXECUTION\n\n- **Parallel Execution:** Since Robot1 and Robot2 can work independently, execute both tasks in parallel.\n\n```python\n# Create threads for parallel execution\ntask1_thread = threading.Thread(target=prepare_snacks_and_drinks)\ntask2_thread = threading.Thread(target=setup_living_room_ambiance)\n\n# Start the threads\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to complete\ntask1_thread.join()\ntask2_thread.join()\n\n# Task to make the living room cozy and dim, and have some snacks and drinks ready is done.\n```\n\nThis setup ensures the living room is cozy and ready for the movie in 10 minutes.",
+    "allocated_plan_py": "### Solution\n\nGiven the constraints and capabilities of the robots, we can allocate tasks as follows:\n\n#### SubTask 1: Prepare Snacks and Drinks\n- **Assigned to:** Robot1 (in the kitchen)\n- **Reasoning:** Robot1 is fixed in the kitchen and has the skills to handle objects within its reach. It can prepare snacks and drinks using visible items on the counter.\n\n#### SubTask 2: Set Up Living Room Ambiance\n- **Assigned to:** Robot2 (in the living room)\n- **Reasoning:** Robot2 is mobile and located in the living room. It can move around to set up ambiance by switching on/off devices like TV, lights, and fireplace.\n\n### Execution Plan\n\nSince both subtasks are independent, they can be performed in parallel:\n\n```python\nimport threading\n\ndef prepare_snacks_and_drinks():\n    # Assume Snacks and Drinks are visible on countertops.\n    GoToObject('Snacks')\n    PickupObject('Snacks')\n    GoToObject('Drinks')\n    PickupObject('Drinks')\n    PutObject('Snacks', 'CoffeeTable')\n    PutObject('Drinks', 'CoffeeTable')\n\ndef setup_living_room_ambiance():\n    GoToObject('TV')\n    SwitchOn('TV')\n    GoToObject('Lights') \n    SwitchOff('Lights')  # Assuming dimming means switching off some lights\n    GoToObject('Fireplace')\n    SwitchOn('Fireplace')\n\n# Create threads for parallel execution\ntask1_thread = threading.Thread(target=prepare_snacks_and_drinks)\ntask2_thread = threading.Thread(target=setup_living_room_ambiance)\n\n# Start threads\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for completion\ntask1_thread.join()\ntask2_thread.join()\n\nprint(\"Living room is cozy with snacks and drinks ready.\")\n```\n\n### Observations:\n- **Robot Skills & Capabilities:** Both robots have necessary skills for their assigned tasks.\n- **Parallel Execution:** Tasks are independent; hence, parallel execution optimizes time.\n- **Hidden Objects Consideration:** Ensure only visible objects are used by robot1 since it cannot access hidden objects.\n\nThis allocation ensures efficient task completion within constraints.",
+    "code_plan_py": "To make the living room cozy and dim, and have some snacks and drinks ready, here's how we can allocate tasks to the robots based on their skills and positions:\n\n### Task Allocation\n\n#### SubTask 1: Prepare Snacks and Drinks\n- **Assigned to:** Robot1 (in the kitchen)\n- **Reasoning:** Robot1 is fixed in the kitchen and has the necessary skills to handle visible objects. It can prepare snacks and drinks using items on the counter.\n\n#### SubTask 2: Set Up Living Room Ambiance\n- **Assigned to:** Robot2 (in the living room)\n- **Reasoning:** Robot2 is mobile and located in the living room. It can move around to set up ambiance by switching on/off devices like TV, lights, and fireplace.\n\n### Execution Plan\n\nSince both subtasks are independent, they can be performed in parallel:\n\n```python\nimport threading\n\ndef prepare_snacks_and_drinks():\n    # Assume Snacks and Drinks are visible on countertops.\n    GoToObject('Snacks')\n    PickupObject('Snacks')\n    GoToObject('Drinks')\n    PickupObject('Drinks')\n    PutObject('Snacks', 'CoffeeTable')\n    PutObject('Drinks', 'CoffeeTable')\n\ndef setup_living_room_ambiance():\n    GoToObject('TV')\n    SwitchOn('TV')\n    GoToObject('Lights') \n    SwitchOff('Lights')  # Assuming dimming means switching off some lights\n    GoToObject('Fireplace')\n    SwitchOn('Fireplace')\n\n# Create threads for parallel execution\ntask1_thread = threading.Thread(target=prepare_snacks_and_drinks)\ntask2_thread = threading.Thread(target=setup_living_room_ambiance)\n\n# Start threads\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for completion\ntask1_thread.join()\ntask2_thread.join()\n\nprint(\"Living room is cozy with snacks and drinks ready.\")\n```\n\n### Observations:\n- **Robot Skills & Capabilities:** Both robots have necessary skills for their assigned tasks.\n- **Parallel Execution:** Tasks are independent; hence, parallel execution optimizes time.\n- **Hidden Objects Consideration:** Ensure only visible objects are used by robot1 since it cannot access hidden objects.\n\nThis allocation ensures efficient task completion within constraints.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the snacks.\n- R2: Go to the TV.\n\n[t=1]\n- R1: Pick up the snacks.\n- R2: Switch on the TV.\n\n[t=2]\n- R1: Go to the drinks.\n- R2: Go to the lights.\n\n[t=3]\n- R1: Pick up the drinks.\n- R2: Switch off the lights.\n\n[t=4]\n- R1: Put the snacks on the coffee table.\n- R2: Go to the fireplace.\n\n[t=5]\n- R1: Put the drinks on the coffee table.\n- R2: Switch on the fireplace.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the snacks.",
+        "source": "GoToObject('Snacks')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the snacks.",
+        "source": "PickupObject('Snacks')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the drinks.",
+        "source": "GoToObject('Drinks')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the drinks.",
+        "source": "PickupObject('Drinks')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the snacks on the coffee table.",
+        "source": "PutObject('Snacks', 'CoffeeTable')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the drinks on the coffee table.",
+        "source": "PutObject('Drinks', 'CoffeeTable')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the TV.",
+        "source": "GoToObject('TV')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the TV.",
+        "source": "SwitchOn('TV')"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the lights.",
+        "source": "GoToObject('Lights')"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch off the lights.",
+        "source": "SwitchOff('Lights')"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the fireplace.",
+        "source": "GoToObject('Fireplace')"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the fireplace.",
+        "source": "SwitchOn('Fireplace')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "prepare_snacks_and_drinks": [
+          "robot1"
+        ],
+        "setup_living_room_ambiance": [
+          "robot2"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot1",
+        "4": "robot1",
+        "5": "robot1",
+        "6": "robot1",
+        "7": "robot2",
+        "8": "robot2",
+        "9": "robot2",
+        "10": "robot2",
+        "11": "robot2",
+        "12": "robot2"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Snacks')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 2,
+          "raw": "PickupObject('Snacks')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('Drinks')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 4,
+          "raw": "PickupObject('Drinks')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 5,
+          "raw": "PutObject('Snacks', 'CoffeeTable')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 6,
+          "raw": "PutObject('Drinks', 'CoffeeTable')",
+          "func": "prepare_snacks_and_drinks"
+        },
+        {
+          "id": 7,
+          "raw": "GoToObject('TV')",
+          "func": "setup_living_room_ambiance"
+        },
+        {
+          "id": 8,
+          "raw": "SwitchOn('TV')",
+          "func": "setup_living_room_ambiance"
+        },
+        {
+          "id": 9,
+          "raw": "GoToObject('Lights')",
+          "func": "setup_living_room_ambiance"
+        },
+        {
+          "id": 10,
+          "raw": "SwitchOff('Lights')",
+          "func": "setup_living_room_ambiance"
+        },
+        {
+          "id": 11,
+          "raw": "GoToObject('Fireplace')",
+          "func": "setup_living_room_ambiance"
+        },
+        {
+          "id": 12,
+          "raw": "SwitchOn('Fireplace')",
+          "func": "setup_living_room_ambiance"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"prepare_snacks_and_drinks\": [\"robot1\"], \"setup_living_room_ambiance\": [\"robot2\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot1\", \"4\": \"robot1\", \"5\": \"robot1\", \"6\": \"robot1\", \"7\": \"robot2\", \"8\": \"robot2\", \"9\": \"robot2\", \"10\": \"robot2\", \"11\": \"robot2\", \"12\": \"robot2\"}, \"sentences\": {\"1\": \"Go to the snacks.\", \"2\": \"Pick up the snacks.\", \"3\": \"Go to the drinks.\", \"4\": \"Pick up the drinks.\", \"5\": \"Put the snacks on the coffee table.\", \"6\": \"Put the drinks on the coffee table.\", \"7\": \"Go to the TV.\", \"8\": \"Switch on the TV.\", \"9\": \"Go to the lights.\", \"10\": \"Switch off the lights.\", \"11\": \"Go to the fireplace.\", \"12\": \"Switch on the fireplace.\"}}"
+      ],
+      "n_actions": 12,
+      "n_steps": 12
+    }
+  },
+  "llm_judge": null
+}
