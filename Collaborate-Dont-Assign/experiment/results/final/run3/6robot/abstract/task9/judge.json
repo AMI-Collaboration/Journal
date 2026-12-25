@@ -1,0 +1,63 @@
+{
+ "abstract|9|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan misses the 5-minute deadline, extending to [t=7] (8 minutes). While it attempts to address the goals, many actions are underspecified (e.g., 'putting away any visible clutter'), and the primary goal of bringing a warm drink is chaotic and unresolved within the time limit.",
+    "GF_reason": "The plan includes several ungrounded objects that do not exist in the environment, such as 'kettle', 'microwave', and 'tea bag'. Additionally, R4 attempts to use a 'kitchen faucet', which is not listed as an object in the kitchen.",
+    "SC_reason": "The action order is completely jumbled with severe state inconsistencies. At [t=1], R1, R2, and R4 all attempt to retrieve or fill the mug simultaneously. At [t=3], R1, R3, and R6 all attempt to prepare a drink at the same time, making the sequence impossible to execute.",
+    "CQ_reason": "There is a complete lack of role division and severe duplication of effort. R1, R2, R3, R4, and R6 all attempt to prepare or bring a warm drink, leading to conflicting actions rather than complementary collaboration."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan takes 16 minutes (up to [t=15]), completely missing the 5-minute deadline. It fails to properly tidy the house or prepare a warm drink, only managing to pick up a cup and place it on a table.",
+    "GF_reason": "The plan relies on ungrounded objects like 'curtains' and 'kettle'. Furthermore, it plans physically infeasible actions by having robots in different rooms (e.g., R3 in the living room, R4 in the bathroom) execute local actions 'together with' each other instantly.",
+    "SC_reason": "While the actions are strictly sequential, the temporal dependencies and state changes are nonsensical, as multiple robots are forced to synchronize on single-robot tasks across different rooms.",
+    "CQ_reason": "Collaboration is incorrectly expressed by appending '(together with...)' to every action, forcing robots in different rooms to act jointly on local objects, which is physically infeasible and highly inefficient."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan reflects some goals, such as dimming the lights, but fails to achieve the main goal of bringing a warm drink to the bedroom (the mug is left on the kitchen table). It also misses the 5-minute deadline, ending at [t=5] (6 minutes).",
+    "GF_reason": "The plan includes physically infeasible actions, such as R4 picking up a 'faucet' (a fixed object). It also uses ungrounded objects like 'kettle' and relies heavily on underspecified actions like 'Pick up the item'.",
+    "SC_reason": "The action order fails to connect state changes to the final goal. R1 prepares the mug in the kitchen at [t=4] but simply puts it on the table at [t=5], never transferring it to the bedroom.",
+    "CQ_reason": "No collaboration takes place at all. The robots act entirely independently, and there is no attempt to complement each other's capabilities or hand over items to achieve the shared goal."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the main goals (dimming lights, tidying, bringing a drink) and completes the setup within the 5-minute deadline (by [t=3]). However, the drink preparation relies on an ungrounded object.",
+    "GF_reason": "There are major errors in environment information. The plan relies on an ungrounded object ('tea'). Additionally, R3 puts a pillow on a 'desk' in the living room, but no desk exists there.",
+    "SC_reason": "The overall action order is reasonable, but there are disconnected state changes. R1 fills the mug in the sink at [t=1], but this mug is never used; instead, R4 brings the ungrounded 'tea' to the bedroom.",
+    "CQ_reason": "Explicit collaboration occurs when R2 asks R4 to bring the tea to the bedroom at [t=2], showing role division. However, the collaboration is based on an ungrounded object, reducing its effectiveness."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects the main goals and finishes within the 5-minute deadline (at [t=4]). However, it includes several underspecified actions (e.g., 'tidy up sink area', 'clear of clutter') and verification-only steps.",
+    "GF_reason": "The plan uses ungrounded objects like 'kettle' and 'curtains'. It also contains a major physical impossibility: R3 moves to the bedroom at [t=1] but then picks up a mug from the kitchen counter at [t=2].",
+    "SC_reason": "There are major location inconsistencies that disrupt the sequence. R3 moves to the bedroom at [t=1], interacts with a mug in the kitchen at [t=2], and ensures living room lights are dimmed at [t=4].",
+    "CQ_reason": "The plan attempts a hand-over (R2 places the mug on the counter for R3 to pick up at [t=2]), but this collaboration fails due to R3 being in the wrong room, making the joint work impossible to execute."
+   }
+  }
+ }
+}
