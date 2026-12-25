@@ -1,0 +1,63 @@
+{
+ "abstract|1|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "The plan successfully gathers food (bread and tomato) and moves them to the living room, but it completely fails to gather any work items, missing a main goal of the task.",
+    "GF_reason": "The objects (bread, tomato) exist in the kitchen. R1 correctly operates within the kitchen as it cannot navigate, and R2 handles the navigation. The use of 'counter' is a minor ungrounded location since it is not explicitly listed in the environment, but overall feasibility is high.",
+    "SC_reason": "The sequence of actions is logical and consistent, with R1 picking up and putting down the items, followed by R2 picking them up and transporting them.",
+    "CQ_reason": "Collaboration occurs as R2 takes over the transportation task for R1, who cannot navigate. However, R1 picking up and putting down the items before R2 picks them up is slightly inefficient."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan gathers food items but completely ignores the goal of gathering work items.",
+    "GF_reason": "The plan includes underspecified actions ('quick snack') and ungrounded objects ('bag'). Furthermore, it is physically infeasible as R1 interacts with the bag in the kitchen while R2 interacts with the same bag in the living room simultaneously at t=4 and t=5.",
+    "SC_reason": "The temporal dependencies and state changes are completely broken, with both robots manipulating the same object in different rooms at the exact same time.",
+    "CQ_reason": "The collaborative actions contradict each other due to the spatial impossibility of their simultaneous interactions with the same object, making the shared goal impossible to achieve."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan gathers food items, but the work items (keys) are placed in a bag and never transported to the living room. Additionally, the plan takes 13 minutes, exceeding the 10-minute deadline.",
+    "GF_reason": "The plan relies on ungrounded objects ('container' and 'bag') which do not exist in the environment, making the actions involving them unexecutable.",
+    "SC_reason": "The action order is generally sequential and logical for each robot, but the state change for the keys is incomplete as they are left behind in the bag.",
+    "CQ_reason": "The robots work completely sequentially without any parallel execution. R2 waits for 6 minutes before starting its tasks, making the collaboration highly inefficient."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan attempts to gather food and work items, but 'work items' is an underspecified action, meaning the goal is not actually achieved. The plan also takes 12 minutes, missing the 10-minute deadline.",
+    "GF_reason": "The plan uses an ungrounded object ('container') and an underspecified target ('work items'), making these actions unexecutable.",
+    "SC_reason": "The sequence has state inconsistencies, such as R1 picking up both the bread and the apple but then putting 'the object' (singular) into the container, leaving the state of the other item ambiguous.",
+    "CQ_reason": "There is a lack of parallel execution; R2 waits from t=1 to t=5 instead of gathering work items concurrently with R1's food gathering, reducing efficiency."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan only successfully moves an apple to the living room. The bread is left in the kitchen, and the work items are completely ignored, failing to reflect most of the task's goals.",
+    "GF_reason": "The plan relies on an ungrounded object ('bag') from the living room table, making the actions involving it unexecutable.",
+    "SC_reason": "The sequence of actions is mostly consistent for the actions that are planned, with logical prerequisites for picking up and placing items.",
+    "CQ_reason": "Collaboration is highly ineffective; R1 prepares the bread but R2 never transports it, and R2 spends the last several minutes simply waiting."
+   }
+  }
+ }
+}
