@@ -1,0 +1,197 @@
+{
+  "method": "smart_llm",
+  "task_n": "task9_abstract",
+  "raw_result": {
+    "task_n": "task9_abstract",
+    "method": "smart_llm",
+    "task_text": "I am going to read and then go to bed. Set everything up within 5 minutes. The house should be quiet and tidy. Dim the lights, put things away, get the bedroom ready, and bring me something warm to drink.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task9_abstract_n2_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task9_abstract_12-25-2026-02-19-45-765310",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 25.941099643707275,
+      "prompt_tokens": 16777,
+      "completion_tokens": 1824,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.5288727283477783,
+      "convert_prompt_tokens": 1310,
+      "convert_completion_tokens": 169,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am going to read and then go to bed. Set everything up within 5 minutes. The house should be quiet and tidy. Dim the lights, put things away, get the bedroom ready, and bring me something warm to drink.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Lettuce (in Fridge)', 'DishSponge (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "To accomplish the task of setting up the house for reading and going to bed, we can break it down into several subtasks. Each robot will handle different parts of the task based on their location.\n\n### Task Decomposition\n\n**Robot 1 (Kitchen):**\n1. Tidy up the kitchen.\n   - Put away visible items.\n   - Clean the countertop.\n2. Prepare something warm to drink.\n   - Heat water or milk.\n   - Pour into a cup.\n\n**Robot 2 (Bedroom):**\n1. Dim the lights.\n2. Tidy up the bedroom.\n   - Arrange items neatly.\n3. Get the bed ready.\n\n### Code Implementation\n\n```python\ndef tidy_kitchen():\n    # Put away items on the countertop.\n    GoToObject('CounterTop')\n    PickupObject('DishSponge')\n    CleanObject('CounterTop')\n    \n    # Put away other visible items if necessary.\n\ndef prepare_warm_drink():\n    # Heat water or milk.\n    GoToObject('Kettle')\n    SwitchOn('Kettle')\n    time.sleep(2)  # Simulate heating time\n    SwitchOff('Kettle')\n    \n    # Pour into a cup.\n    GoToObject('Cup')\n    PickupObject('Cup')\n    PutObject('Cup', 'CounterTop')\n\ndef dim_lights():\n    # Dim the lights in the bedroom.\n    GoToObject('LightSwitch')\n    SwitchOff('LightSwitch')\n\ndef tidy_bedroom():\n    # Arrange items in the bedroom.\n    GoToObject('Bed')\n    # Simulate tidying the bed.\n    GoToObject('Desk')\n    # Simulate arranging items on the desk.\n\ndef setup_bedroom():\n    # Prepare the bed for sleeping.\n    GoToObject('Bed')\n    # Simulate making the bed.\n\n# Parallelize tasks for efficiency\nkitchen_thread = threading.Thread(target=tidy_kitchen)\ndrink_thread = threading.Thread(target=prepare_warm_drink)\nlights_thread = threading.Thread(target=dim_lights)\nbedroom_thread = threading.Thread(target=tidy_bedroom)\n\n# Start tasks\nkitchen_thread.start()\ndrink_thread.start()\nlights_thread.start()\nbedroom_thread.start()\n\n# Wait for tasks to complete\nkitchen_thread.join()\ndrink_thread.join()\nlights_thread.join()\nbedroom_thread.join()\n\n# Final setup for the bedroom\nsetup_bedroom()\n\n# Task is done\n```\n\n### Explanation\n- **Parallelization:** Tasks are parallelized where possible to ensure completion within 5 minutes.\n- **Tidying:** Both kitchen and bedroom are tidied to create a neat environment.\n- **Lighting:** The lights are dimmed to create a relaxing atmosphere.\n- **Warm Drink:** A warm drink is prepared for comfort.\n\nThis setup ensures the house is quiet, tidy, and ready for a peaceful night.",
+    "allocated_plan_py": "To allocate the tasks effectively, we need to consider the skills and capabilities of each robot and their room constraints. Here's how we can break it down:\n\n### Task Decomposition\n\n**Robot 1 (Kitchen):**\n1. **Tidy up the kitchen:**\n   - Put away visible items.\n   - Clean the countertop.\n2. **Prepare something warm to drink:**\n   - Heat water or milk.\n   - Pour into a cup.\n\n**Robot 2 (Bedroom):**\n1. **Dim the lights.**\n2. **Tidy up the bedroom:**\n   - Arrange items neatly.\n3. **Get the bed ready for sleeping.**\n\n### Task Allocation\n\n- **Robot 1** is stationary in the kitchen and has all necessary skills for tidying up and preparing a drink.\n- **Robot 2** is mobile in the bedroom, able to dim lights, tidy, and prepare the bed.\n\n### Code Implementation\n\n```python\nimport threading\nimport time\n\n# Robot 1 Tasks\ndef tidy_kitchen():\n    # Put away items on the countertop\n    GoToObject('CounterTop')\n    CleanObject('CounterTop')\n\ndef prepare_warm_drink():\n    # Heat water or milk and pour into a cup\n    GoToObject('Kettle')\n    SwitchOn('Kettle')\n    time.sleep(2)  # Simulate heating time\n    SwitchOff('Kettle')\n    \n    GoToObject('Cup')\n    PourObject('Kettle', 'Cup')\n\n# Robot 2 Tasks\ndef dim_lights():\n    # Dim lights in bedroom\n    GoToObject('LightSwitch')\n    SwitchOff('LightSwitch')\n\ndef tidy_bedroom():\n    # Tidy up items in bedroom\n    GoToObject('Bed')\n    \ndef setup_bedroom():\n    # Prepare bed for sleeping\n    GoToObject('Bed')\n\n# Execute tasks in parallel where possible\nkitchen_thread = threading.Thread(target=tidy_kitchen)\ndrink_thread = threading.Thread(target=prepare_warm_drink)\nlights_thread = threading.Thread(target=dim_lights)\nbedroom_thread = threading.Thread(target=tidy_bedroom)\n\n# Start kitchen tasks (parallel execution)\nkitchen_thread.start()\ndrink_thread.start()\n\n# Start bedroom tasks (sequential execution)\nlights_thread.start()\nlights_thread.join()  # Ensure lights are dimmed before tidying up\n\nbedroom_thread.start()\nbedroom_thread.join()  # Ensure tidying is done before setting up bed\n\nsetup_bedroom()\n\n# Wait for all threads to complete their tasks\nkitchen_thread.join()\ndrink_thread.join()\n\nprint(\"House setup completed.\")\n```\n\n### Explanation\n\n- **Parallel Execution:** Kitchen tasks are executed in parallel since they don't depend on each other.\n- **Sequential Execution:** Bedroom tasks follow a sequence—dim lights first, then tidy, followed by setting up the bed—to ensure proper order of operations.\n- Each robot performs only within its designated room according to its capabilities.\n\nThis allocation ensures efficiency while respecting each robot's limitations and room constraints.",
+    "code_plan_py": "To allocate the tasks effectively, we need to consider the skills and capabilities of each robot and their room constraints. Here's how we can break it down:\n\n### Task Decomposition\n\n**Robot 1 (Kitchen):**\n1. **Tidy up the kitchen:**\n   - Put away visible items.\n   - Clean the countertop.\n2. **Prepare something warm to drink:**\n   - Heat water or milk.\n   - Pour into a cup.\n\n**Robot 2 (Bedroom):**\n1. **Dim the lights.**\n2. **Tidy up the bedroom:**\n   - Arrange items neatly.\n3. **Get the bed ready for sleeping.**\n\n### Task Allocation\n\n- **Robot 1** is stationary in the kitchen and has all necessary skills for tidying up and preparing a drink.\n- **Robot 2** is mobile in the bedroom, able to dim lights, tidy, and prepare the bed.\n\n### Code Implementation\n\n```python\nimport threading\nimport time\n\n# Robot 1 Tasks\ndef tidy_kitchen():\n    # Put away items on the countertop\n    GoToObject('CounterTop')\n    CleanObject('CounterTop')\n\ndef prepare_warm_drink():\n    # Heat water or milk and pour into a cup\n    GoToObject('Kettle')\n    SwitchOn('Kettle')\n    time.sleep(2)  # Simulate heating time\n    SwitchOff('Kettle')\n    \n    GoToObject('Cup')\n    PourObject('Kettle', 'Cup')\n\n# Robot 2 Tasks\ndef dim_lights():\n    # Dim lights in bedroom\n    GoToObject('LightSwitch')\n    SwitchOff('LightSwitch')\n\ndef tidy_bedroom():\n    # Tidy up items in bedroom\n    GoToObject('Bed')\n    \ndef setup_bedroom():\n    # Prepare bed for sleeping\n    GoToObject('Bed')\n\n# Execute tasks in parallel where possible\nkitchen_thread = threading.Thread(target=tidy_kitchen)\ndrink_thread = threading.Thread(target=prepare_warm_drink)\nlights_thread = threading.Thread(target=dim_lights)\nbedroom_thread = threading.Thread(target=tidy_bedroom)\n\n# Start kitchen tasks (parallel execution)\nkitchen_thread.start()\ndrink_thread.start()\n\n# Start bedroom tasks (sequential execution)\nlights_thread.start()\nlights_thread.join()  # Ensure lights are dimmed before tidying up\n\nbedroom_thread.start()\nbedroom_thread.join()  # Ensure tidying is done before setting up bed\n\nsetup_bedroom()\n\n# Wait for all threads to complete their tasks\nkitchen_thread.join()\ndrink_thread.join()\n\nprint(\"House setup completed.\")\n```\n\n### Explanation\n\n- **Parallel Execution:** Kitchen tasks are executed in parallel since they don't depend on each other.\n- **Sequential Execution:** Bedroom tasks follow a sequence—dim lights first, then tidy, followed by setting up the bed—to ensure proper order of operations.\n- Each robot performs only within its designated room according to its capabilities.\n\nThis allocation ensures efficiency while respecting each robot's limitations and room constraints.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the countertop.\n- R2: Go to the light switch.\n\n[t=1]\n- R1: Clean the countertop.\n- R2: Switch off the light switch.\n\n[t=2]\n- R1: Go to the kettle.\n- R2: Go to the bed.\n\n[t=3]\n- R1: Switch on the kettle.\n- R2: Go to the bed.\n\n[t=4]\n- R1: Switch off the kettle.\n\n[t=5]\n- R1: Go to the cup.\n\n[t=6]\n- R1: Pour from the kettle into the cup.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the countertop.",
+        "source": "GoToObject('CounterTop')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Clean the countertop.",
+        "source": "CleanObject('CounterTop')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the kettle.",
+        "source": "GoToObject('Kettle')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch on the kettle.",
+        "source": "SwitchOn('Kettle')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch off the kettle.",
+        "source": "SwitchOff('Kettle')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the cup.",
+        "source": "GoToObject('Cup')"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pour from the kettle into the cup.",
+        "source": "PourObject('Kettle', 'Cup')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the light switch.",
+        "source": "GoToObject('LightSwitch')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch off the light switch.",
+        "source": "SwitchOff('LightSwitch')"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "GoToObject('Bed')"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "GoToObject('Bed')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "tidy_kitchen": [
+          "robot1"
+        ],
+        "prepare_warm_drink": [
+          "robot1"
+        ],
+        "dim_lights": [
+          "robot2"
+        ],
+        "tidy_bedroom": [
+          "robot2"
+        ],
+        "setup_bedroom": [
+          "robot2"
+        ]
+      },
+      "team_action_robots": {},
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('CounterTop')",
+          "func": "tidy_kitchen"
+        },
+        {
+          "id": 2,
+          "raw": "CleanObject('CounterTop')",
+          "func": "tidy_kitchen"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('Kettle')",
+          "func": "prepare_warm_drink"
+        },
+        {
+          "id": 4,
+          "raw": "SwitchOn('Kettle')",
+          "func": "prepare_warm_drink"
+        },
+        {
+          "id": 5,
+          "raw": "SwitchOff('Kettle')",
+          "func": "prepare_warm_drink"
+        },
+        {
+          "id": 6,
+          "raw": "GoToObject('Cup')",
+          "func": "prepare_warm_drink"
+        },
+        {
+          "id": 7,
+          "raw": "PourObject('Kettle', 'Cup')",
+          "func": "prepare_warm_drink"
+        },
+        {
+          "id": 8,
+          "raw": "GoToObject('LightSwitch')",
+          "func": "dim_lights"
+        },
+        {
+          "id": 9,
+          "raw": "SwitchOff('LightSwitch')",
+          "func": "dim_lights"
+        },
+        {
+          "id": 10,
+          "raw": "GoToObject('Bed')",
+          "func": "tidy_bedroom"
+        },
+        {
+          "id": 11,
+          "raw": "GoToObject('Bed')",
+          "func": "setup_bedroom"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"tidy_kitchen\": [\"robot1\"], \"prepare_warm_drink\": [\"robot1\"], \"dim_lights\": [\"robot2\"], \"tidy_bedroom\": [\"robot2\"], \"setup_bedroom\": [\"robot2\"]}, \"action_robots\": {}, \"sentences\": {\"1\": \"Go to the countertop.\", \"2\": \"Clean the countertop.\", \"3\": \"Go to the kettle.\", \"4\": \"Switch on the kettle.\", \"5\": \"Switch off the kettle.\", \"6\": \"Go to the cup.\", \"7\": \"Pour from the kettle into the cup.\", \"8\": \"Go to the light switch.\", \"9\": \"Switch off the light switch.\", \"10\": \"Go to the bed.\", \"11\": \"Go to the bed.\"}}"
+      ],
+      "n_actions": 11,
+      "n_steps": 11
+    }
+  },
+  "llm_judge": null
+}

@@ -1,0 +1,63 @@
+{
+ "abstract|9|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan exceeds the 5-minute deadline (ends at t=5, taking 6 minutes) and fails to properly achieve the drink preparation goal due to ungrounded and underspecified actions.",
+    "GF_reason": "R1 attempts to use a 'faucet' and 'cloth', which are not present in the kitchen (FP10). R2's actions 'Tidy up any visible clutter' and 'Prepare a warm drink' are underspecified.",
+    "SC_reason": "R1 fills the mug with warm water, but later R2 also attempts to 'Prepare a warm drink', showing a lack of state tracking and conflicting actions.",
+    "CQ_reason": "Collaboration is poor; both robots attempt to prepare the drink independently, leading to duplicated roles, and R2's trip to the kitchen ignores R1's prior preparation."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to bring the drink to the bedroom, missing a main goal, and exceeds the 5-minute deadline (ends at t=6, taking 7 minutes).",
+    "GF_reason": "R1 interacts with a 'kettle', which does not exist in the kitchen (FP10).",
+    "SC_reason": "R2 repeats 'Go to the bed' at t=2 and t=3. The drink is prepared but never transported to the bedroom, leaving the state incomplete.",
+    "CQ_reason": "There is no collaboration. R1 cannot navigate, so R2 must fetch the drink, but R2 never leaves the bedroom, making the shared goal impossible to achieve."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to bring the drink to the bedroom, missing a main goal, and exceeds the 5-minute deadline (ends at t=5, taking 6 minutes).",
+    "GF_reason": "R1 attempts to 'Put the warm drink in the mug', but 'warm drink' is not a valid object in the environment.",
+    "SC_reason": "R2 goes to the bed at t=1 and then switches off the light at t=2, which is out of order. R1 switches on the stove but never turns it off.",
+    "CQ_reason": "No collaboration occurs. R1 cannot navigate, so R2 needs to transport the drink, but R2 stays in the bedroom."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan exceeds the 5-minute deadline (ends at t=6, taking 7 minutes) and relies on underspecified actions to achieve the drink preparation.",
+    "GF_reason": "R1's action 'Make the warm drink' is underspecified. Both robots interact with a 'warm drink', which is not a valid object in the environment.",
+    "SC_reason": "The sequence is mostly logical, but at t=4 R2 picks up the drink, and then at t=5 R1 asks R2 to bring it, which is slightly out of order.",
+    "CQ_reason": "R2 correctly moves to the kitchen to fetch the drink since R1 cannot navigate, showing some role division, but the collaboration relies on ungrounded objects and awkward interaction timing."
+   },
+   "baseline_central": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully prepares the drink, dims the lights, and brings the drink to the bedroom within the 5-minute deadline (main tasks finish at t=4). However, the tidying goal is underspecified.",
+    "GF_reason": "Most actions are grounded (using the SinkBasin and Mug in the kitchen, and DeskLamp in the bedroom). However, R2's action 'organizing items on the dresser' is underspecified, and 'Ensure the bedroom is quiet' is a verification-only step.",
+    "SC_reason": "The action order is logical and temporal dependencies are respected. R1 prepares the mug, and R2 fetches it. The only issue is the verification-only step at the end which does not change the state.",
+    "CQ_reason": "Good capability-aware assignment. R1 prepares the drink in the kitchen, and R2 (who can navigate) fetches it and brings it to the bedroom, complementing R1's inability to navigate."
+   }
+  }
+ }
+}
