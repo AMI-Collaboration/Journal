@@ -1,0 +1,204 @@
+{
+  "method": "lamma_p",
+  "task_n": "task10_abstract",
+  "raw_result": {
+    "task_n": "task10_abstract",
+    "method": "lamma_p",
+    "task_text": "I am starting to work from home in 10 minutes. Set up my workspace so I am ready to focus. Clear the desk, make sure the lighting is good, bring me something to drink, and make sure I will not be disturbed.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task10_abstract_n2_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/I_am_starting_to_work_from_home_in_10_minutes._Set_up_my_workspace_so_I_am_ready_to_focus._Clear_the_desk,_make_sure_the_lighting_is_good,_bring_me_something_to_drink,_and_make_sure_I_will_not_be_disturbed._plans_12-25-2026-02-23-37",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 86.91546869277954,
+      "prompt_tokens": 37655,
+      "completion_tokens": 4373,
+      "llm_calls": 13,
+      "llm_calls_with_images": 7,
+      "convert_wall_time_sec": 1.6541361808776855,
+      "convert_prompt_tokens": 338,
+      "convert_completion_tokens": 139,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am starting to work from home in 10 minutes. Set up my workspace so I am ready to focus. Clear the desk, make sure the lighting is good, bring me something to drink, and make sure I will not be disturbed.\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pan (in Cabinet)', 'Apple (in Fridge)', 'Egg (in SinkBasin)', 'Knife (in SinkBasin)', 'Tomato (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To set up your workspace for working from home, we can break down the task into subtasks that can be addressed by the two robots. Here's a decomposition based on the images and capabilities of each robot:\n\n### Subtask 1: Clear the Desk (Robot2 - Bedroom)\n1. **GoToObject**: Move to each object on the desk.\n2. **PickupObject**: Pick up each object.\n3. **PutObject**: Place objects in appropriate storage locations (e.g., bookshelf, drawer).\n\n### Subtask 2: Ensure Good Lighting (Robot2 - Bedroom)\n1. **GoToObject**: Move to the lamp.\n2. **SwitchOn**: Turn on the lamp to ensure good lighting.\n\n### Subtask 3: Bring Something to Drink (Robot1 - Kitchen)\n1. **GoToObject**: Move to the coffee maker or fridge.\n2. **PickupObject**: Pick up a drink (e.g., coffee cup or bottled drink).\n3. **GoToObject**: Move to the designated delivery location.\n4. **PutObject**: Place the drink at the specified location.\n\n### Subtask 4: Ensure No Disturbance (Robot2 - Bedroom)\n1. **GoToObject**: Move to the door.\n2. **CloseObject**: Close the door to minimize disturbances.\n\n### Parallel Execution\n- **Robot1** can handle Subtask 3 in the kitchen.\n- **Robot2** can handle Subtasks 1, 2, and 4 in the bedroom.\n\n### Considerations\n- Ensure both robots are not in an \"inaction\" state before starting.\n- Coordinate tasks to avoid conflicts, especially if both robots need to access shared locations.\n\nThis plan makes efficient use of the robots' capabilities and the environment to set up your workspace for productivity.",
+    "allocated_plan_py": "To set up your workspace for working from home, we can allocate tasks to the two robots based on their skills and locations.\n\n### Subtask 1: Clear the Desk (Robot2 - Bedroom)\n- **GoToObject**: Move to each object on the desk.\n- **PickupObject**: Pick up each object.\n- **PutObject**: Place objects in appropriate storage locations (e.g., bookshelf, drawer).\n\n### Subtask 2: Ensure Good Lighting (Robot2 - Bedroom)\n- **GoToObject**: Move to the lamp.\n- **SwitchOn**: Turn on the lamp to ensure good lighting.\n\n### Subtask 3: Bring Something to Drink (Robot1 - Kitchen)\n- **GoToObject**: Move to the coffee maker or fridge.\n- **PickupObject**: Pick up a drink (e.g., coffee cup or bottled drink).\n- **PutObject**: Place the drink at a specified location.\n\n### Subtask 4: Ensure No Disturbance (Robot2 - Bedroom)\n- **GoToObject**: Move to the door.\n- **CloseObject**: Close the door to minimize disturbances.\n\n### Task Allocation\n1. **Robot1 (Kitchen)**:\n   - Handles Subtask 3 since it is stationed in the kitchen and can access drinks.\n\n2. **Robot2 (Bedroom)**:\n   - Handles Subtasks 1, 2, and 4 because it is mobile and located in the bedroom.\n\n### Execution Plan\n- Robot1 performs its task independently as it cannot leave its spot in the kitchen.\n- Robot2 executes its tasks sequentially within the bedroom environment.\n\nThis allocation ensures efficient utilization of both robots' capabilities while meeting all task requirements.",
+    "combined_plan_py": "To create a PDDL plan that efficiently utilizes the capabilities of Robot1 and Robot2, we'll need to ensure that the tasks are structured correctly with respect to the robots' capabilities and constraints. We'll merge the subtasks into a single plan using timed durative actions to indicate parallel execution where applicable. Here's how the plan can be structured:\n\n```lisp\n; PDDL Plan for Workspace Setup\n\n0.0: (GoToObject Robot2 Desk)\n1.0: (PickupObject Robot2 Object1 Desk)\n2.0: (PutObject Robot2 Object1 Bookshelf)\n3.0: (GoToObject Robot2 Object2 Desk)\n4.0: (PickupObject Robot2 Object2 Desk)\n5.0: (PutObject Robot2 Object2 Drawer)\n\n6.0: (GoToObject Robot2 Lamp)\n7.0: (SwitchOn Robot2 Lamp)\n\n; Parallel task starts here\n8.0: (GoToObject Robot1 CoffeeMaker)\n8.0: (GoToObject Robot2 Door)\n\n9.0: (PickupObject Robot1 Drink CoffeeMaker)\n9.0: (CloseObject Robot2 Door)\n\n10.0: (GoToObject Robot1 DeliveryLocation)\n\n11.0: (PutObject Robot1 Drink DeliveryLocation)\n```\n\n### Explanation:\n\n- **Robot2** starts by clearing the desk in the bedroom. It moves to objects on the desk, picks them up, and places them in the appropriate storage locations (bookshelf or drawer).\n  \n- **Robot2** then ensures good lighting by moving to the lamp and switching it on.\n\n- **Robot1** simultaneously begins its task of bringing a drink from the kitchen. It moves to the coffee maker, picks up a drink, and moves to the delivery location to place the drink.\n\n- **Robot2** closes the door to ensure no disturbances while Robot1 is handling the drink task.\n\n### Considerations:\n\n- The plan ensures that tasks are allocated based on the robots' capabilities and the environment constraints.\n- Timed durative actions are used to indicate when tasks can be performed in parallel, optimizing the workflow.\n- \"variablelocation\" is replaced with the specific location or object as needed in the plan.\n\nThis plan should efficiently set up the workspace for working from home using the capabilities of both robots.",
+    "code_planpddl_py": "Here's the modified PDDL plan with the variable locations corrected:\n\n```lisp\n; PDDL Plan for Workspace Setup\n\n0.0: (GoToObject Robot2 Desk)\n1.0: (PickupObject Robot2 Object1)\n2.0: (PutObject Robot2 Object1 Bookshelf)\n3.0: (GoToObject Robot2 Desk)\n4.0: (PickupObject Robot2 Object2)\n5.0: (PutObject Robot2 Object2 Drawer)\n\n6.0: (GoToObject Robot2 Lamp)\n7.0: (SwitchOn Robot2 Lamp)\n\n; Parallel task starts here\n8.0: (GoToObject Robot1 CoffeeMaker)\n8.0: (GoToObject Robot2 Door)\n\n9.0: (PickupObject Robot1 Drink)\n9.0: (CloseObject Robot2 Door)\n\n10.0: (GoToObject Robot1 DeliveryLocation)\n\n11.0: (PutObject Robot1 Drink DeliveryLocation)\n```\n\n### Key Adjustments:\n\n- Removed redundant location mentions since the variable itself includes the location context.\n- Ensured that all actions are clearly defined with respect to the objects and locations involved.",
+    "validated_plan_py": "The problem file needs some adjustments to align with the domain's preconditions and syntax requirements. Let's validate and update the problem file based on the domain specification:\n\n1. **Precondition Check**: The `GoToObject` action requires the robot not to be `inaction`. Therefore, the initial state should not include `(inaction robot1)` if you want to use any actions that require `(not (inaction ?robot))`.\n\n2. **Goal Condition**: The goal condition specifies that the robot should be holding the `CoffeeMachine`, which seems unusual since typically a robot would hold a drink from the coffee machine, not the machine itself. Assuming this is intentional for this problem setup.\n\n3. **Syntax and Structure**: Ensure all parentheses are properly closed and all object types are defined correctly.\n\nHere is a validated version of your problem file:\n\n```lisp\n(define (problem bring_drink_problem)\n  (:domain robot1)\n  (:objects\n    robot1 - robot\n    CoffeeMachine - object\n    Fridge - object\n    counterTop - object\n  )\n  (:init\n    (at robot1 CoffeeMachine)\n    (at-location CoffeeMachine counterTop)\n    (at-location Fridge counterTop)\n    ;; Removed (inaction robot1) since it conflicts with preconditions requiring (not (inaction ?robot))\n  )\n  (:goal\n    (and\n      (holding robot1 CoffeeMachine) ; Assuming this is intentional.\n      ;; Add additional goals as needed.\n    )\n  )\n)\n```\n\nThis version removes `(inaction robot1)` from the initial state, allowing actions that require `(not(inaction ?robot))` to be executed. If you intended for `robot1` to start in an inactive state, you'll need to adjust your plan or initial conditions accordingly.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R2: Go to the desk.\n\n[t=1]\n- R2: Pick up Object1.\n\n[t=2]\n- R2: Put Object1 on the bookshelf.\n\n[t=3]\n- R2: Go to the desk.\n\n[t=4]\n- R2: Pick up Object2.\n\n[t=5]\n- R2: Put Object2 in the drawer.\n\n[t=6]\n- R2: Go to the lamp.\n\n[t=7]\n- R2: Switch on the lamp.\n\n[t=8]\n- R1: Go to the coffee maker.\n- R2: Go to the door.\n\n[t=9]\n- R1: Pick up the drink.\n- R2: Close the door.\n\n[t=10]\n- R1: Go to the delivery location.\n\n[t=11]\n- R1: Put the drink at the delivery location.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the desk.",
+        "source": "(GoToObject Robot2 Desk)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up Object1.",
+        "source": "(PickupObject Robot2 Object1)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put Object1 on the bookshelf.",
+        "source": "(PutObject Robot2 Object1 Bookshelf)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the desk.",
+        "source": "(GoToObject Robot2 Desk)"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up Object2.",
+        "source": "(PickupObject Robot2 Object2)"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put Object2 in the drawer.",
+        "source": "(PutObject Robot2 Object2 Drawer)"
+      },
+      {
+        "t": 6,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the lamp.",
+        "source": "(GoToObject Robot2 Lamp)"
+      },
+      {
+        "t": 7,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the lamp.",
+        "source": "(SwitchOn Robot2 Lamp)"
+      },
+      {
+        "t": 8,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the coffee maker.",
+        "source": "(GoToObject Robot1 CoffeeMaker)"
+      },
+      {
+        "t": 8,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the door.",
+        "source": "(GoToObject Robot2 Door)"
+      },
+      {
+        "t": 9,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the drink.",
+        "source": "(PickupObject Robot1 Drink)"
+      },
+      {
+        "t": 9,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the door.",
+        "source": "(CloseObject Robot2 Door)"
+      },
+      {
+        "t": 10,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the delivery location.",
+        "source": "(GoToObject Robot1 DeliveryLocation)"
+      },
+      {
+        "t": 11,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the drink at the delivery location.",
+        "source": "(PutObject Robot1 Drink DeliveryLocation)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject Robot2 Desk)"
+        },
+        {
+          "id": 2,
+          "raw": "(PickupObject Robot2 Object1)"
+        },
+        {
+          "id": 3,
+          "raw": "(PutObject Robot2 Object1 Bookshelf)"
+        },
+        {
+          "id": 4,
+          "raw": "(GoToObject Robot2 Desk)"
+        },
+        {
+          "id": 5,
+          "raw": "(PickupObject Robot2 Object2)"
+        },
+        {
+          "id": 6,
+          "raw": "(PutObject Robot2 Object2 Drawer)"
+        },
+        {
+          "id": 7,
+          "raw": "(GoToObject Robot2 Lamp)"
+        },
+        {
+          "id": 8,
+          "raw": "(SwitchOn Robot2 Lamp)"
+        },
+        {
+          "id": 9,
+          "raw": "(GoToObject Robot1 CoffeeMaker)"
+        },
+        {
+          "id": 10,
+          "raw": "(GoToObject Robot2 Door)"
+        },
+        {
+          "id": 11,
+          "raw": "(PickupObject Robot1 Drink)"
+        },
+        {
+          "id": 12,
+          "raw": "(CloseObject Robot2 Door)"
+        },
+        {
+          "id": 13,
+          "raw": "(GoToObject Robot1 DeliveryLocation)"
+        },
+        {
+          "id": 14,
+          "raw": "(PutObject Robot1 Drink DeliveryLocation)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the desk.\", \"2\": \"Pick up Object1.\", \"3\": \"Put Object1 on the bookshelf.\", \"4\": \"Go to the desk.\", \"5\": \"Pick up Object2.\", \"6\": \"Put Object2 in the drawer.\", \"7\": \"Go to the lamp.\", \"8\": \"Switch on the lamp.\", \"9\": \"Go to the coffee maker.\", \"10\": \"Go to the door.\", \"11\": \"Pick up the drink.\", \"12\": \"Close the door.\", \"13\": \"Go to the delivery location.\", \"14\": \"Put the drink at the delivery location.\"}}"
+      ],
+      "n_actions": 14,
+      "n_steps": 14
+    }
+  },
+  "llm_judge": null
+}

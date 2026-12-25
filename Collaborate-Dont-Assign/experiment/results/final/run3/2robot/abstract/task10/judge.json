@@ -1,0 +1,63 @@
+{
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_lamma_p",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan reflects the lighting and door goals, but fails to achieve the drink goal because R1 cannot navigate, and the desk clearing uses underspecified objects ('Object1', 'Object2').",
+    "GF_reason": "R1 is assigned navigation tasks ('Go to the coffee maker', 'Go to the delivery location') despite lacking the can_navigate capability. Actions involving 'Object1', 'Object2', and 'the drink' are underspecified.",
+    "SC_reason": "The sequence is broken by R1's physically infeasible navigation actions, making the delivery of the drink impossible to execute in order.",
+    "CQ_reason": "There is no effective collaboration; R1 is assigned impossible tasks to deliver the drink independently, failing to utilize R2's mobility."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan addresses lighting and the door, but fails to clear the desk properly due to underspecified actions ('clutter') and fails the drink goal because R1 cannot navigate.",
+    "GF_reason": "R1 is assigned to navigate ('Go to the kitchen') and perform a physically infeasible action (placing a beverage on the desk from the kitchen). 'clutter', 'storage', and 'beverage' are underspecified.",
+    "SC_reason": "The plan contains physically impossible actions for R1, breaking the logical sequence of delivering the drink.",
+    "CQ_reason": "Collaboration is absent. R1 attempts to deliver the drink across rooms despite being unable to navigate, instead of handing it over to R2."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully achieves the lighting and drink goals, but completely misses the goals to clear the desk and ensure the user is not disturbed (closing the door).",
+    "GF_reason": "Actions are mostly grounded and respect R1's inability to navigate. 'Coffee' is used as a descriptive synonym for the drink/mug. Minor ambiguity exists in exact object names.",
+    "SC_reason": "The overall action order is reasonable, though R1 asks R2 for help at [t=3] after R2 has already picked up the coffee at [t=2], which is a minor temporal inconsistency.",
+    "CQ_reason": "Good collaboration is shown as R2 uses its mobility to transport the drink prepared by R1, effectively complementing R1's lack of navigation capability."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan achieves the drink, lighting, and door goals, but completely misses the goal to clear the desk.",
+    "GF_reason": "The plan uses an ungrounded location ('office room') which does not exist in the environment list (should be bedroom or living_room). R1's constraints are respected.",
+    "SC_reason": "The sequence of actions is logical and temporal dependencies for making and delivering the coffee are maintained.",
+    "CQ_reason": "Effective collaboration is demonstrated as R1 prepares the coffee and R2, utilizing its mobility, transports it to the desk."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan addresses lighting and closing the door, but the desk clearing is underspecified ('loose items') and the drink delivery fails because R1 leaves it in the kitchen.",
+    "GF_reason": "R2's action to 'Return to the bedroom with the drink' is ungrounded as R2 never picked up a drink. 'loose items' is underspecified.",
+    "SC_reason": "Major temporal inconsistencies exist: R2 returns with the drink at [t=3] before R1 even finishes making it at [t=7], and R1 leaves the mug in the kitchen at [t=8] disconnected from R2.",
+    "CQ_reason": "Collaboration completely fails. R2 goes to the kitchen but does not interact with R1 or receive the drink, leading to duplicated and disconnected efforts."
+   }
+  }
+ }
+}
