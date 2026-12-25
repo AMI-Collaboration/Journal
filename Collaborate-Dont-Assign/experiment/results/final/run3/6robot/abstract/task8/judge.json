@@ -1,0 +1,63 @@
+{
+ "abstract|8|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_central",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to set up the bedroom but fails to deliver water successfully, as R2 forgets the mug and R5/R6 look for hallucinated water bottles. The plan exceeds the 10-minute deadline (ends at t=11) and contains many verification-only steps (e.g., 'Ensure the bed is clear').",
+    "GF_reason": "There are major errors in environment information: R3 looks for a water bottle in the living room, and R5 looks for water bottles in the kitchen, neither of which exist. Additionally, R2 places a mug it never actually picked up.",
+    "SC_reason": "Action order and state changes are inconsistent. R1 and R2 both attempt to pick up and fill the same mug at t=0 and t=1. R2 moves to the bedroom at t=2 without the mug, but magically places it at t=3.",
+    "CQ_reason": "Collaboration is poor. R1 and R2 conflict over the same mug. R5 and R6 perform mostly redundant verification steps rather than effectively dividing tasks or assisting others."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve any goals of the task instruction. The robots attempt to interact with hallucinated objects, resulting in no valid setup for the isolation room.",
+    "GF_reason": "Almost all actions involve ungrounded objects. R2 and R5 attempt to pick up a 'water bottle' which does not exist in the kitchen or bedroom. R4 attempts to pick up 'tissues' in the bathroom, which do not exist there.",
+    "SC_reason": "R5 puts down a water bottle it could not have picked up, showing a lack of valid state changes and prerequisite fulfillment.",
+    "CQ_reason": "There is no collaboration between the robots. They act independently on ungrounded objects, failing entirely to achieve the shared goal."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals by setting up the living room for isolation, providing a glass of water, and gathering remotes. However, it relies on hallucinated blankets and water bottles, leaving some main goals incomplete.",
+    "GF_reason": "There are major violations of capability constraints and environment information. R4 takes a paper towel roll from the bathroom cabinet at t=4 while physically located in the kitchen. 'Extra blankets' in the bedroom and a 'bottle of water' in the kitchen do not exist.",
+    "SC_reason": "R4's action in the bathroom while located in the kitchen is a major spatial and temporal inconsistency. Furthermore, R3 and R4 place hallucinated items, breaking state consistency.",
+    "CQ_reason": "Some division of roles exists (R2 gathers remotes, R6 gets water), but R4's movement is flawed, and R5 is relegated to verification-only steps (e.g., 'Ensure the nightstand has a lamp')."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 5,
+    "TF_reason": "The plan successfully sets up the bedroom with water (mug and glass), food (bread, apple), and comfort items (pillow, laptop). It meets the main goals within the deadline, though it includes an ungrounded 'snacks' item.",
+    "GF_reason": "Most actions are feasible, but there are ambiguities and ungrounded objects. R4 picks up 'snacks' which do not exist. R1 picks up two items (bread and apple) simultaneously, and R3 picks up a pillow and laptop simultaneously, which stretches their physical carrying capacities.",
+    "SC_reason": "The overall action order is logical and handovers are well-timed. A minor inconsistency is R2 filling the glass on the counter at t=1 after having already picked it up at t=0.",
+    "CQ_reason": "Excellent capability-aware assignment and proactive mobile assistance. R1 (cannot navigate) efficiently batches tasks and passes items to R5. R2 passes to R6. The robots coordinate handovers perfectly to overcome R1's mobility constraint."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan consists almost entirely of underspecified actions (e.g., 'Start providing water', 'Deliver the water', 'Start gathering essentials'). It fails to clearly achieve the goals with concrete actions.",
+    "GF_reason": "Actions are underspecified and lack target objects. Furthermore, R1 is tasked with 'Deliver the water' at t=2 despite lacking navigation capabilities, which is physically infeasible.",
+    "SC_reason": "The lack of concrete actions makes it difficult to track state changes or prerequisites, leading to an unexecutable sequence with major state inconsistencies.",
+    "CQ_reason": "There is no explicit collaboration. R1 is assigned a delivery task it cannot perform, showing a failure to complement capabilities or divide roles appropriately."
+   }
+  }
+ }
+}
