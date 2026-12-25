@@ -1,0 +1,63 @@
+{
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_lamma_p",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals properly. Actions like 'Ensure good lighting', 'Ensure no disturbance', and 'Clear the BedroomDesk of BedroomClutter' are underspecified and do not clearly change the state. The only concrete goal (bringing a drink) is assigned to a robot that cannot navigate.",
+    "GF_reason": "R1 is assigned to 'Bring the KitchenDrink to the BedroomDesk', which violates its physical constraint (CANNOT: can_navigate). Furthermore, objects like 'KitchenDrink' and 'BedroomClutter' are underspecified or ungrounded, making the plan largely unexecutable.",
+    "SC_reason": "The plan consists of a single timestep [t=0] where all actions are attempted simultaneously without considering prerequisites, movement time, or state changes.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 needs assistance to deliver the drink due to its mobility constraints, but no other robot is assigned to help, making the shared goal impossible to achieve."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals, such as turning on the lamp and closing the bathroom door. However, the main goal of bringing a drink is not completed because it is left in the coffee machine, and clearing the desk is underspecified ('Pick up the unnecessary item').",
+    "GF_reason": "Most actions are feasible and respect constraints (R1 operates locally in the kitchen). However, R4's action to pick up an 'unnecessary item' is underspecified, making its feasibility ambiguous.",
+    "SC_reason": "The overall action order is reasonable, particularly R1's sequence for making coffee (pick up cup, put in machine, switch on). However, the drink is never delivered to the workspace, leaving the temporal chain incomplete.",
+    "CQ_reason": "The necessary collaboration hardly takes place. R1 successfully prepares the drink but cannot navigate to deliver it. No mobile robot is assigned to retrieve the drink from R1, resulting in a failure to achieve the shared goal."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 4,
+    "TF_reason": "The plan reflects the main goals overall: coffee is made and delivered, the desk lamp is turned on, and the desk is cleared (by moving the laptop). However, 'Ensure the no disturbances' is an underspecified action.",
+    "GF_reason": "The plan considers capabilities overall, but actions like 'Ensure the no disturbances' are underspecified. Moving the laptop clears the desk, though it is ambiguous if the laptop should be removed when setting up a workspace.",
+    "SC_reason": "There are major state inconsistencies: R3 picks up the coffee in [t=1] before R1 asks for help in [t=2], and R3 'Moves to the bedroom' in [t=4] after already putting the coffee down there in [t=3].",
+    "CQ_reason": "The main collaborative relationship is formed between R1 and R3 to overcome R1's mobility constraint. R3 effectively acts as a messenger, though the timing and sequence of their interaction have some flaws."
+   },
+   "baseline_central": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully addresses making and delivering the drink, turning on the lamp, and closing the door. However, 'Clear the desk in the bedroom' is underspecified.",
+    "GF_reason": "While most actions are feasible, 'Clear the desk' and 'Adjust the chair' are underspecified. Additionally, 'Ensure the bedroom window is closed' uses an ungrounded object (window is not in the environment list).",
+    "SC_reason": "The overall action order is reasonable. Temporal dependencies for making and delivering the coffee are well maintained between R1 and R2, though some actions are verification-only.",
+    "CQ_reason": "Good collaboration is shown as R2 takes over the delivery of the coffee from R1, effectively complementing R1's inability to navigate. The division of roles is appropriate."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to achieve most goals due to underspecified actions ('Clear any clutter') and logical failures in delivering the drink, with multiple robots magically possessing it without proper hand-offs.",
+    "GF_reason": "The plan includes ungrounded objects like 'glass' (Cup/Mug exist, but glass is not listed) and 'curtains or blinds'. Many actions are underspecified, making them unexecutable.",
+    "SC_reason": "There are severe temporal inconsistencies. R2 and R4 return with the drink in [t=3] before R1 finishes preparing it, and R3 later tries to collect it in [t=6], making the plan impossible to execute in order.",
+    "CQ_reason": "Collaboration is highly disorganized, with duplicated roles and conflicting actions as R2, R3, and R4 all attempt to handle the drink simultaneously, causing confusion rather than efficiency."
+   }
+  }
+ }
+}
