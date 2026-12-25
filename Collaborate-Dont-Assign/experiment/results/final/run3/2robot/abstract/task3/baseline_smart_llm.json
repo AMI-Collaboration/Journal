@@ -1,0 +1,151 @@
+{
+  "method": "smart_llm",
+  "task_n": "task3_abstract",
+  "raw_result": {
+    "task_n": "task3_abstract",
+    "method": "smart_llm",
+    "task_text": "I have a video call in 5 minutes but I am not ready and the room is dark. The desk area and background need to look clean and presentable, and bring me something to drink.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task3_abstract_n2_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task3_abstract_12-25-2026-02-05-56-675667",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 25.33317804336548,
+      "prompt_tokens": 16362,
+      "completion_tokens": 1357,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.7234373092651367,
+      "convert_prompt_tokens": 1065,
+      "convert_completion_tokens": 159,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I have a video call in 5 minutes but I am not ready and the room is dark. The desk area and background need to look clean and presentable, and bring me something to drink.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pot (in Cabinet)', 'Egg (in Fridge)', 'Lettuce (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "I'm unable to see the images, but I can help guide you on how to proceed with the task using the robots. Here's a general approach:\n\n### Task Description\nPrepare for a video call by ensuring the room is clean, well-lit, and you have a drink.\n\n### General Task Decomposition\n\n#### SubTask 1: Clean Desk Area\n- **Robot2**: Focus on cleaning the desk area in the bedroom.\n\n#### SubTask 2: Switch On Lights\n- **Robot2**: Switch on the lights to brighten the room.\n\n#### SubTask 3: Bring a Drink\n- **Robot1**: Get a drink from the kitchen and bring it to you.\n\n### Code Implementation\n\n```python\ndef clean_desk_area():\n    # 0: SubTask 1: Clean Desk Area\n    # 1: Go to the Desk.\n    GoToObject('Desk')\n    # 2: Clean the Desk.\n    CleanObject('Desk')\n\ndef switch_on_lights():\n    # 0: SubTask 2: Switch On Lights\n    # 1: Go to the Light Switch.\n    GoToObject('LightSwitch')\n    # 2: Switch on the Light.\n    SwitchOn('LightSwitch')\n\ndef bring_drink():\n    # 0: SubTask 3: Bring a Drink\n    # 1: Go to the Cup.\n    GoToObject('Cup')\n    # 2: Pick up the Cup.\n    PickupObject('Cup')\n    # 3: Go to the Person.\n    GoToObject('Person')\n    # 4: Give the Cup to the Person.\n    PutObject('Cup', 'Person')\n\n# Execute tasks in parallel where possible\ntask1_thread = threading.Thread(target=clean_desk_area)\ntask2_thread = threading.Thread(target=switch_on_lights)\ntask3_thread = threading.Thread(target=bring_drink)\n\n# Start executing tasks\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for cleaning and lighting tasks to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Execute bringing a drink\ntask3_thread.start()\ntask3_thread.join()\n\n# Task is complete\n```\n\nThis plan assumes that the robots have access to the necessary objects and can perform the tasks in their respective environments. Adjust object names and actions as needed based on the actual setup.",
+    "allocated_plan_py": "### Task Allocation Solution\n\nGiven the task description and available robots, here's how to allocate tasks:\n\n### SubTask 1: Clean Desk Area\n- **Assigned Robot**: Robot2\n- **Reasoning**: Robot2 is mobile and located in the bedroom where the desk is. It has the necessary skills to clean.\n\n### SubTask 2: Switch On Lights\n- **Assigned Robot**: Robot2\n- **Reasoning**: Robot2 can move around in the bedroom and switch on lights. This task can be performed in parallel with cleaning.\n\n### SubTask 3: Bring a Drink\n- **Assigned Robot**: Robot1\n- **Reasoning**: Although robot1 cannot move between rooms, it is located in the kitchen where drinks are typically found. It can pick up a drink and place it somewhere accessible for you.\n\n### Execution Plan\n\n```python\nimport threading\n\ndef clean_desk_area():\n    # Clean Desk Area using robot2's skills.\n    GoToObject('Desk')\n    CleanObject('Desk')\n\ndef switch_on_lights():\n    # Switch on lights using robot2's skills.\n    GoToObject('LightSwitch')\n    SwitchOn('LightSwitch')\n\ndef bring_drink():\n    # Bring a drink using robot1's skills.\n    GoToObject('Cup')  # Assuming 'Cup' is visible.\n    PickupObject('Cup')\n    PutObject('Cup', 'AccessibleLocation')  # Place cup at an accessible location for you.\n\n# Execute cleaning and lighting tasks in parallel\ntask1_thread = threading.Thread(target=clean_desk_area)\ntask2_thread = threading.Thread(target=switch_on_lights)\n\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to finish before bringing a drink\ntask1_thread.join()\ntask2_thread.join()\n\n# Execute bringing a drink task sequentially after other tasks are done\nbring_drink()\n```\n\n### Key Points:\n- **Parallel Execution**: Cleaning and switching on lights are independent tasks that can be performed simultaneously by robot2.\n- **Sequential Execution**: Bringing a drink by robot1 occurs after ensuring room preparation is complete, as it doesn't impact other tasks directly.\n  \nThis allocation makes efficient use of each robot’s capabilities while adhering to their constraints.",
+    "code_plan_py": "Given the images and the task description, here's how you can proceed with the task allocation and execution:\n\n### Task Description\nPrepare for a video call by ensuring the room is clean, well-lit, and you have a drink.\n\n### General Task Decomposition\n\n#### SubTask 1: Clean Desk Area\n- **Robot2**: Clean the desk area in the bedroom.\n\n#### SubTask 2: Switch On Lights\n- **Robot2**: Switch on the lights in the bedroom.\n\n#### SubTask 3: Bring a Drink\n- **Robot1**: Get a drink from the kitchen.\n\n### Code Implementation\n\n```python\nimport threading\n\ndef clean_desk_area():\n    # Clean Desk Area using robot2's skills.\n    GoToObject('Desk')\n    CleanObject('Desk')\n\ndef switch_on_lights():\n    # Switch on lights using robot2's skills.\n    GoToObject('LightSwitch')\n    SwitchOn('LightSwitch')\n\ndef bring_drink():\n    # Bring a drink using robot1's skills.\n    GoToObject('Cup')  # Assuming 'Cup' is visible.\n    PickupObject('Cup')\n    PutObject('Cup', 'AccessibleLocation')  # Place cup at an accessible location for you.\n\n# Execute cleaning and lighting tasks in parallel\ntask1_thread = threading.Thread(target=clean_desk_area)\ntask2_thread = threading.Thread(target=switch_on_lights)\n\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to finish before bringing a drink\ntask1_thread.join()\ntask2_thread.join()\n\n# Execute bringing a drink task sequentially after other tasks are done\nbring_drink()\n```\n\n### Key Points:\n- **Parallel Execution**: Cleaning and switching on lights are independent tasks that can be performed simultaneously by Robot2.\n- **Sequential Execution**: Bringing a drink by Robot1 occurs after ensuring room preparation is complete, as it doesn't impact other tasks directly.\n\nThis allocation makes efficient use of each robot’s capabilities while adhering to their constraints.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R2: Go to the desk.\n\n[t=1]\n- R2: Clean the desk.\n\n[t=2]\n- R1: Go to the cup.\n- R2: Go to the light switch.\n\n[t=3]\n- R1: Pick up the cup.\n- R2: Switch on the light switch.\n\n[t=4]\n- R1: Put the cup in an accessible location.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the desk.",
+        "source": "GoToObject('Desk')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Clean the desk.",
+        "source": "CleanObject('Desk')"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the light switch.",
+        "source": "GoToObject('LightSwitch')"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the light switch.",
+        "source": "SwitchOn('LightSwitch')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the cup.",
+        "source": "GoToObject('Cup')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the cup.",
+        "source": "PickupObject('Cup')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the cup in an accessible location.",
+        "source": "PutObject('Cup', 'AccessibleLocation')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "clean_desk_area": [
+          "robot2"
+        ],
+        "switch_on_lights": [
+          "robot2"
+        ],
+        "bring_drink": [
+          "robot1"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot2",
+        "2": "robot2",
+        "3": "robot2",
+        "4": "robot2",
+        "5": "robot1",
+        "6": "robot1",
+        "7": "robot1"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Desk')",
+          "func": "clean_desk_area"
+        },
+        {
+          "id": 2,
+          "raw": "CleanObject('Desk')",
+          "func": "clean_desk_area"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('LightSwitch')",
+          "func": "switch_on_lights"
+        },
+        {
+          "id": 4,
+          "raw": "SwitchOn('LightSwitch')",
+          "func": "switch_on_lights"
+        },
+        {
+          "id": 5,
+          "raw": "GoToObject('Cup')",
+          "func": "bring_drink"
+        },
+        {
+          "id": 6,
+          "raw": "PickupObject('Cup')",
+          "func": "bring_drink"
+        },
+        {
+          "id": 7,
+          "raw": "PutObject('Cup', 'AccessibleLocation')",
+          "func": "bring_drink"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"clean_desk_area\": [\"robot2\"], \"switch_on_lights\": [\"robot2\"], \"bring_drink\": [\"robot1\"]}, \"action_robots\": {\"1\": \"robot2\", \"2\": \"robot2\", \"3\": \"robot2\", \"4\": \"robot2\", \"5\": \"robot1\", \"6\": \"robot1\", \"7\": \"robot1\"}, \"sentences\": {\"1\": \"Go to the desk.\", \"2\": \"Clean the desk.\", \"3\": \"Go to the light switch.\", \"4\": \"Switch on the light switch.\", \"5\": \"Go to the cup.\", \"6\": \"Pick up the cup.\", \"7\": \"Put the cup in an accessible location.\"}}"
+      ],
+      "n_actions": 7,
+      "n_steps": 7
+    }
+  },
+  "llm_judge": null
+}
