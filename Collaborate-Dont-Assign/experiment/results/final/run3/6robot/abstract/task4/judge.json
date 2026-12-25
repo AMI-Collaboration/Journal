@@ -1,0 +1,63 @@
+{
+ "abstract|4|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to prepare food and seating, but many actions are verification-only (e.g., 'check for refreshments', 'check seating') or ungrounded (bringing 'refreshments' without picking them up). The main goals are barely achieved.",
+    "GF_reason": "R3, R4, and R6 carry 'refreshments' and 'snacks' to the living room without ever picking them up. R1 and R2 duplicate actions on the exact same objects (wine bottle, potato, tomato), leading to major capability and environment violations.",
+    "SC_reason": "There are major state inconsistencies, such as R3, R4, and R6 returning to the living room with items they never acquired. R1 and R2's duplicated actions conflict with each other temporally and physically.",
+    "CQ_reason": "R1 and R2 duplicate roles, causing conflicts. R5 and R6 mostly perform verification-only steps without contributing to state changes. The necessary collaboration hardly takes place."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan only attempts to get 'drinks' and push chairs, missing the goals of creating a warm ambiance and preparing actual food to offer the guests.",
+    "GF_reason": "'drinks' is an ungrounded object. The plan assumes the existence of 'chair1', 'chair2', 'chair3', and 'chair4' in the living room, but only one Chair, one ArmChair, and one Sofa actually exist there.",
+    "SC_reason": "The sequence of actions for R2 and R3 is mostly logical, with proper opening and closing of the fridge, though the objects themselves are ungrounded.",
+    "CQ_reason": "Only R2 and R3 are utilized, working completely independently. There is no collaboration or capability complementarity between the robots."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals. Actions like 'Make the chair accessible' are underspecified. The apple is sliced but not served, and the coffee machine is turned on and off without making coffee.",
+    "GF_reason": "'fruit bowl' is ungrounded. 'Make the chair accessible' and 'Make the sofa clean' are underspecified. 'Put the apple slices' is missing a target location.",
+    "SC_reason": "The action order is somewhat appropriate, but there are state inconsistencies, such as R2 putting the apple slices nowhere and R1 switching the coffee machine off without using it.",
+    "CQ_reason": "There is no collaboration. The robots perform isolated, mostly underspecified or incomplete tasks, and return to their initial positions without achieving the shared goal."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 4,
+    "TF_reason": "The plan reflects the main goals by preparing coffee, bread, and wine, arranging seating, and turning on a lamp for ambiance. However, the later steps (t=5, t=6) involve redundant and underspecified requests to prepare drinks and snacks.",
+    "GF_reason": "Most actions are grounded, but 'prepare the drinks' and 'prepare the snacks' in the living room are underspecified and ungrounded, as there are no ingredients there. 'coffee' is slightly ungrounded as an object but acceptable as implying a Mug/Cup.",
+    "SC_reason": "There are inconsistencies in temporal dependencies, such as R5 moving to the living room at t=4 when it already put down the coffee there at t=3. R4 also asks to prepare snacks and drinks after they were already brought.",
+    "CQ_reason": "Good capability complementarity is shown when R1 (who cannot navigate) asks R5 to bring the coffee to the living room. Parallel execution is used well, though the redundant requests at the end reduce efficiency."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan prepares food (tomato, bread, potato), coffee, and wine, and arranges seating and lighting. However, the food and drinks are left on the dining table in the kitchen, not brought to the living room where the guests will be. Many actions are underspecified.",
+    "GF_reason": "'napkins' is ungrounded in the kitchen. Actions like 'Prepare a simple potato dish' and 'Finish arranging the appetizer plate' are underspecified.",
+    "SC_reason": "The overall action order is reasonable and logical, with proper prerequisites for slicing and setting the table.",
+    "CQ_reason": "There is some parallel execution, but collaboration is inefficient. R3's action to 'Assist R5' is underspecified, and R4 and R5 simply 'Stand by' at the end instead of proactively helping."
+   }
+  }
+ }
+}
