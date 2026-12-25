@@ -1,52 +1,52 @@
 {
- "abstract|9|0": {
-  "labels": {
-   "PLAN_A": "no_offer",
-   "PLAN_B": "ours_cda",
-   "PLAN_C": "no_proposal",
-   "PLAN_D": "no_graph_llm"
-  },
-  "scores": {
-   "no_offer": {
-    "TF": 2,
-    "GF": 1,
-    "SC": 1,
-    "CQ": 2,
-    "TF_reason": "The plan attempts to meet the goals within the 5-minute deadline (ends at t=3), but it relies heavily on hallucinated objects, and the warm drink is picked up before it is even prepared, meaning the main goal of bringing a warm drink is not validly achieved.",
-    "GF_reason": "Many objects are hallucinated: there is no 'kettle' in the kitchen, no 'book' in the living room, and no 'tablet' in the bedroom. 'Warm drink' is an underspecified object. Most of the plan is unexecutable due to these errors.",
-    "SC_reason": "The action order is jumbled and temporal dependencies are broken. R4 picks up the warm drink at [t=1], but R2 only fills the kettle at [t=1] and turns it on at [t=3]. It is impossible to execute the plan in this order.",
-    "CQ_reason": "There is some collaboration (R5 asks R4 for help to bring the drink), but it involves a prematurely picked-up and underspecified drink. R2 works independently on the kettle too late, showing poor synchronization and division of roles."
-   },
-   "ours_cda": {
-    "TF": 2,
-    "GF": 2,
-    "SC": 2,
-    "CQ": 1,
-    "TF_reason": "The plan takes 10 minutes (ends at t=9), severely violating the 5-minute deadline. It also fails to bring a warm drink to the bedroom, as R1 and R2 only prepare it in the kitchen. While it reflects some tidying goals, it misses main goals and the deadline.",
-    "GF_reason": "The plan includes hallucinated objects ('kettle' and 'avocado' in the kitchen, 'book' in the living room). Some actions are executable, but there are major errors in environment information.",
-    "SC_reason": "There are inconsistencies in state changes and order: R1 picks up the mug at [t=2], but R2 pours water into it in the sink at the same time. R3 moves to the living room at [t=1] when it is already there.",
-    "CQ_reason": "Necessary collaboration to bring the drink to the bedroom does not take place at all. Furthermore, R1 and R2 duplicate work by both boiling water/kettle at [t=1]."
-   },
-   "no_proposal": {
-    "TF": 2,
-    "GF": 1,
-    "SC": 1,
-    "CQ": 1,
-    "TF_reason": "The plan meets the deadline (ends at t=4) and attempts the main goals, but it relies on hallucinated objects and physically infeasible actions, meaning the drink delivery is not validly achieved.",
-    "GF_reason": "The plan includes hallucinated objects ('tea bag', 'kettle'). Crucially, it plans a direct handover ('R1 [PASS] Give the tea to R6' at [t=2]) between R1 in the kitchen (who cannot navigate) and R6 in the bedroom, which is physically infeasible.",
-    "SC_reason": "The action order is highly inconsistent. R4 picks up the tea at [t=1], but R1 gives the tea to R6 at [t=2], and then R1 asks R4 to bring the tea at [t=3]. The sequence is jumbled overall.",
-    "CQ_reason": "Collaborative actions contradict each other and are physically infeasible (R1 passing directly to R6 across rooms). R4 and R6 have conflicting roles regarding receiving and bringing the tea."
-   },
-   "no_graph_llm": {
-    "TF": 2,
-    "GF": 2,
-    "SC": 1,
-    "CQ": 1,
-    "TF_reason": "The plan takes 9 minutes (ends at t=8), violating the 5-minute deadline. It relies on hallucinated objects and underspecified actions, failing to efficiently achieve the goals.",
-    "GF_reason": "The plan includes hallucinated objects ('avocado', 'kettle'). 'Tidy the living room' at [t=1] is an underspecified action. Some actions are executable, but there are major errors.",
-    "SC_reason": "The sequence is jumbled and conflicting: R1 passes the mug to R2 at [t=4], but R3 picks up the mug at [t=5], and R2 makes tea at [t=5]. R2 and R3 both attempt to bring drinks/mugs to the bedroom at [t=6] and [t=7].",
-    "CQ_reason": "There is duplicated work (R5 and R6 both dim lights in the bedroom at [t=0]). Handovers and roles are conflicting, with both R2 and R3 bringing the mug/drink to the bedroom, causing confusion and inefficiency."
-   }
+  "abstract|9|0": {
+    "labels": {
+      "PLAN_A": "no_offer",
+      "PLAN_B": "no_proposal",
+      "PLAN_C": "no_graph_llm"
+    },
+    "scores": {
+      "no_offer": {
+        "TF": 2,
+        "GF": 1,
+        "SC": 1,
+        "CQ": 2,
+        "TF_reason": "The plan attempts to meet the goals within the 5-minute deadline (ends at t=3), but it relies heavily on hallucinated objects, and the warm drink is picked up before it is even prepared, meaning the main goal of bringing a warm drink is not validly achieved.",
+        "GF_reason": "Many objects are hallucinated: there is no 'kettle' in the kitchen, no 'book' in the living room, and no 'tablet' in the bedroom. 'Warm drink' is an underspecified object. Most of the plan is unexecutable due to these errors.",
+        "SC_reason": "The action order is jumbled and temporal dependencies are broken. R4 picks up the warm drink at [t=1], but R2 only fills the kettle at [t=1] and turns it on at [t=3]. It is impossible to execute the plan in this order.",
+        "CQ_reason": "There is some collaboration (R5 asks R4 for help to bring the drink), but it involves a prematurely picked-up and underspecified drink. R2 works independently on the kettle too late, showing poor synchronization and division of roles."
+      },
+      "ours_cda": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan exceeds the 5-minute deadline, ending at [t=9] (10 minutes). The warm drink is never brought to the bedroom, leaving a main goal unfulfilled.",
+        "GF_reason": "The plan hallucinates a 'kettle', 'desk', and 'avocado'. It incorrectly assumes the 'apple' is on the counter (it is in the fridge) and the 'book' is in the living room (it is in the bedroom).",
+        "SC_reason": "There are state inconsistencies and duplicated actions. R1 and R2 both boil water in [t=1]. R2 pours water into the mug in [t=2], and R1 pours water into the same mug in [t=3].",
+        "CQ_reason": "R1 and R2 duplicate work without complementing each other. R3 is left to do most of the moving and carrying independently, showing poor role allocation."
+      },
+      "no_proposal": {
+        "TF": 2,
+        "GF": 1,
+        "SC": 1,
+        "CQ": 1,
+        "TF_reason": "The plan meets the deadline (ends at t=4) and attempts the main goals, but it relies on hallucinated objects and physically infeasible actions, meaning the drink delivery is not validly achieved.",
+        "GF_reason": "The plan includes hallucinated objects ('tea bag', 'kettle'). Crucially, it plans a direct handover ('R1 [PASS] Give the tea to R6' at [t=2]) between R1 in the kitchen (who cannot navigate) and R6 in the bedroom, which is physically infeasible.",
+        "SC_reason": "The action order is highly inconsistent. R4 picks up the tea at [t=1], but R1 gives the tea to R6 at [t=2], and then R1 asks R4 to bring the tea at [t=3]. The sequence is jumbled overall.",
+        "CQ_reason": "Collaborative actions contradict each other and are physically infeasible (R1 passing directly to R6 across rooms). R4 and R6 have conflicting roles regarding receiving and bringing the tea."
+      },
+      "no_graph_llm": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 1,
+        "CQ": 1,
+        "TF_reason": "The plan takes 9 minutes (ends at t=8), violating the 5-minute deadline. It relies on hallucinated objects and underspecified actions, failing to efficiently achieve the goals.",
+        "GF_reason": "The plan includes hallucinated objects ('avocado', 'kettle'). 'Tidy the living room' at [t=1] is an underspecified action. Some actions are executable, but there are major errors.",
+        "SC_reason": "The sequence is jumbled and conflicting: R1 passes the mug to R2 at [t=4], but R3 picks up the mug at [t=5], and R2 makes tea at [t=5]. R2 and R3 both attempt to bring drinks/mugs to the bedroom at [t=6] and [t=7].",
+        "CQ_reason": "There is duplicated work (R5 and R6 both dim lights in the bedroom at [t=0]). Handovers and roles are conflicting, with both R2 and R3 bringing the mug/drink to the bedroom, causing confusion and inefficiency."
+      }
+    },
+    "ours_cda_copied_from": "judge.json"
   }
- }
 }
