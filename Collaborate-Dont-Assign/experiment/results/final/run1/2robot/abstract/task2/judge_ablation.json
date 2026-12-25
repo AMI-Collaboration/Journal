@@ -2,51 +2,51 @@
   "abstract|2|0": {
     "labels": {
       "PLAN_A": "no_proposal",
-      "PLAN_B": "no_graph_llm",
-      "PLAN_C": "no_offer"
+      "PLAN_B": "no_offer",
+      "PLAN_C": "no_graph_llm",
+      "PLAN_D": "ours_cda"
     },
     "scores": {
       "no_proposal": {
         "TF": 1,
         "GF": 3,
-        "SC": 2,
+        "SC": 4,
         "CQ": 1,
-        "TF_reason": "The plan only consists of verification steps (checking the bathtub, sink, floor, and towel rack) and contains no actions that change the state to achieve the goals of preparing a warm drink, preparing the bath, or bringing items for after the bath.",
-        "GF_reason": "The actions are generally physically feasible for R2, but objects like 'floor' and 'towel rack' are not explicitly listed in the environment, making these actions ungrounded and ambiguous.",
-        "SC_reason": "The plan lacks any state changes, consisting entirely of verification-only steps, which fails to create the required situations for the task.",
-        "CQ_reason": "There is no collaboration at all. R1 is completely idle, and R2 does not attempt to coordinate with R1 to achieve the shared goals."
-      },
-      "no_graph_llm": {
-        "TF": 3,
-        "GF": 3,
-        "SC": 3,
-        "CQ": 3,
-        "TF_reason": "The plan reflects some goals by boiling the kettle, bringing the mug, and moving the towel. However, the 5-minute deadline is missed (completes at t=7), the bath itself is not prepared, and placing the towel in the bathtub is counterproductive.",
-        "GF_reason": "R2 correctly navigates to the kitchen to retrieve the mug since R1 cannot move. However, R1's action 'Pour into the kettle and the mug' is underspecified and ambiguous.",
-        "SC_reason": "There are major state inconsistencies, such as placing the towel in the bathtub, and temporal inconsistencies, such as R1 asking R2 to bring the mug at t=6 after R2 already picked it up at t=5.",
-        "CQ_reason": "Some collaboration exists as R2 moves to the kitchen to transport the mug that R1 prepared, demonstrating capability-aware assignment. However, the collaboration is poorly synchronized, with R1 asking for help after R2 has already taken the object."
+        "TF_reason": "Check 3 shows no state changes occur; the plan consists entirely of verification steps (checking the bathtub, sink, floor, and towel rack). It fails to prepare a warm drink, prepare the bath, or bring after-bath items, meaning there is no action at all that is valid for achieving the goals.",
+        "GF_reason": "Check 1: The bathtub, sink, and towel rack exist in the bathroom. Check 2: The actions are concrete. Check 3: The actions are verification-only and do not change the state of the environment. The plan considers the environment, but the feasibility of achieving anything is insufficient due to the lack of state-changing actions.",
+        "SC_reason": "The sequence of checking different locations in the bathroom is reasonable, but the complete lack of state changes means there are missing temporal dependencies and state progressions required for the task.",
+        "CQ_reason": "R1 is completely idle throughout the plan. The necessary collaboration does not take place at all, and there is no division of roles or mutual complementing of capabilities to achieve the shared goal."
       },
       "no_offer": {
         "TF": 2,
         "GF": 4,
         "SC": 4,
-        "CQ": 1,
-        "TF_reason": "The plan fails to reflect most goals. While R1 boils the kettle and R2 fills the bathtub, the warm drink is never brought to the bathroom, and no items for after the bath are prepared.",
-        "GF_reason": "The actions (boiling the kettle, filling the bathtub) conform to the environment information and the robots' capabilities, with only minor omissions in specifying exact objects.",
-        "SC_reason": "The action order for the few steps provided is reasonable and respects prerequisites, though it misses many necessary state changes to complete the overall task.",
-        "CQ_reason": "The necessary collaboration does not take place at all. R1 prepares the drink but cannot navigate, and R2 does not assist in transporting it, leaving the shared goal unachieved."
+        "CQ": 2,
+        "TF_reason": "Check 3 shows the kettle is boiled and the bathtub is filled. However, the plan fails to prepare a drink in a container, deliver it to the bathroom, or prepare any after-bath items. It fails to reflect most of the main goals of the Task Instruction.",
+        "GF_reason": "Check 1: The kettle and bathtub exist. 'Counter' maps acceptably to the kitchen Cabinet or SinkBasin area. Check 2: Actions are concrete. Check 3: State changes occur. Most actions conform to the environment and capabilities, with only minor ambiguities in location names.",
+        "SC_reason": "The overall action order is reasonable for the few steps taken, but there are missing state changes, such as pouring the boiled water into a mug and delivering it to the bathroom.",
+        "CQ_reason": "The robots work entirely independently in their starting rooms. Since R1 cannot navigate, R2 needed to collaborate to retrieve the drink from the kitchen, but this necessary collaboration hardly takes place, making the shared goal impossible to achieve."
+      },
+      "no_graph_llm": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan exceeds the 5-minute deadline (taking 11 minutes). Check 3 shows R1 makes coffee but never pours it, resulting in R2 bringing an empty mug to the bathroom. Furthermore, after-bath items (towel) are inappropriately placed in the sink. The plan fails to reflect most of the goals properly.",
+        "GF_reason": "Check 1: Objects exist (shampoo and conditioner map to SoapBottle). Check 2: Actions are concrete. Check 3: State changes occur. However, there are major capability violations: R2 picks up multiple items (shampoo, conditioner, mug) without putting them down, likely exceeding its carrying capacity, and redundantly moves to the kitchen twice.",
+        "SC_reason": "There are major state inconsistencies: R2 retrieves an empty mug because R1 never poured the coffee into it. Additionally, R2 places the towel in the sink, which is illogical as it would get wet. The action order and state changes are insufficiently considered.",
+        "CQ_reason": "Collaboration is highly inefficient. R2 does almost all the work and travels to the kitchen, while R1 only makes coffee and fails to pour it or hand it over. The division of roles is poor and duplicated roles make achieving the goal difficult."
       },
       "ours_cda": {
         "TF": 3,
         "GF": 3,
         "SC": 4,
         "CQ": 1,
-        "TF_reason": "The plan reflects some goals by preparing a warm drink and filling the bathtub within the 5-minute deadline (ends at t=4). However, the drink is never brought to the bathroom, safety checks are ignored, and after-bath items are not prepared.",
-        "GF_reason": "Most actions are executable, but R2 interacts with 'shampoo on the shelf' in the bathroom, where no shelf exists (though CounterTop is available). This makes the feasibility of some actions ambiguous.",
-        "SC_reason": "The action order is generally logical, though 'Fill mug the kettle' is slightly ambiguous but inferable as pouring water from the kettle into the mug.",
-        "CQ_reason": "The necessary collaboration does not take place at all. R1 cannot navigate, so R2 must fetch the drink from the kitchen, but R2 remains in the bathroom, making it impossible to achieve the shared goal."
+        "TF_reason": "Check 3 confirms the bath is prepared and the drink is made and poured into the mug. However, the drink is never delivered to the bathroom, and no after-bath items (like a towel) are prepared. The plan reflects some goals, but many main goals are missing or not completed.",
+        "GF_reason": "Check 1: Objects exist ('shelf' in the bathroom maps acceptably to the CounterTop or SideTable). Check 2: Actions are concrete. Check 3: State changes occur. Most actions conform well to the environment information and robot capabilities, with only minor location ambiguities.",
+        "SC_reason": "The overall action order for preparing the bath and the drink is logical and respects prerequisites. However, the temporal dependency of actually delivering the drink to the user in the bathroom is missing.",
+        "CQ_reason": "While there is some parallel execution (R1 in the kitchen, R2 in the bathroom), the necessary collaboration for the handover is missing. R1 prepares the drink but cannot navigate to deliver it, and R2 does not go to the kitchen to retrieve it, leaving the drink stranded."
       }
-    },
-    "ours_cda_copied_from": "judge.json"
+    }
   }
 }
