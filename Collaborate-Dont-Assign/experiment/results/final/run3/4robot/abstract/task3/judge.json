@@ -1,0 +1,63 @@
+{
+ "abstract|3|0": {
+  "labels": {
+   "PLAN_A": "baseline_smart_llm",
+   "PLAN_B": "baseline_lamma_p",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_independent",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan attempts to tidy the room, turn on the lights, and bring a drink, but it takes 8 minutes (finishing at t=7), missing the 5-minute deadline. Additionally, several objects are ungrounded or vague.",
+    "GF_reason": "The plan includes ungrounded or vague objects such as 'magazine' (possibly Book), 'trash', 'light switch' (possibly FloorLamp), and 'drink'. R3 picks up a 'drink' in the kitchen without any robot preparing it first.",
+    "SC_reason": "R3 picks up a drink that was never made or specified. R2 is instructed to go to the living room at t=0 even though it already starts there.",
+    "CQ_reason": "R3 gets the drink while R2 and R4 tidy up. However, R1 is completely unused despite being in the kitchen where the drink is sourced, leading to inefficient role allocation."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan mentions the goals of the Task Instruction but provides no valid, executable actions to achieve them.",
+    "GF_reason": "R1 cannot navigate but is told to 'Bring a drink to R1'. All other actions are completely underspecified (e.g., 'Tidy the background', 'Turn on the lights', 'Clean and organize').",
+    "SC_reason": "The plan consists of only a single timestep [t=0] with no sequence, temporal dependencies, or logical order of operations.",
+    "CQ_reason": "There is no collaboration between the robots, only vague assignments and physically impossible tasks assigned to R1."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan meets the main goals within the 5-minute deadline (finishing at t=3). Coffee is made and brought, lamps are turned on, and the laptop is moved to tidy the area. However, R4's tidying action is underspecified.",
+    "GF_reason": "Most actions are grounded to actual objects (CoffeeMachine, Laptop, Sofa, DeskLamp). However, R4's action 'Tidy the desk on the desk' is underspecified and lacks a specific target object.",
+    "SC_reason": "The action order is logical and consistent. R1 makes coffee, R3 picks it up and brings it, and R2 picks up the laptop and moves it to the bedroom.",
+    "CQ_reason": "Good collaboration is demonstrated: R1 makes the coffee and R3 transports it (since R1 cannot navigate). R2 and R4 work in parallel to prepare the room."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan finishes within 5 minutes, but most actions are highly underspecified (e.g., 'visible clutter', 'straighten items'). Furthermore, multiple robots are assigned to get the drink simultaneously.",
+    "GF_reason": "The plan includes ungrounded objects like 'visible clutter' and 'bathroom lights'. It also mentions a 'desk area in the living room', but there is no desk in the living room.",
+    "SC_reason": "At t=3, R2, R3, and R4 are all instructed to move to the kitchen to get a drink, creating a severe conflict and logical inconsistency.",
+    "CQ_reason": "There are duplicated roles and conflicts, as R2, R3, and R4 are all assigned to get the drink at the same time, showing poor role allocation."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan finishes within 5 minutes. Coffee is made and brought, and lights are turned on. However, the tidying actions are completely underspecified and mostly consist of verification-only steps.",
+    "GF_reason": "R1 and R2's actions are mostly grounded. However, R4's actions ('Tidy up the desk area', 'Tidy up the bed area') and R3's actions ('Assist in ensuring') are underspecified and lack target objects.",
+    "SC_reason": "R2 turns on the light in the bedroom at t=1, but R3 is instructed to turn on the light in the bedroom again at t=3, which is a duplicate and inconsistent action.",
+    "CQ_reason": "R4 and R3 mostly perform verification-only or underspecified actions. R2 does the actual work of moving the coffee, while R1 makes it, showing limited effective collaboration."
+   }
+  }
+ }
+}
