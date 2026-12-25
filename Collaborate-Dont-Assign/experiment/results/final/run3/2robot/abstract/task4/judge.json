@@ -1,0 +1,63 @@
+{
+ "abstract|4|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by arranging seating and preparing food, but the food is never delivered to the living room where the guests will be. Additionally, the plan exceeds the 10-minute deadline, ending at t=11.",
+    "GF_reason": "R1's actions are grounded, but R2 interacts with an ungrounded object ('snack tray') which it never actually prepared. R2's action 'Check the living room' is a verification-only step that does not change the state.",
+    "SC_reason": "R1's food preparation follows a logical sequence, but R2 returns to the living room with a 'snack tray' that was never created or picked up, breaking sequential consistency.",
+    "CQ_reason": "R2 goes to the kitchen but fails to collaborate with R1 to transport the prepared food. R1 is left doing work that cannot be delivered because R1 cannot navigate, showing poor role allocation and a failure to complement capabilities."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals. The coffee maker is switched on but nothing is served, and the seating arrangement is vague and incomplete.",
+    "GF_reason": "R2's actions ('Push the chairs', 'Switch on the lights') are underspecified. R1 is instructed to 'Go to the coffee maker' despite lacking navigation capabilities, though it is in the same room.",
+    "SC_reason": "The action order is inefficient and repetitive, with R2 instructed to 'Go to the living room' at t=0 and t=2 despite already starting there.",
+    "CQ_reason": "There is no collaboration between the robots. They act completely independently, and the shared goal is not achieved."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals. Food is prepared but never served to the guests, and the seating arrangement relies on hallucinated objects.",
+    "GF_reason": "R2's actions rely entirely on ungrounded, hallucinated objects ('Furniture1', 'Furniture2', 'Lamp1'). R1's actions are grounded but physically awkward (moving the coffee machine).",
+    "SC_reason": "R1's sequence is slightly redundant (moving objects before picking them up), and R2's sequence is invalid due to the use of ungrounded objects.",
+    "CQ_reason": "There is no collaboration. R1 prepares food but cannot deliver it due to its inability to navigate, and R2 interacts with hallucinated objects independently."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 5,
+    "TF_reason": "The plan successfully reflects the main goals: seating is arranged, a welcoming environment is created by turning on a lamp, and food and drink are prepared and served. The 10-minute deadline is met.",
+    "GF_reason": "Most actions are grounded and executable. 'coffee' is used as an object, which is slightly ambiguous but acceptable as the output of the coffee maker. 'Arrange the chair on the dining table' is slightly awkward phrasing but understandable.",
+    "SC_reason": "The sequence is logical and consistent. R1 prepares the items, and R2 prepares the room before fetching the items from the kitchen.",
+    "CQ_reason": "Excellent capability-aware assignment and collaboration. R1 (which cannot navigate) prepares food in the kitchen, while R2 (which can navigate) prepares the living room and then acts as a proactive mobile assistant to fetch and deliver the food."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to achieve the main goals because the prepared food and wine are left on the kitchen counter and never served to the guests in the living room.",
+    "GF_reason": "The plan contains multiple underspecified actions ('Start making a simple salad', 'Tidy up the living room', 'Check the lighting'). 'salad' is an ungrounded object.",
+    "SC_reason": "R1's sequence is somewhat logical, but R2's actions are vague and do not connect with R1's progress, leaving the task incomplete.",
+    "CQ_reason": "There is no collaboration to deliver the food. R1 prepares the items but cannot navigate to serve them, and R2 remains in the living room without assisting."
+   }
+  }
+ }
+}
