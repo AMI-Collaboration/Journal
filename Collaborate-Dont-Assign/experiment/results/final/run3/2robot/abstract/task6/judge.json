@@ -1,0 +1,63 @@
+{
+ "abstract|6|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals, such as clearing space (moving the dog bed, side table, and chair) and preparing a drink. However, many main goals are missing or not completed: no exercise equipment is set out, and the bathroom preparation relies on underspecified clearing and a verification-only step ('checking the water temperature').",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. R2 interacts with a hallucinated 'rug' in the living room and a hallucinated 'water bottle' in the kitchen. Additionally, 'Clear any items on the bathroom floor' is an underspecified action.",
+    "SC_reason": "Some of the action order is appropriate, but there are major prerequisite violations. At [t=4], R2 goes to get a 'water bottle from R1', but R1 prepared a cup and never performed a hand-over action.",
+    "CQ_reason": "The necessary collaboration hardly takes place. R1 and R2 attempt to collaborate on the drink, but their actions conflict (R1 prepares a cup, R2 looks for a water bottle) and the hand-over is missing, leading to a failure in joint work."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. The drink is prepared but left in the kitchen, the exercise equipment ('exercise mat') is hallucinated, and the bathroom preparation consists only of moving a towel that is already in the bathroom.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. The 'exercise mat' is hallucinated, and 'the furniture' is an underspecified object.",
+    "SC_reason": "The action order and state changes are insufficiently considered. R1 prepares water but leaves it in the kitchen, and R2 moves a towel to the bathroom when it is already located there.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 and R2 work completely independently, and the drink prepared by R1 is never brought to the workout area by the mobile robot R2."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The Task Instruction is mentioned in meta-tasks, but there is almost no action at all that is valid for achieving the goals. The drink is left in the kitchen, space clearing uses underspecified furniture, no exercise equipment is set out, and bathroom prep is just a verification step.",
+    "GF_reason": "There are many actions that do not match the environment information. 'Furniture1' and 'Furniture2' are underspecified and ungrounded. 'Ensure the towels are in place' is a verification-only step.",
+    "SC_reason": "The action order is jumbled overall. R2 goes to the bathroom at [t=3], then pushes Furniture1 at [t=4], goes to Furniture2 at [t=6], ensures towels in place at [t=7], and pulls Furniture2 at [t=8], implying impossible teleportation between rooms.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 and R2 work independently without any coordination to achieve the shared goals."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. The drink is prepared but left in the kitchen, no exercise equipment is set out, and bathroom preparation is just a verification-only step ('Check the bathroom').",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. R2 interacts with a hallucinated 'rug' in the living room, and R1 interacts with a hallucinated 'towel' in the kitchen. 'Gather any loose items' is an underspecified action.",
+    "SC_reason": "Some of the action order is appropriate, but there are state inconsistencies due to the use of hallucinated objects, and the drink is never transported to the user.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 and R2 work independently, and the prepared drink is never brought to the workout area."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals. Space is cleared in the living room, but no exercise equipment is set out, the bathroom is completely ignored, and the drink brought to the living room is just an empty glass.",
+    "GF_reason": "The plan considers the environment overall, but the feasibility of some actions is insufficient due to the underspecified action 'Clear the floor in the living room'.",
+    "SC_reason": "Some of the action order is appropriate, but there are major missing state changes. The glass is picked up and brought to the living room without ever being filled with a drink.",
+    "CQ_reason": "The necessary collaboration hardly takes place. R1 asks R2 to bring the glass at [t=6] after R2 has already picked it up at [t=5]. R1 does not contribute to preparing the drink, leaving R2 to do almost all the work inefficiently."
+   }
+  }
+ }
+}
