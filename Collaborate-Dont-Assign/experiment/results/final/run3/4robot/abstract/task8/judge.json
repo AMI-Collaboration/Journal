@@ -1,0 +1,63 @@
+{
+ "abstract|8|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_central",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals of setting up an isolation room. It scatters actions across multiple rooms and relies heavily on verification-only steps (e.g., 'Ensure the bed is tidy', 'Check the side table', 'Ensure the room is clean') rather than actions that change the state to achieve the goal.",
+    "GF_reason": "There are major errors in environment information. R2 interacts with a 'side table' and 'table lamp' in the living room, which do not exist. R4 interacts with a 'bottle of water' and 'window', which are also ungrounded. R2 also interacts with a 'blue couch' and 'red couch', but only one Sofa exists.",
+    "SC_reason": "The action order has inconsistencies. For example, R4 returns to the bedroom with a water bottle at [t=3] without ever picking one up, and R2 places a water bottle at [t=8] without acquiring it.",
+    "CQ_reason": "The necessary collaboration hardly takes place. The robots work independently in different rooms without complementing each other, and many actions are verification-only steps that do not contribute to a shared goal."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. R4 moves a trash bin, but the main goal of setting up a comfortable isolation room with water and necessities is not met.",
+    "GF_reason": "R4 interacts with a 'water bottle' in the bedroom, which does not exist. R3's action to go to 'bathroom essentials' is underspecified.",
+    "SC_reason": "The action order is somewhat logical for the few actions taken (go to, pick up, put down), but it involves a hallucinated object, violating prerequisites.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 is completely idle, and R2 and R3 only perform single movement actions without contributing to the goal."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan reflects some goals by setting up the bedroom with a mug, paper towels, and a lamp. However, it relies on a hallucinated water bottle for the main hydration goal.",
+    "GF_reason": "The plan considers the environment overall, but there are ungrounded objects: R2 gets a 'bottle of water' from the kitchen (only WineBottle exists), and R2 moves a 'small table' in the living room (CoffeeTable exists, but is ambiguous).",
+    "SC_reason": "The overall action order is reasonable. Robots move to locations, pick up items, and bring them to the bedroom in a logical sequence.",
+    "CQ_reason": "The main collaborative relationships are formed. R2, R3, and R4 work in parallel to bring items to the bedroom, showing good parallel execution and goal alignment."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 5,
+    "TF_reason": "The plan reflects some goals by bringing a filled mug, sofa, lamp, and bread to the bedroom. However, it misses the 10-minute deadline (ends at [t=11], which is 12 minutes) and relies on hallucinated items for part of the setup.",
+    "GF_reason": "There are major errors in environment information. R3 interacts with 'water and the snacks' and 'medications' in the kitchen, which do not exist.",
+    "SC_reason": "The overall action order is reasonable and temporal dependencies are respected. R1 fills the mug, and R4 picks it up later. R1 passes the bread to R4, who receives it correctly.",
+    "CQ_reason": "Most of the necessary collaboration takes place. R1 cannot navigate, so R4 explicitly helps transport the mug and bread. R2 uses its heavy lifting capability to move the sofa. Explicit collaboration and capability complementarity are well demonstrated."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. It consists of random, disconnected actions that do not set up an isolation room.",
+    "GF_reason": "There are major errors in environment information. 'water jug', 'blankets', 'snacks', 'basket', and 'tray' are hallucinated. Actions like 'Put the object' are underspecified.",
+    "SC_reason": "The action order and state changes are insufficiently considered. Robots pick up multiple items without putting them down and interact with underspecified objects.",
+    "CQ_reason": "The necessary collaboration does not take place at all. The robots perform isolated actions without any goal alignment or interaction."
+   }
+  }
+ }
+}
