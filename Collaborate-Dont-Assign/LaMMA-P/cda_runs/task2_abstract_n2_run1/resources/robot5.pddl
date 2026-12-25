@@ -1,1 +1,0 @@
-/home/user/journal_co/Collaborate-Dont-Assign/LaMMA-P/resources/robot5.pddl
