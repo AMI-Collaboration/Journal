@@ -1,0 +1,63 @@
+{
+  "simple|2|0": {
+    "labels": {
+      "PLAN_A": "baseline_independent",
+      "PLAN_B": "baseline_central",
+      "PLAN_C": "baseline_smart_llm",
+      "PLAN_D": "baseline_lamma_p",
+      "PLAN_E": "ours_cda"
+    },
+    "scores": {
+      "baseline_independent": {
+        "TF": 4,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan reflects the main goals of turning off the room light and turning on the faucet, but the execution is highly redundant and chaotic.",
+        "GF_reason": "There is a major error in environment information: R2 and R4 attempt to turn off a room light in the bathroom (FP401), but there is no light or lamp listed in the bathroom objects.",
+        "SC_reason": "State changes are insufficiently considered, as multiple robots attempt to turn off the same light and turn on the same faucet repeatedly (e.g., R1 and R3 turning on the faucet at t=3 after R2 and R4 already did so at t=1).",
+        "CQ_reason": "There is severe duplication of roles and unnecessary movement. All robots attempt to perform the exact same tasks, and R1 and R3 travel to the bathroom to perform a task that was already completed, showing a complete lack of efficient role division."
+      },
+      "baseline_central": {
+        "TF": 5,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 5,
+        "TF_reason": "The plan successfully achieves all the main goals of the Task Instruction. R1 turns off the bedroom light and R2 turns on the bathroom faucet, fulfilling the task requirements completely.",
+        "GF_reason": "The actions are fully grounded in the environment and respect the robots' capabilities. R1 is in the bedroom and interacts with the light (DeskLamp), while R2 is in the bathroom, moves to the sink, and interacts with the faucet. Both robots have the 'ToggleObject' capability required for these actions.",
+        "SC_reason": "The sequence of actions is logically consistent. R2 moves to the sink before turning on the faucet, and temporal dependencies are respected without any conflicts.",
+        "CQ_reason": "The plan demonstrates excellent collaboration through parallel execution and location-based role allocation. R1 and R2 work simultaneously in their respective starting rooms to complete the tasks efficiently, avoiding unnecessary movement or bottlenecks."
+      },
+      "baseline_smart_llm": {
+        "TF": 5,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 4,
+        "TF_reason": "The plan successfully achieves the main goals of turning off the light and turning on the faucet.",
+        "GF_reason": "The targeted objects (light switch in the bedroom and faucet in the bathroom) are grounded and the actions are physically executable by the robots.",
+        "SC_reason": "The temporal dependencies and action order are consistent and logical.",
+        "CQ_reason": "While tasks are executed in parallel, the division of roles is inefficient. Pairing robots (R1 with R3, and R2 with R4) to perform simple, single-robot tasks like toggling a switch or a faucet is an unnecessary duplication of effort."
+      },
+      "baseline_lamma_p": {
+        "TF": 5,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 5,
+        "TF_reason": "The plan successfully achieves both goals of the task instruction.",
+        "GF_reason": "R1 turns off the light in the bedroom and R2 turns on the faucet in the bathroom. Both actions target valid objects and are fully executable.",
+        "SC_reason": "The sequence of actions is consistent, and state changes are handled correctly.",
+        "CQ_reason": "The plan features efficient parallel execution and a logical division of roles, utilizing R1 and R2 in their respective rooms to complete the tasks simultaneously."
+      },
+      "ours_cda": {
+        "TF": 5,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 5,
+        "TF_reason": "The plan successfully fulfills the task instructions by turning off the room light and turning on the faucet.",
+        "GF_reason": "The actions are physically feasible. R2 is located in the bathroom (FP401) where the faucet is present, and R2 has the ToggleObject capability to operate both the light and the faucet.",
+        "SC_reason": "The sequence of actions is logical and consistent, with no prerequisite violations.",
+        "CQ_reason": "Although only one robot (R2) is utilized, the task is simple and localized to one room, making single-agent execution the most efficient approach. Unnecessary collaboration is avoided."
+      }
+    }
+  }
+}

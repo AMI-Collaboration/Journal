@@ -1,0 +1,63 @@
+{
+  "simple|2|0": {
+    "labels": {
+      "PLAN_A": "baseline_independent",
+      "PLAN_B": "baseline_central",
+      "PLAN_C": "baseline_smart_llm",
+      "PLAN_D": "baseline_lamma_p",
+      "PLAN_E": "ours_cda"
+    },
+    "scores": {
+      "baseline_independent": {
+        "TF": 4,
+        "GF": 2,
+        "SC": 3,
+        "CQ": 2,
+        "TF_reason": "The plan reflects the main goals of turning off the light and turning on the faucet, but includes unnecessary duplicated actions.",
+        "GF_reason": "R2 attempts to turn off the room light using a switch in the bathroom, but there is no light or switch in the bathroom's object list.",
+        "SC_reason": "There is a state inconsistency as R1 turns on the faucet at [t=3], which was already turned on by R2 at [t=1].",
+        "CQ_reason": "There are duplicated roles as both R1 and R2 attempt to turn on the faucet, and R1 makes an unnecessary movement to the bathroom, showing poor collaboration quality."
+      },
+      "baseline_central": {
+        "TF": 4,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 3,
+        "TF_reason": "The plan reflects the main goals of the task.",
+        "GF_reason": "R1 moves to the bathroom at [t=0] and then attempts to turn off the bedroom light at [t=1], which is a physically infeasible action due to spatial constraints.",
+        "SC_reason": "The action order is jumbled, as R1 moves away from the bedroom before interacting with the light located in the bedroom.",
+        "CQ_reason": "Roles are divided between the robots, but R1's actions are inconsistent with its location, reducing the effectiveness of the collaboration."
+      },
+      "baseline_smart_llm": {
+        "TF": 5,
+        "GF": 3,
+        "SC": 5,
+        "CQ": 5,
+        "TF_reason": "The plan meets the main goals and intent, with each robot successfully contributing to the shared goal.",
+        "GF_reason": "R1 interacts with a 'light switch', which is not explicitly in the bedroom's object list (only DeskLamp is present), making its feasibility slightly ambiguous though inferable from the task instruction.",
+        "SC_reason": "The actions consistently reflect prerequisites and state changes in a logical order.",
+        "CQ_reason": "The plan demonstrates parallel execution and flexible role allocation, improving overall efficiency by having each robot handle the task in their respective starting rooms."
+      },
+      "baseline_lamma_p": {
+        "TF": 4,
+        "GF": 3,
+        "SC": 2,
+        "CQ": 3,
+        "TF_reason": "The plan reflects the main goals overall, but breaks them down into non-standard sub-actions.",
+        "GF_reason": "Similar to PLAN_C, the 'light switch' is not in the object list, making its feasibility ambiguous.",
+        "SC_reason": "The plan includes multiple steps like 'Arrive at', 'Start switching', and 'Finish switching' which do not represent clear state changes, making the sequence hard to execute as standard actions.",
+        "CQ_reason": "Parallel execution is present, but the inclusion of non-state-changing and underspecified steps reduces the efficiency and quality of the collaboration."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 5,
+        "CQ": 2,
+        "TF_reason": "The plan achieves the goal of turning on the faucet, as R2 successfully interacts with the Faucet in the bathroom. However, the goal to turn off the room light is not achieved because R2 attempts to turn off a 'light' in the bathroom, which does not exist in the environment. Thus, some goals are reflected but a main goal is not completed.",
+        "GF_reason": "R2's action to turn on the faucet is executable since the Faucet exists in the bathroom (FP401). However, R2's action to turn off the 'light' in the bathroom involves an ungrounded object, as there is no light or lamp listed in FP401. This is a major error in environment information.",
+        "SC_reason": "The action order is sequential and logically consistent. R2 performs its actions one after the other without any temporal or prerequisite violations.",
+        "CQ_reason": "There is a lack of necessary collaboration. R1, which is located in the bedroom (FP301) where a DeskLamp is available, remains completely idle. Instead of utilizing R1 to turn off the light in the bedroom, the plan incorrectly assigns both tasks to R2, leading to an ungrounded action and inefficient use of the available agents."
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "simple|8|0": {
+    "labels": {
+      "PLAN_A": "ours_cda",
+      "PLAN_B": "baseline_central",
+      "PLAN_C": "baseline_independent",
+      "PLAN_D": "baseline_smart_llm",
+      "PLAN_E": "baseline_lamma_p"
+    },
+    "scores": {
+      "ours_cda": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 3,
+        "CQ": 2,
+        "TF_reason": "The plan completely ignores all machines in the environment (such as the CoffeeMachine, Microwave, Toaster, Fridge, Laptops, Television, and AlarmClock) and only attempts to turn on lamps, failing to reflect most of the goals of the Task Instruction.",
+        "GF_reason": "There is a major error in environment information: at [t=0], R2 attempts to turn on a 'lamp on the table' in the living room, but only a FloorLamp exists there. R3's action on the DeskLamp in the bedroom is executable.",
+        "SC_reason": "The basic sequence of moving and acting is appropriate, but there is a major state inconsistency: at [t=3], R4 turns on the lamp in the bedroom, which was already turned on by R3 at [t=0].",
+        "CQ_reason": "There are duplicated roles and inefficient collaboration. R4 travels to the living room and bedroom to perform tasks that R2 and R3 (who are already in those rooms) could easily do or have already done. Furthermore, R1 is left completely idle despite there being multiple machines in the kitchen."
+      },
+      "baseline_central": {
+        "TF": 2,
+        "GF": 1,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan attempts to address the task but relies entirely on underspecified actions (e.g., 'Turn on the kitchen lights', 'Turn on the kitchen appliances') rather than targeting the specific lamps and machines present in the environment (such as the CoffeeMachine, Microwave, FloorLamp, DeskLamp, etc.). Additionally, actions like 'Check for any additional machines' are verification-only steps that do not change the state. Consequently, there are almost no valid actions for achieving the goals.",
+        "GF_reason": "Almost all actions in the plan are underspecified, failing to identify the actual objects to be interacted with. Furthermore, the plan includes ungrounded actions, such as turning on 'bathroom lights' when no lamp or light object exists in the bathroom's environment list. Because of these pervasive grounding issues, most of the plan is impossible to execute.",
+        "SC_reason": "Because the actions are underspecified and do not target specific objects, concrete state changes are missing. The plan merely groups vague actions by category (lights at t=0, appliances at t=1) without considering the actual prerequisites or state changes required for the specific objects in each room.",
+        "CQ_reason": "The robots operate entirely independently in their starting rooms, and no necessary collaboration takes place. Furthermore, R3 and R4 are assigned verification-only steps ('Check for any additional machines') at t=1, which do not contribute to the shared goal, reflecting poor role allocation and inefficiency."
+      },
+      "baseline_independent": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 2,
+        "TF_reason": "The plan misses many specific machines (CoffeeMachine, Kettle, Toaster, Laptops) and relies heavily on ungrounded objects and underspecified actions ('any lamps and machines').",
+        "GF_reason": "The plan includes ungrounded objects such as 'ceiling light', 'lamp near the piano', 'bathroom light', 'kitchen light', 'living room light', and 'bedroom light'. It also uses underspecified actions like 'Turn on any lamps and machines'.",
+        "SC_reason": "The sequential order of moving and acting is generally reasonable, despite the invalidity of the actions.",
+        "CQ_reason": "The collaboration is highly inefficient. R3 and R4 move together from room to room to perform underspecified actions, duplicating roles rather than dividing the tasks effectively."
+      },
+      "baseline_smart_llm": {
+        "TF": 3,
+        "GF": 2,
+        "SC": 5,
+        "CQ": 3,
+        "TF_reason": "The plan successfully targets some lamps, the microwave, TV, and computer (laptop). However, it misses several machines including the CoffeeMachine, Kettle, Toaster, and the living room Laptop.",
+        "GF_reason": "The plan includes ungrounded objects: R1 tries to go to and switch on a 'stove' in the kitchen (which does not exist), and R4 tries to interact with a 'lamp' in the bathroom (which has no lamp).",
+        "SC_reason": "The sequence of going to an object and then switching it on is logically consistent and respects prerequisites.",
+        "CQ_reason": "The robots execute tasks in parallel, which is good, but R4 is assigned an impossible task (bathroom lamp) and does nothing else, reducing the overall effectiveness of the collaboration."
+      },
+      "baseline_lamma_p": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 2,
+        "TF_reason": "The plan misses many machines (CoffeeMachine, Kettle, Toaster, living room Laptop). Furthermore, R1 and R4 attempt to interact with non-existent objects, failing to achieve those parts of the goal.",
+        "GF_reason": "The plan contains several ungrounded objects: a 'lamp' in the kitchen, a 'lamp' in the bathroom, and an 'oven' in the kitchen.",
+        "SC_reason": "The sequence of going to an object and switching it on is consistent, though the initial 'Start the activity' steps are unnecessary no-ops.",
+        "CQ_reason": "R4 is assigned to a non-existent lamp and does nothing else. R1 is assigned to a non-existent lamp and oven before finally interacting with the microwave. The division of roles is poor and inefficient."
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "simple|10|0": {
+    "labels": {
+      "PLAN_A": "baseline_central",
+      "PLAN_B": "ours_cda",
+      "PLAN_C": "baseline_smart_llm",
+      "PLAN_D": "baseline_lamma_p",
+      "PLAN_E": "baseline_independent"
+    },
+    "scores": {
+      "baseline_central": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan attempts to empty the trash cans, but it relies entirely on an ungrounded 'main trash disposal area' and ungrounded 'trash' objects. Because the main goal depends on these ungrounded elements, it is not validly achieved.",
+        "GF_reason": "The plan hallucinates a 'main trash disposal area' and 'trash' (as separate objects to be picked up), which do not exist in the provided environment lists. This constitutes a major error in environment information.",
+        "SC_reason": "The sequence of actions (picking up, moving, and disposing) is logically ordered and temporally consistent, though it operates on ungrounded objects and locations.",
+        "CQ_reason": "The robots execute their tasks in parallel, which is an efficient way to handle the distributed nature of the task, even though explicit collaboration is not strictly necessary."
+      },
+      "ours_cda": {
+        "TF": 3,
+        "GF": 5,
+        "SC": 5,
+        "CQ": 3,
+        "TF_reason": "The task requires emptying the trash cans. The plan successfully empties the trash cans in the kitchen (R1) and living room (R2). However, it completely misses the trash cans in the bedroom and bathroom. R3 interacts with a trash bag instead of the trash can, and R4 is not utilized at all. Thus, many main goals are missing.",
+        "GF_reason": "All objects interacted with (trash can, trash bag) exist in their respective rooms according to the environment information. The robots' capabilities are respected, as all robots can navigate and manipulate these objects. R2 empties the trash can without explicitly picking it up, which is a minor ambiguity but remains executable.",
+        "SC_reason": "The sequence of actions for each robot is logical and consistent. R1 picks up, empties, and puts down the trash can in order. R3 picks up, moves, and puts down the trash bag sequentially. R2's action is a single step but temporally consistent.",
+        "CQ_reason": "The plan utilizes parallel execution for R1, R2, and R3, which is an efficient way to handle distributed tasks. However, R4 is left completely idle despite there being a trash can in the bathroom, and R3's actions do not contribute to the shared goal. There is no proactive assistance to cover the missing tasks, making the overall effect of working together insufficient."
+      },
+      "baseline_smart_llm": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 4,
+        "CQ": 4,
+        "TF_reason": "The plan attempts to empty the trash cans but relies on ungrounded 'trash' and a 'DisposalArea'. Since the main goal depends on these ungrounded elements, it is not validly achieved.",
+        "GF_reason": "The 'DisposalArea' and 'trash' are ungrounded and do not exist in the environment. This is a major error in environment information.",
+        "SC_reason": "The sequence of going to the trash can, picking up the trash, moving to a disposal area, and putting it there is logically ordered.",
+        "CQ_reason": "The robots work in parallel to complete their respective room's tasks, demonstrating good independent execution and parallel efficiency."
+      },
+      "baseline_lamma_p": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 5,
+        "CQ": 4,
+        "TF_reason": "The plan attempts to empty all trash cans and even includes returning them to their original rooms, but it relies on an ungrounded 'disposal location', meaning the goal is not validly achieved.",
+        "GF_reason": "The 'disposal location' is ungrounded and does not exist in the environment, which is a major error in environment information.",
+        "SC_reason": "The action order is highly consistent and logical, including picking up the cans, moving, emptying them, and returning them to their original rooms.",
+        "CQ_reason": "The robots execute their tasks in parallel, demonstrating efficient parallel execution for a distributed task."
+      },
+      "baseline_independent": {
+        "TF": 2,
+        "GF": 1,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan attempts to empty the trash cans but hallucinates multiple locations and objects, failing to achieve the goal validly.",
+        "GF_reason": "The plan includes many ungrounded objects and locations, such as 'outside door', 'main kitchen trash', 'larger waste container', and 'outdoor bin', making most of the plan impossible to execute.",
+        "SC_reason": "The action order has major inconsistencies, such as R3 emptying a trash can into the 'main kitchen trash' at [t=2] while R1 is simultaneously taking the kitchen trash can outside.",
+        "CQ_reason": "The robots' actions are disjointed and uncoordinated. The division of roles is inefficient, with conflicting actions and unnecessary movements."
+      }
+    }
+  }
+}

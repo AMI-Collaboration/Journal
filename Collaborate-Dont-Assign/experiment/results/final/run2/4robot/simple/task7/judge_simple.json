@@ -1,0 +1,63 @@
+{
+  "simple|7|0": {
+    "labels": {
+      "PLAN_A": "ours_cda",
+      "PLAN_B": "baseline_independent",
+      "PLAN_C": "baseline_smart_llm",
+      "PLAN_D": "baseline_lamma_p",
+      "PLAN_E": "baseline_central"
+    },
+    "scores": {
+      "ours_cda": {
+        "TF": 2,
+        "GF": 2,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan fails to reflect the main goal of clearing all tables and counters. Instead of clearing them, the robots move objects (apple, bread, plate, pan, bowl, spoon) from the kitchen counter and place them onto the living room coffee table, which clutters another main table. Additionally, R3 places a laptop onto the coffee table, and many objects are left on the kitchen counter.",
+        "GF_reason": "There are major errors in environment information. R2 picks up a 'muffin' at [t=1], which does not exist in the kitchen. R3 interacts with a 'desk' at [t=1] and [t=2], which does not exist in the living room. Furthermore, R2 repeatedly moves to the kitchen at [t=0], [t=4], and [t=5] despite already starting there.",
+        "SC_reason": "The plan contains multiple state inconsistencies and illogical sequences. R1 picks up the bread at [t=4] and then picks it up again at [t=5] without having put it down. R1 also puts down the bread at [t=8] and then puts it down again at [t=21].",
+        "CQ_reason": "Collaboration is highly inefficient and unbalanced. R4 is completely idle throughout the plan. R3 stops acting after [t=3]. R1 performs a long, inefficient sequence of repetitive tasks alone from [t=9] to [t=21] without any parallel assistance from the other available robots. The explicit collaboration at [t=7] ('Bring the bread for R2') is also nonsensical as R1 executes it independently."
+      },
+      "baseline_independent": {
+        "TF": 2,
+        "GF": 1,
+        "SC": 1,
+        "CQ": 1,
+        "TF_reason": "The plan attempts to clear some items, but many objects are missed. The actions are highly conflicting, making actual goal achievement impossible.",
+        "GF_reason": "The plan includes hallucinated objects (muffin, paper) and locations (desk). It also includes underspecified actions ('item', 'small object'). Furthermore, R1 and R2, as well as R3 and R4, attempt to pick up and place the exact same objects (apple, vase) simultaneously.",
+        "SC_reason": "The action order is completely compromised by simultaneous conflicting actions on the same objects by different robots, making execution impossible.",
+        "CQ_reason": "The robots duplicate each other's actions exactly (R1/R2 and R3/R4), leading to severe conflicts and no effective collaboration or role division."
+      },
+      "baseline_smart_llm": {
+        "TF": 1,
+        "GF": 1,
+        "SC": 2,
+        "CQ": 1,
+        "TF_reason": "The plan does not specify any valid actions to clear the tables and counters. 'Clean the table' does not clear objects.",
+        "GF_reason": "Every action is underspecified ('the object', 'the storage location', 'Clean the table'), making them unexecutable.",
+        "SC_reason": "The sequence of going to, picking up, and storing an object is logically ordered, but the lack of grounded objects makes state changes invalid.",
+        "CQ_reason": "R1's participation is only mentioned in parentheses of R2's actions, R4 is missing, and R3's action is vague. There is no meaningful collaboration."
+      },
+      "baseline_lamma_p": {
+        "TF": 1,
+        "GF": 1,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan attempts to clear items from cabinets and shelves instead of the main tables and counters, failing to address the task instruction.",
+        "GF_reason": "The plan includes hallucinated objects (book, magazine) and underspecified objects (decorative item). It also assumes incorrect initial locations for objects (e.g., pan, apple, bread in the cabinet; remote on the shelf).",
+        "SC_reason": "The plan consists of only two steps with high-level 'clear' commands, lacking a proper sequence of picking and placing objects.",
+        "CQ_reason": "The robots act independently without any coordination, and their actions are entirely misdirected."
+      },
+      "baseline_central": {
+        "TF": 2,
+        "GF": 1,
+        "SC": 2,
+        "CQ": 2,
+        "TF_reason": "The plan mentions clearing the counters and tables, but uses high-level, unexecutable commands without targeting specific objects.",
+        "GF_reason": "All actions are underspecified ('Clear the main kitchen counter', 'Move any remaining items'). No specific objects from the environment are identified or interacted with.",
+        "SC_reason": "The plan has a basic two-step sequence, but the lack of concrete actions means no valid state changes occur.",
+        "CQ_reason": "There is a theoretical division of labor by assigning different tables to different robots, but the lack of grounded actions renders the collaboration ineffective."
+      }
+    }
+  }
+}

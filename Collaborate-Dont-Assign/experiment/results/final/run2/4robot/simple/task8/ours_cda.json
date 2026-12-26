@@ -1,0 +1,917 @@
+{
+  "method": "cda",
+  "task_n": "task8_simple",
+  "raw_result": {
+    "task_n": "task8_simple",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "Turn on all lamps and machines",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R2 [LOCAL] Turn on the lamp on the table.\n- R3 [LOCAL] Turn on the lamp on the desk.\n- R4 [LOCAL] Move to the living room.\n\n[t=1]\n- R4 [HELP] Turn on the lamp for R2 in the living room.\n\n[t=2]\n- R4 [LOCAL] Move to the bedroom.\n\n[t=3]\n- R4 [HELP] Turn on the lamp for R3 in the bedroom.",
+    "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R2 [LOCAL] Turn on the lamp on the table.\n- R3 [LOCAL] Turn on the lamp on the desk.\n- R4 [LOCAL] Move to the living room.\n\n[t=1]\n- R4 [HELP] Turn on the lamp for R2 in the living room.\n\n[t=2]\n- R4 [LOCAL] Move to the bedroom.\n\n[t=3]\n- R4 [HELP] Turn on the lamp for R3 in the bedroom.\n\n### Provenance\n\n#### Collaborations\n(none)\n\n#### Proposals (without a request)\n- R1-1 by R1 for R2 goal 0: bring lamp @living_room -> not adopted [unresolved] Graph LLM made no decision\n- R2-2 by R2 for R3 goal 0: bring lamp @bedroom -> not adopted [unresolved] Graph LLM made no decision\n- R4-1 by R4 for R2 goal 0: turn_on lamp @living_room -> adopted [graph_llm] R4 can turn on the lamp in the living room directly, which completes the task in the main room efficiently.\n- R4-2 by R4 for R3 goal 0: turn_on lamp @bedroom -> adopted [graph_llm] R4 can also turn on the lamp in the bedroom directly, which completes the task efficiently without moving lamps.\n\n#### Order checks\n- C1: lamp arrives in bedroom before R4-2m? independent (applied) R4-2 does not depend on the lamp being moved to the bedroom.\n- C2: lamp arrives in living_room before R4-1m? independent (applied) R4-1 does not depend on the lamp being moved to the living room.\n\n#### Hand-over orders added by code\n- R4-1 before R4-2m: one help at a time\n\n#### Batches (same action on several objects in one time step)\n(none)\n\n#### Candidates not selected\n- R1-1 (R1) HELP bring lamp\n- R2-2 (R2) HELP bring lamp\n\n#### Dropped\n(none)\n\n#### Unresolved\n- rejected drop {'step': 'R2-1', 'kind': 'duplicate', 'duplicate_of': 'R4-1'}: R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead\n- rejected drop {'step': 'R3-1', 'kind': 'duplicate', 'duplicate_of': 'R4-2'}: R3-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead\n- rejected drop {'step': 'R4-1', 'kind': 'duplicate', 'duplicate_of': 'R2-1'}: Stage 3 answers and proposals are chosen with select / adopt\n- rejected drop {'step': 'R4-2', 'kind': 'duplicate', 'duplicate_of': 'R3-1'}: Stage 3 answers and proposals are chosen with select / adopt\n- [duplicate] same work more than once: R2-1 (R2 LOCAL turn_on lamp @living_room, t=0); R3-1 (R3 LOCAL turn_on lamp @bedroom, t=0); R4-1 (R4 HELP turn_on lamp @living_room, t=1); R4-2 (R4 HELP turn_on lamp @bedroom, t=3)\n\n#### Uncovered goals\n(none)",
+    "offers": {
+      "R1": {
+        "robot": "R1",
+        "room": "kitchen",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [],
+        "need_from_others": [],
+        "has_items": [
+          "mug",
+          "spray bottle",
+          "apple",
+          "blender",
+          "microwave",
+          "knife"
+        ],
+        "reasoning": "The kitchen has no lamps or machines to turn on, so I will assist the other robots with their tasks.",
+        "item_places": {
+          "mug": "cabinet",
+          "spray bottle": "cabinet",
+          "apple": "counter",
+          "blender": "counter",
+          "microwave": "counter",
+          "knife": "counter"
+        },
+        "out_of_reach": []
+      },
+      "R2": {
+        "robot": "R2",
+        "room": "living_room",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "turn on lamp"
+        ],
+        "need_from_others": [],
+        "has_items": [
+          "lamp"
+        ],
+        "reasoning": "I can turn on the lamp in the living room, which is part of the task.",
+        "item_places": {
+          "lamp": "table"
+        },
+        "out_of_reach": []
+      },
+      "R3": {
+        "robot": "R3",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "turn on lamp"
+        ],
+        "need_from_others": [],
+        "has_items": [
+          "lamp"
+        ],
+        "reasoning": "I can turn on the lamp in the bedroom to contribute to the task.",
+        "item_places": {
+          "lamp": "desk"
+        },
+        "out_of_reach": []
+      },
+      "R4": {
+        "robot": "R4",
+        "room": "bathroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [],
+        "need_from_others": [],
+        "has_items": [],
+        "reasoning": "The bathroom does not have any lamps or machines to turn on.",
+        "item_places": {},
+        "out_of_reach": []
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "robot": "R1",
+        "goals": [
+          "help other robots"
+        ],
+        "steps": [],
+        "answers": [
+          {
+            "id": "R1-1",
+            "robot": "R1",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "lamp",
+            "room": "living_room",
+            "place": "table",
+            "target": "R2",
+            "after": [],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "R2 needs a lamp to complete its goal.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ],
+            "from_room": null
+          }
+        ]
+      },
+      "R2": {
+        "robot": "R2",
+        "goals": [
+          "turn on the lamp in the living room"
+        ],
+        "steps": [
+          {
+            "id": "R2-1",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "lamp",
+            "room": "living_room",
+            "place": "table",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ],
+            "from_room": "living_room"
+          }
+        ],
+        "answers": [
+          {
+            "id": "R2-2",
+            "robot": "R2",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "lamp",
+            "room": "bedroom",
+            "place": "desk",
+            "target": "R3",
+            "after": [
+              "R3-1"
+            ],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "R3 needs the lamp to turn on but hasn't moved it.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ],
+            "from_room": null
+          }
+        ]
+      },
+      "R3": {
+        "robot": "R3",
+        "goals": [
+          "turn on the lamp in the bedroom"
+        ],
+        "steps": [
+          {
+            "id": "R3-1",
+            "robot": "R3",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "lamp",
+            "room": "bedroom",
+            "place": "desk",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ],
+            "from_room": "bedroom"
+          }
+        ],
+        "answers": []
+      },
+      "R4": {
+        "robot": "R4",
+        "goals": [
+          "help other robots"
+        ],
+        "steps": [],
+        "answers": [
+          {
+            "id": "R4-1",
+            "robot": "R4",
+            "type": "HELP",
+            "verb": "turn_on",
+            "object": "lamp",
+            "room": "living_room",
+            "place": "table",
+            "target": "R2",
+            "after": [],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "I can move to the living room and turn on the lamp.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ],
+            "from_room": null
+          },
+          {
+            "id": "R4-2",
+            "robot": "R4",
+            "type": "HELP",
+            "verb": "turn_on",
+            "object": "lamp",
+            "room": "bedroom",
+            "place": "desk",
+            "target": "R3",
+            "after": [],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "I can move to the bedroom and turn on the lamp.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "lamp"
+            ],
+            "from_room": null
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "decisions": [
+        {
+          "request": null,
+          "robot": "R1",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R2 needs a lamp to complete its goal.",
+          "for": "R2",
+          "status": "accepted",
+          "answer": "R1-1"
+        },
+        {
+          "request": null,
+          "robot": "R2",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "R3 needs the lamp to turn on but hasn't moved it.",
+          "for": "R3",
+          "status": "accepted",
+          "answer": "R2-2"
+        },
+        {
+          "request": null,
+          "robot": "R4",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "I can move to the living room and turn on the lamp.",
+          "for": "R2",
+          "status": "accepted",
+          "answer": "R4-1"
+        },
+        {
+          "request": null,
+          "robot": "R4",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "I can move to the bedroom and turn on the lamp.",
+          "for": "R3",
+          "status": "accepted",
+          "answer": "R4-2"
+        }
+      ],
+      "candidates": []
+    },
+    "graph": {
+      "summary": "MAIN ROOM: living_room (the user is in this room: \"me\", \"the room\" and places the TASK does not put in a room mean the living_room)\n\nDEADLINE: 20 minutes = time steps t=0..19\n\nROBOTS\nR1 | kitchen | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR2 | living_room | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR3 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR4 | bathroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3; @a->b = the step starts in room a and ends in room b)\nR1 goals: [0] help other robots\nR2 goals: [0] turn on the lamp in the living room\n  R2-1 LOCAL turn_on lamp @living_room/table (goal 0)\nR3 goals: [0] turn on the lamp in the bedroom\n  R3-1 LOCAL turn_on lamp @bedroom/desk (goal 0)\nR4 goals: [0] help other robots\n\nREQUESTS\n(none)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n+ R1-1 by R1: bring lamp @living_room/table | for R2 goal 0 \"turn on the lamp in the living room\" | cycle: no | makespan if adopted: 3 | \"R2 needs a lamp to complete its goal.\"\n+ R2-2 by R2: bring lamp @bedroom/desk | for R3 goal 0 \"turn on the lamp in the bedroom\" | after R3-1 | cycle: no | makespan if adopted: 3 | \"R3 needs the lamp to turn on but hasn't moved it.\"\n+ R4-1 by R4: turn_on lamp @living_room/table | for R2 goal 0 \"turn on the lamp in the living room\" | cycle: no | makespan if adopted: 2 | \"I can move to the living room and turn on the lamp.\"\n+ R4-2 by R4: turn_on lamp @bedroom/desk | for R3 goal 0 \"turn on the lamp in the bedroom\" | cycle: no | makespan if adopted: 2 | \"I can move to the bedroom and turn on the lamp.\"\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\n(none)\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n(none)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n(none)\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n(none)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n(none)\n\nSAME KIND OF OBJECT IN DIFFERENT PLACES (different physical objects, each robot handles its own. Read the TASK and answer every one: need = \"all\" when the task needs every one of them, \"one\" when one is enough; then keep = the robot whose object stays)\nK1: lamp | R2: living_room/table -> living_room/table (R2-1) | R3: bedroom/desk -> bedroom/desk (R3-1)\n\nPOSSIBLE DUPLICATES\nD1: R1-1 (bring lamp) | R2-2 (bring lamp)\nD2: R2-1 (turn_on lamp) | R3-1 (turn_on lamp) | R4-1 (turn_on lamp) | R4-2 (turn_on lamp)\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\nC1: lamp arrives in bedroom (by R2-2) ? R4-2m (R4 LOCAL move  @bathroom->bedroom)\nC2: lamp arrives in living_room (by R1-1) ? R4-1m (R4 LOCAL move  @bathroom->living_room)\n\nCONFLICTS\n- lamp moved more than once (keep one): R1-1 (R1 bring lamp @living_room, proposal); R2-2 (R2 bring lamp @bedroom, proposal)\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 1 | R1 no steps | R2 ends t=0 | R3 ends t=0 | R4 no steps",
+      "llm_output": {
+        "select": [],
+        "adopt": [
+          {
+            "proposal": "R4-1",
+            "adopt": true,
+            "reason": "R4 can turn on the lamp in the living room directly, which completes the task in the main room efficiently."
+          },
+          {
+            "proposal": "R4-2",
+            "adopt": true,
+            "reason": "R4 can also turn on the lamp in the bedroom directly, which completes the task efficiently without moving lamps."
+          }
+        ],
+        "merge": [],
+        "drop": [
+          {
+            "step": "R2-1",
+            "kind": "duplicate",
+            "duplicate_of": "R4-1",
+            "reason": "R4-1 turns on the same lamp in the living room, fulfilling R2's goal."
+          },
+          {
+            "step": "R3-1",
+            "kind": "duplicate",
+            "duplicate_of": "R4-2",
+            "reason": "R4-2 turns on the same lamp in the bedroom, fulfilling R3's goal."
+          }
+        ],
+        "order": [],
+        "order_check": [
+          {
+            "check": "C1",
+            "answer": "independent",
+            "reason": "R4-2 does not depend on the lamp being moved to the bedroom."
+          },
+          {
+            "check": "C2",
+            "answer": "independent",
+            "reason": "R4-1 does not depend on the lamp being moved to the living room."
+          }
+        ],
+        "copies": [
+          {
+            "check": "K1",
+            "need": "all",
+            "reason": "The task requires all lamps to be turned on in their respective locations."
+          }
+        ],
+        "batch": []
+      },
+      "applied_ops": [
+        {
+          "op": "adopt",
+          "proposal": "R4-1",
+          "adopt": true,
+          "by": "graph_llm",
+          "reason": "R4 can turn on the lamp in the living room directly, which completes the task in the main room efficiently."
+        },
+        {
+          "op": "adopt",
+          "proposal": "R4-2",
+          "adopt": true,
+          "by": "graph_llm",
+          "reason": "R4 can also turn on the lamp in the bedroom directly, which completes the task efficiently without moving lamps."
+        }
+      ],
+      "rejected_ops": [
+        {
+          "op": "drop",
+          "input": {
+            "step": "R2-1",
+            "kind": "duplicate",
+            "duplicate_of": "R4-1"
+          },
+          "why": "R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+        },
+        {
+          "op": "drop",
+          "input": {
+            "step": "R3-1",
+            "kind": "duplicate",
+            "duplicate_of": "R4-2"
+          },
+          "why": "R3-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+        },
+        {
+          "op": "drop",
+          "input": {
+            "step": "R4-1",
+            "kind": "duplicate",
+            "duplicate_of": "R2-1"
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        },
+        {
+          "op": "drop",
+          "input": {
+            "step": "R4-2",
+            "kind": "duplicate",
+            "duplicate_of": "R3-1"
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        }
+      ],
+      "orders": [],
+      "selection": {},
+      "final": {
+        "makespan": 4,
+        "times": {
+          "R2-1": 0,
+          "R3-1": 0,
+          "R4-1m": 0,
+          "R4-1": 1,
+          "R4-2m": 2,
+          "R4-2": 3
+        },
+        "pairs": [],
+        "removed": {
+          "R1-1": {
+            "why": "proposal not adopted",
+            "root": "R1-1",
+            "covered_by": null,
+            "bridge": false
+          },
+          "R2-2": {
+            "why": "proposal not adopted",
+            "root": "R2-2",
+            "covered_by": null,
+            "bridge": false
+          },
+          "R1-1m": {
+            "why": "goes with a removed step",
+            "root": "R1-1",
+            "covered_by": null,
+            "bridge": false
+          },
+          "R2-2m": {
+            "why": "goes with a removed step",
+            "root": "R2-2",
+            "covered_by": null,
+            "bridge": false
+          }
+        }
+      },
+      "repair": {
+        "problems": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-1",
+              "R3-1",
+              "R4-1",
+              "R4-2"
+            ],
+            "text": "same work more than once: R2-1 (R2 LOCAL turn_on lamp @living_room, t=0); R3-1 (R3 LOCAL turn_on lamp @bedroom, t=0); R4-1 (R4 HELP turn_on lamp @living_room, t=1); R4-2 (R4 HELP turn_on lamp @bedroom, t=3)"
+          }
+        ],
+        "llm_output": {
+          "select": [],
+          "drop": [
+            {
+              "step": "R4-1",
+              "kind": "duplicate",
+              "duplicate_of": "R2-1",
+              "reason": "R4-1 duplicates the work already done by R2-1 in turning on the lamp in the living room."
+            },
+            {
+              "step": "R4-2",
+              "kind": "duplicate",
+              "duplicate_of": "R3-1",
+              "reason": "R4-2 duplicates the work already done by R3-1 in turning on the lamp in the bedroom."
+            }
+          ],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": []
+        },
+        "left": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-1",
+              "R3-1",
+              "R4-1",
+              "R4-2"
+            ],
+            "text": "same work more than once: R2-1 (R2 LOCAL turn_on lamp @living_room, t=0); R3-1 (R3 LOCAL turn_on lamp @bedroom, t=0); R4-1 (R4 HELP turn_on lamp @living_room, t=1); R4-2 (R4 HELP turn_on lamp @bedroom, t=3)"
+          }
+        ]
+      }
+    },
+    "report": {
+      "copies": [
+        {
+          "id": "K1",
+          "object": "lamp",
+          "chains": [
+            {
+              "robot": "R2",
+              "steps": [
+                "R2-1"
+              ],
+              "from": "living_room/table",
+              "to": "living_room/table"
+            },
+            {
+              "robot": "R3",
+              "steps": [
+                "R3-1"
+              ],
+              "from": "bedroom/desk",
+              "to": "bedroom/desk"
+            }
+          ],
+          "need": "all",
+          "keep": null,
+          "reason": "The task requires all lamps to be turned on in their respective locations.",
+          "status": "applied"
+        }
+      ],
+      "collaborations": [],
+      "proposals": [
+        {
+          "proposal": "R1-1",
+          "robot": "R1",
+          "for": "R2",
+          "goal": 0,
+          "text": "bring lamp @living_room",
+          "proposal_reason": "R2 needs a lamp to complete its goal.",
+          "adopted": false,
+          "decided_by": "unresolved",
+          "reason": "Graph LLM made no decision"
+        },
+        {
+          "proposal": "R2-2",
+          "robot": "R2",
+          "for": "R3",
+          "goal": 0,
+          "text": "bring lamp @bedroom",
+          "proposal_reason": "R3 needs the lamp to turn on but hasn't moved it.",
+          "adopted": false,
+          "decided_by": "unresolved",
+          "reason": "Graph LLM made no decision"
+        },
+        {
+          "proposal": "R4-1",
+          "robot": "R4",
+          "for": "R2",
+          "goal": 0,
+          "text": "turn_on lamp @living_room",
+          "proposal_reason": "I can move to the living room and turn on the lamp.",
+          "adopted": true,
+          "decided_by": "graph_llm",
+          "reason": "R4 can turn on the lamp in the living room directly, which completes the task in the main room efficiently."
+        },
+        {
+          "proposal": "R4-2",
+          "robot": "R4",
+          "for": "R3",
+          "goal": 0,
+          "text": "turn_on lamp @bedroom",
+          "proposal_reason": "I can move to the bedroom and turn on the lamp.",
+          "adopted": true,
+          "decided_by": "graph_llm",
+          "reason": "R4 can also turn on the lamp in the bedroom directly, which completes the task efficiently without moving lamps."
+        }
+      ],
+      "order_checks": [
+        {
+          "id": "C1",
+          "object": "lamp",
+          "room": "bedroom",
+          "deliveries": [
+            "R2-2"
+          ],
+          "step": "R4-2m",
+          "answer": "independent",
+          "reason": "R4-2 does not depend on the lamp being moved to the bedroom.",
+          "status": "applied"
+        },
+        {
+          "id": "C2",
+          "object": "lamp",
+          "room": "living_room",
+          "deliveries": [
+            "R1-1"
+          ],
+          "step": "R4-1m",
+          "answer": "independent",
+          "reason": "R4-1 does not depend on the lamp being moved to the living room.",
+          "status": "applied"
+        }
+      ],
+      "auto_orders": [
+        {
+          "before": "R4-1",
+          "after": "R4-2m",
+          "why": "one help at a time"
+        }
+      ],
+      "batches": [],
+      "handovers": {},
+      "held": [],
+      "over_hands": [],
+      "repair": {
+        "problems": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-1",
+              "R3-1",
+              "R4-1",
+              "R4-2"
+            ],
+            "text": "same work more than once: R2-1 (R2 LOCAL turn_on lamp @living_room, t=0); R3-1 (R3 LOCAL turn_on lamp @bedroom, t=0); R4-1 (R4 HELP turn_on lamp @living_room, t=1); R4-2 (R4 HELP turn_on lamp @bedroom, t=3)"
+          }
+        ],
+        "llm_output": {
+          "select": [],
+          "drop": [
+            {
+              "step": "R4-1",
+              "kind": "duplicate",
+              "duplicate_of": "R2-1",
+              "reason": "R4-1 duplicates the work already done by R2-1 in turning on the lamp in the living room."
+            },
+            {
+              "step": "R4-2",
+              "kind": "duplicate",
+              "duplicate_of": "R3-1",
+              "reason": "R4-2 duplicates the work already done by R3-1 in turning on the lamp in the bedroom."
+            }
+          ],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": []
+        },
+        "left": [
+          {
+            "kind": "duplicate",
+            "steps": [
+              "R2-1",
+              "R3-1",
+              "R4-1",
+              "R4-2"
+            ],
+            "text": "same work more than once: R2-1 (R2 LOCAL turn_on lamp @living_room, t=0); R3-1 (R3 LOCAL turn_on lamp @bedroom, t=0); R4-1 (R4 HELP turn_on lamp @living_room, t=1); R4-2 (R4 HELP turn_on lamp @bedroom, t=3)"
+          }
+        ]
+      },
+      "not_selected": [
+        {
+          "step": "R1-1",
+          "robot": "R1",
+          "text": "HELP bring lamp",
+          "why": "proposal not adopted",
+          "covered_by": null,
+          "reason": ""
+        },
+        {
+          "step": "R2-2",
+          "robot": "R2",
+          "text": "HELP bring lamp",
+          "why": "proposal not adopted",
+          "covered_by": null,
+          "reason": ""
+        }
+      ],
+      "dropped": [],
+      "unresolved": [
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R2-1",
+            "kind": "duplicate",
+            "duplicate_of": "R4-1"
+          },
+          "why": "R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+        },
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R3-1",
+            "kind": "duplicate",
+            "duplicate_of": "R4-2"
+          },
+          "why": "R3-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+        },
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R4-1",
+            "kind": "duplicate",
+            "duplicate_of": "R2-1"
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        },
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R4-2",
+            "kind": "duplicate",
+            "duplicate_of": "R3-1"
+          },
+          "why": "Stage 3 answers and proposals are chosen with select / adopt"
+        },
+        {
+          "kind": "duplicate",
+          "steps": [
+            "R2-1",
+            "R3-1",
+            "R4-1",
+            "R4-2"
+          ],
+          "why": "same work more than once: R2-1 (R2 LOCAL turn_on lamp @living_room, t=0); R3-1 (R3 LOCAL turn_on lamp @bedroom, t=0); R4-1 (R4 HELP turn_on lamp @living_room, t=1); R4-2 (R4 HELP turn_on lamp @bedroom, t=3)"
+        }
+      ],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "help other robots",
+          "status": "no help used",
+          "helps": []
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "turn on the lamp in the living room",
+          "status": "covered"
+        },
+        {
+          "robot": "R3",
+          "goal": 0,
+          "text": "turn on the lamp in the bedroom",
+          "status": "covered"
+        },
+        {
+          "robot": "R4",
+          "goal": 0,
+          "text": "help other robots",
+          "status": "helping",
+          "helps": [
+            "R4-1",
+            "R4-2"
+          ]
+        }
+      ],
+      "uncovered": []
+    },
+    "events": [
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R2-1",
+          "kind": "duplicate",
+          "duplicate_of": "R4-1"
+        },
+        "why": "R2-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R3-1",
+          "kind": "duplicate",
+          "duplicate_of": "R4-2"
+        },
+        "why": "R3-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R4-1",
+          "kind": "duplicate",
+          "duplicate_of": "R2-1"
+        },
+        "why": "Stage 3 answers and proposals are chosen with select / adopt"
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R4-2",
+          "kind": "duplicate",
+          "duplicate_of": "R3-1"
+        },
+        "why": "Stage 3 answers and proposals are chosen with select / adopt"
+      },
+      {
+        "stage": "stage4",
+        "kind": "repair",
+        "found": 1
+      }
+    ],
+    "metrics": {
+      "llm_calls": 14,
+      "prompt_tokens": 25615,
+      "completion_tokens": 1079,
+      "total_tokens": 26694,
+      "by_stage": {
+        "stage1": {
+          "llm_calls": 4,
+          "prompt_tokens": 6068,
+          "completion_tokens": 254,
+          "api_sec": 8.44
+        },
+        "stage2": {
+          "llm_calls": 4,
+          "prompt_tokens": 9697,
+          "completion_tokens": 151,
+          "api_sec": 4.85
+        },
+        "stage3": {
+          "llm_calls": 4,
+          "prompt_tokens": 5545,
+          "completion_tokens": 244,
+          "api_sec": 4.5
+        },
+        "stage4": {
+          "llm_calls": 1,
+          "prompt_tokens": 3042,
+          "completion_tokens": 274,
+          "api_sec": 2.19
+        },
+        "repair": {
+          "llm_calls": 1,
+          "prompt_tokens": 1263,
+          "completion_tokens": 156,
+          "api_sec": 1.74
+        }
+      },
+      "stage_time_sec": {
+        "stage1": 2.86,
+        "stage2": 1.32,
+        "stage3": 1.26,
+        "stage4": 3.93
+      },
+      "makespan": 4,
+      "steps_per_robot": {
+        "R1": 0,
+        "R2": 1,
+        "R3": 1,
+        "R4": 4
+      },
+      "n_requests": 0,
+      "n_collaborations": 0,
+      "graph_llm_ops_applied": 2,
+      "graph_llm_ops_rejected": 4,
+      "selected_by_graph_llm": 0,
+      "selected_by_rule_default": 0,
+      "selected_by_rules_only": 0,
+      "unresolved_requests": 0,
+      "stage3_yes": 4,
+      "stage3_no": 0,
+      "stage3_rejected": 0,
+      "uncovered_goals": 0,
+      "n_proposals": 4,
+      "proposals_adopted": 2,
+      "order_checks": 2,
+      "order_checks_first": 0,
+      "order_checks_unanswered": 0,
+      "auto_orders": 1,
+      "batch_candidates": 0,
+      "batches_applied": 0,
+      "batched_steps_saved": 0,
+      "stage2_flagged_steps": 0,
+      "handovers": 0,
+      "held_at_end": 0,
+      "over_hands": 0,
+      "matches": 0,
+      "repair_found": 1,
+      "repair_left": 1,
+      "repair_ops": 0,
+      "stage2_rule_checks": 0,
+      "stage2_rewrites": 0,
+      "wall_time_sec": 9.4
+    },
+    "config": {
+      "share_offers": true,
+      "use_edge_proposal": true,
+      "use_graph_llm": true,
+      "deadline_min": 20
+    },
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    }
+  },
+  "llm_judge": null
+}

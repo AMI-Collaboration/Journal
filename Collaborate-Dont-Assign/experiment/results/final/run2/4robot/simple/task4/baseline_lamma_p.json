@@ -1,0 +1,204 @@
+{
+  "method": "lamma_p",
+  "task_n": "task4_simple",
+  "raw_result": {
+    "task_n": "task4_simple",
+    "method": "lamma_p",
+    "task_text": "Wash lettuce, clear ottoman, store CD, fill the bathtub",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task4_simple_n4_run4.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Wash_lettuce,_clear_ottoman,_store_CD,_fill_the_bathtub_plans_12-26-2026-18-19-09",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 63.83608865737915,
+      "prompt_tokens": 37230,
+      "completion_tokens": 4687,
+      "llm_calls": 12,
+      "llm_calls_with_images": 6,
+      "convert_wall_time_sec": 1.2046022415161133,
+      "convert_prompt_tokens": 328,
+      "convert_completion_tokens": 131,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Wash lettuce, clear ottoman, store CD, fill the bathtub\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pan (in Cabinet)', 'Tomato (in Fridge)', 'Mug (in SinkBasin)'], 'robot2': [], 'robot3': [], 'robot4': ['DishSponge (in Cabinet)', 'PaperTowelRoll (in Cabinet)']}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'bathroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To complete the tasks, we can decompose them into subtasks for each robot based on their location and capabilities. Here's how we can approach the tasks:\n\n### Task: Wash Lettuce, Clear Ottoman, Store CD, Fill the Bathtub\n\n#### Subtask 1: Wash Lettuce\n- **Robot**: Robot1 (Kitchen)\n- **Steps**:\n  1. **GoToObject**: Move to the lettuce.\n     - Parameters: `robot1`, `lettuce`\n  2. **PickupObject**: Pick up the lettuce.\n     - Parameters: `robot1`, `lettuce`, `counter`\n  3. **GoToObject**: Move to the sink.\n     - Parameters: `robot1`, `sink`\n  4. **CleanObject**: Wash the lettuce.\n     - Parameters: `robot1`, `lettuce`\n\n#### Subtask 2: Clear Ottoman\n- **Robot**: Robot2 (Living Room)\n- **Steps**:\n  1. **GoToObject**: Move to the ottoman.\n     - Parameters: `robot2`, `ottoman`\n  2. **PickupObject**: Pick up items on the ottoman.\n     - Parameters: `robot2`, `item`, `ottoman`\n  3. **PutObject**: Place items in a designated storage location.\n     - Parameters: `robot2`, `item`, `storage`\n\n#### Subtask 3: Store CD\n- **Robot**: Robot3 (Bedroom)\n- **Steps**:\n  1. **GoToObject**: Move to the CD.\n     - Parameters: `robot3`, `CD`\n  2. **PickupObject**: Pick up the CD.\n     - Parameters: `robot3`, `CD`, `shelf`\n  3. **GoToObject**: Move to the storage area.\n     - Parameters: `robot3`, `storage`\n  4. **PutObject**: Store the CD.\n     - Parameters: `robot3`, `CD`, `storage`\n\n#### Subtask 4: Fill the Bathtub\n- **Robot**: Robot4 (Bathroom)\n- **Steps**:\n  1. **GoToObject**: Move to the bathtub.\n     - Parameters: `robot4`, `bathtub`\n  2. **SwitchOn**: Turn on the water to fill the bathtub.\n     - Parameters: `robot4`, `water`\n  3. **SwitchOff**: Turn off the water after filling.\n     - Parameters: `robot4`, `water`\n\n### Parallelization\n- **Subtask 1 (Wash Lettuce)** and **Subtask 4 (Fill Bathtub)** can be done simultaneously by Robot1 and Robot4.\n- **Subtask 2 (Clear Ottoman)** and **Subtask 3 (Store CD)** can be done simultaneously by Robot2 and Robot3.\n\nBy coordinating the tasks in parallel, we can efficiently complete all tasks using the robots' capabilities and locations.",
+    "allocated_plan_py": "To complete the tasks efficiently, we need to allocate robots based on their skills, locations, and the visibility of objects. Here's the task allocation:\n\n### Task: Wash Lettuce\n- **Robot**: Robot1 (Kitchen)\n- **Steps**:\n  1. **GoToObject**: Move to the lettuce.\n  2. **PickupObject**: Pick up the lettuce.\n  3. **GoToObject**: Move to the sink.\n  4. **CleanObject**: Wash the lettuce.\n\n### Task: Clear Ottoman\n- **Robot**: Robot2 (Living Room)\n- **Steps**:\n  1. **GoToObject**: Move to the ottoman.\n  2. **PickupObject**: Pick up items on the ottoman.\n  3. **PutObject**: Place items in a designated storage location.\n\n### Task: Store CD\n- **Robot**: Robot3 (Bedroom)\n- **Steps**:\n  1. **GoToObject**: Move to the CD.\n  2. **PickupObject**: Pick up the CD.\n  3. **GoToObject**: Move to storage area.\n  4. **PutObject**: Store the CD.\n\n### Task: Fill Bathtub\n- **Robot**: Robot4 (Bathroom)\n- **Steps**:\n   - The bathtub is visible and accessible in Robot4's view.\n   - Turn on water using SwitchOn and then SwitchOff after filling.\n\n### Parallelization Strategy\n- Tasks can be performed simultaneously since each robot is located in different rooms with specific tasks related to their environment:\n  \n1. Robot1 will wash lettuce in the kitchen where it is already located and visible.\n  \n2. Robot2 will clear items from the ottoman in its current room, as no hidden objects are involved.\n\n3. Robot3 will store CDs using its mobility and capability to handle heavier tasks if needed.\n\n4. Robot4 will fill up and manage bathtub operations directly within its current location.\n\nThis allocation ensures that each robot operates within its capabilities and environment without needing additional resources or movement between rooms, optimizing task completion time through parallel execution where possible.",
+    "combined_plan_py": "To convert the given task plan into a PDDL plan format with durative actions and parallelization, we need to ensure that each action is represented correctly with time durations and that the actions that can be performed in parallel are synchronized. Here's how we can structure the plan:\n\n```plaintext\n; PDDL Plan for Task Execution with Durative Actions\n\n; Time 0.0\n0.0: (GoToObject robot1 lettuce)\n0.0: (GoToObject robot2 ottoman)\n0.0: (GoToObject robot3 CD)\n0.0: (GoToObject robot4 bathtub)\n\n; Time 1.0\n1.0: (PickupObject robot1 lettuce counter)\n1.0: (PickupObject robot2 item ottoman)\n1.0: (PickupObject robot3 CD shelf)\n\n; Time 2.0\n2.0: (GoToObject robot1 sink)\n2.0: (PutObject robot2 item storage)\n2.0: (GoToObject robot3 storage)\n2.0: (SwitchOn robot4 water)\n\n; Time 3.0\n3.0: (CleanObject robot1 lettuce)\n3.0: (PutObject robot3 CD storage)\n\n; Time 4.0\n4.0: (SwitchOff robot4 water)\n\n; Notes:\n; - All actions are assumed to take 1 time unit.\n; - Actions are parallelized where possible, respecting the constraints of the task.\n; - The variable locations have been corrected to use the variables themselves.\n; - This plan assumes that each robot can perform its actions independently and in parallel with others.\n```\n\nThis plan assumes that each action takes a uniform duration of 1 time unit, and it organizes the actions to be executed in parallel wherever possible, based on the constraints and capabilities of the robots. The actions are sequenced to reflect the dependencies and parallel execution as described in the initial task examination.",
+    "code_planpddl_py": "Here's the corrected PDDL plan with the variable names and locations properly integrated:\n\n```plaintext\n; PDDL Plan for Task Execution with Durative Actions\n\n; Time 0.0\n0.0: (GoToObject robot1 lettuce)\n0.0: (GoToObject robot2 ottoman)\n0.0: (GoToObject robot3 CD)\n0.0: (GoToObject robot4 bathtub)\n\n; Time 1.0\n1.0: (PickupObject robot1 lettuce)\n1.0: (PickupObject robot2 item)\n1.0: (PickupObject robot3 CD)\n\n; Time 2.0\n2.0: (GoToObject robot1 sink)\n2.0: (PutObject robot2 item)\n2.0: (GoToObject robot3 storage)\n2.0: (SwitchOn robot4 water)\n\n; Time 3.0\n3.0: (CleanObject robot1 lettuce)\n3.0: (PutObject robot3 CD)\n\n; Time 4.0\n4.0: (SwitchOff robot4 water)\n\n; Notes:\n; - All actions are assumed to take 1 time unit.\n; - Actions are parallelized where possible, respecting the constraints of the task.\n; - The variable locations have been corrected to use the variables themselves.\n; - This plan assumes that each robot can perform its actions independently and in parallel with others.\n```\n\nThis plan maintains the structure and parallel execution as required, with variables correctly reflecting their intended actions and locations.",
+    "validated_plan_py": "The problem description provided is mostly correct, but there are a few issues that need to be addressed to ensure it is valid according to the domain description:\n\n1. The `:init` section contains `(inaction robot3)`, which should not be there since the domain actions require the robot not to be inaction for any operation. This should be removed or changed to reflect a valid initial state.\n\n2. The `:goal` condition is valid, as it matches the type of predicate used in the domain.\n\nHere is the corrected problem file:\n\n```lisp\n(define (problem store_cd_problem)\n  (:domain robot3)\n  (:objects\n    robot3 - robot\n    cd - object\n    shelf - object\n    storage_location - object\n  )\n  (:init\n    (at-location cd shelf)\n    (not (inaction robot3))\n  )\n  (:goal\n    (and\n      (at-location cd storage_location)\n    )\n  )\n)\n```\n\nChanges made:\n- Replaced `(inaction robot3)` with `(not (inaction robot3))` in the `:init` section, as actions require the robot not to be inaction.\n- Ensured all parentheses and syntax match PDDL standards.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the lettuce.\n- R2: Go to the ottoman.\n- R3: Go to the CD.\n- R4: Go to the bathtub.\n\n[t=1]\n- R1: Pick up the lettuce.\n- R2: Pick up the item.\n- R3: Pick up the CD.\n\n[t=2]\n- R1: Go to the sink.\n- R2: Put down the item.\n- R3: Go to the storage.\n- R4: Switch on the water.\n\n[t=3]\n- R1: Clean the lettuce.\n- R3: Put down the CD.\n\n[t=4]\n- R4: Switch off the water.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the lettuce.",
+        "source": "(GoToObject robot1 lettuce)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the ottoman.",
+        "source": "(GoToObject robot2 ottoman)"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the CD.",
+        "source": "(GoToObject robot3 CD)"
+      },
+      {
+        "t": 0,
+        "robot": "R4",
+        "tag": null,
+        "text": "Go to the bathtub.",
+        "source": "(GoToObject robot4 bathtub)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the lettuce.",
+        "source": "(PickupObject robot1 lettuce)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the item.",
+        "source": "(PickupObject robot2 item)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the CD.",
+        "source": "(PickupObject robot3 CD)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the sink.",
+        "source": "(GoToObject robot1 sink)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put down the item.",
+        "source": "(PutObject robot2 item)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the storage.",
+        "source": "(GoToObject robot3 storage)"
+      },
+      {
+        "t": 2,
+        "robot": "R4",
+        "tag": null,
+        "text": "Switch on the water.",
+        "source": "(SwitchOn robot4 water)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Clean the lettuce.",
+        "source": "(CleanObject robot1 lettuce)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put down the CD.",
+        "source": "(PutObject robot3 CD)"
+      },
+      {
+        "t": 4,
+        "robot": "R4",
+        "tag": null,
+        "text": "Switch off the water.",
+        "source": "(SwitchOff robot4 water)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject robot1 lettuce)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject robot2 ottoman)"
+        },
+        {
+          "id": 3,
+          "raw": "(GoToObject robot3 CD)"
+        },
+        {
+          "id": 4,
+          "raw": "(GoToObject robot4 bathtub)"
+        },
+        {
+          "id": 5,
+          "raw": "(PickupObject robot1 lettuce)"
+        },
+        {
+          "id": 6,
+          "raw": "(PickupObject robot2 item)"
+        },
+        {
+          "id": 7,
+          "raw": "(PickupObject robot3 CD)"
+        },
+        {
+          "id": 8,
+          "raw": "(GoToObject robot1 sink)"
+        },
+        {
+          "id": 9,
+          "raw": "(PutObject robot2 item)"
+        },
+        {
+          "id": 10,
+          "raw": "(GoToObject robot3 storage)"
+        },
+        {
+          "id": 11,
+          "raw": "(SwitchOn robot4 water)"
+        },
+        {
+          "id": 12,
+          "raw": "(CleanObject robot1 lettuce)"
+        },
+        {
+          "id": 13,
+          "raw": "(PutObject robot3 CD)"
+        },
+        {
+          "id": 14,
+          "raw": "(SwitchOff robot4 water)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the lettuce.\", \"2\": \"Go to the ottoman.\", \"3\": \"Go to the CD.\", \"4\": \"Go to the bathtub.\", \"5\": \"Pick up the lettuce.\", \"6\": \"Pick up the item.\", \"7\": \"Pick up the CD.\", \"8\": \"Go to the sink.\", \"9\": \"Put down the item.\", \"10\": \"Go to the storage.\", \"11\": \"Switch on the water.\", \"12\": \"Clean the lettuce.\", \"13\": \"Put down the CD.\", \"14\": \"Switch off the water.\"}}"
+      ],
+      "n_actions": 14,
+      "n_steps": 14
+    }
+  },
+  "llm_judge": null
+}

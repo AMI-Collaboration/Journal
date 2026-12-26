@@ -1,0 +1,72 @@
+{
+  "method": "lamma_p",
+  "task_n": "task3_simple",
+  "raw_result": {
+    "task_n": "task3_simple",
+    "method": "lamma_p",
+    "task_text": "Take cabbage out of the fridge and put it in the bowl, open laptop",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task3_simple_n4_run4.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Take_cabbage_out_of_the_fridge_and_put_it_in_the_bowl,_open_laptop_plans_12-26-2026-16-38-37",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 48.01709604263306,
+      "prompt_tokens": 29344,
+      "completion_tokens": 4185,
+      "llm_calls": 6,
+      "llm_calls_with_images": 4,
+      "convert_wall_time_sec": 0.9550635814666748,
+      "convert_prompt_tokens": 222,
+      "convert_completion_tokens": 24,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Take cabbage out of the fridge and put it in the bowl, open laptop\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'ButterKnife (in Drawer)', 'Apple (in Fridge)', 'Lettuce (in Fridge)'], 'robot2': [], 'robot3': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'ButterKnife (in Drawer)', 'Apple (in Fridge)', 'Lettuce (in Fridge)'], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot4', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To accomplish the task of taking cabbage out of the fridge and putting it in the bowl, as well as opening the laptop, we can decompose the tasks and assign them to the respective robots based on their locations and capabilities.\n\n### Task Decomposition\n\n#### SubTask 1: Take Cabbage Out of the Fridge and Put it in the Bowl\n- **Location**: Kitchen\n- **Robots Available**: `robot1`, `robot3`\n\n**Steps:**\n1. **GoToObject**: Robot goes to the fridge.\n   - Parameters: `?robot`, `?fridge`\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?fridge)`, `(not (inaction ?robot))`\n\n2. **OpenFridge**: Robot opens the fridge.\n   - Parameters: `?robot`, `?fridge`\n   - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?fridge)`, `(is-fridge ?fridge)`\n   - Effects: `(object-open ?robot ?fridge)`, `(increase (fridge-state ?fridge) 1)`, `(not (inaction ?robot))`\n\n3. **PickupObject**: Robot picks up the cabbage.\n   - Parameters: `?robot`, `?cabbage`, `?fridge`\n   - Preconditions: `(at-location ?cabbage ?fridge)`, `(at ?robot ?fridge)`, `(not (inaction ?robot))`\n   - Effects: `(holding ?robot ?cabbage)`, `(not (inaction ?robot))`\n\n4. **GoToObject**: Robot goes to the bowl.\n   - Parameters: `?robot`, `?bowl`\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?bowl)`, `(not (inaction ?robot))`\n\n5. **PutObject**: Robot puts the cabbage in the bowl.\n   - Parameters: `?robot`, `?cabbage`, `?bowl`\n   - Preconditions: `(holding ?robot ?cabbage)`, `(at ?robot ?bowl)`, `(not (inaction ?robot))`\n   - Effects: `(at-location ?cabbage ?bowl)`, `(not (holding ?robot ?cabbage))`, `(not (inaction ?robot))`\n\n6. **CloseFridge**: Robot closes the fridge.\n   - Parameters: `?robot`, `?fridge`\n   - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?fridge)`, `(object-open ?robot ?fridge)`\n   - Effects: `(object-close ?robot ?fridge)`, `(decrease (fridge-state ?fridge) 1)`, `(not (inaction ?robot))`\n\n#### SubTask 2: Open the Laptop\n- **Location**: Bedroom\n- **Robots Available**: `robot2`, `robot4`\n\n**Steps:**\n1. **GoToObject**: Robot goes to the laptop.\n   - Parameters: `?robot`, `?laptop`\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?laptop)`, `(not (inaction ?robot))`\n\n2. **OpenObject**: Robot opens the laptop.\n   - Parameters: `?robot`, `?laptop`\n   - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?laptop)`\n   - Effects: `(object-open ?robot ?laptop)`, `(not (inaction ?robot))`\n\n### Parallel Execution\n- **SubTask 1** can be executed by either `robot1` or `robot3` in the kitchen.\n- **SubTask 2** can be executed by either `robot2` or `robot4` in the bedroom.\n\nBy executing these tasks in parallel, both objectives can be achieved efficiently.",
+    "allocated_plan_py": "To accomplish the tasks of taking cabbage out of the fridge and putting it in the bowl, as well as opening the laptop, we can allocate robots based on their location and capabilities.\n\n### Task Allocation\n\n#### SubTask 1: Take Cabbage Out of the Fridge and Put it in the Bowl\n- **Location**: Kitchen\n- **Robots Available**: `robot1`, `robot3`\n\n**Steps:**\n1. **GoToObject**: Robot goes to the fridge.\n2. **OpenFridge**: Robot opens the fridge.\n3. **PickupObject**: Robot picks up the cabbage (Lettuce is considered here).\n4. **GoToObject**: Robot goes to the bowl.\n5. **PutObject**: Robot puts the cabbage in the bowl.\n6. **CloseFridge**: Robot closes the fridge.\n\n- Assign either `robot1` or `robot3` to this task since both are in the kitchen and have necessary skills.\n\n#### SubTask 2: Open the Laptop\n- **Location**: Bedroom\n- **Robots Available**: `robot2`, `robot4`\n\n**Steps:** \n1. **GoToObject**: Robot goes to the laptop.\n2. **OpenObject**: Robot opens the laptop.\n\n- Assign either `robot2` or `robot4` to this task since both are in the bedroom and have necessary skills.\n\n### Parallel Execution\n- Execute SubTask 1 with either `robot1` or `robot3`.\n- Execute SubTask 2 with either `robot2` or `robot4`.\n\nBy assigning robots based on their current locations, we ensure efficiency and minimize unnecessary movement between rooms.",
+    "combined_plan_py": "To create a PDDL plan using timed durative actions, we need to correct the subplans based on the provided initial plan and allocation examination. The tasks will be merged to allow parallel execution, and we will ensure that the variables reflect the correct locations. Here's how the plan can be structured:\n\n```pddl\n; PDDL Plan for Robot Task Allocation and Execution\n\n; Define the durative actions for both subtasks\n\n; SubTask 1: Take Cabbage Out of the Fridge and Put it in the Bowl\n; Executed by either Robot 1 or Robot 3\n(durative-action take-cabbage-and-put-in-bowl\n    :parameters (?robot ?fridge ?cabbage ?bowl)\n    :duration (= ?duration 10) ; Example duration\n    :condition\n        (and\n            (at start (not (inaction ?robot)))\n            (at start (is-fridge ?fridge))\n            (at start (at-location ?cabbage ?fridge))\n        )\n    :effect\n        (and\n            (at start (at ?robot ?fridge))\n            (at start (object-open ?robot ?fridge))\n            (at start (increase (fridge-state ?fridge) 1))\n            (at start (holding ?robot ?cabbage))\n            (at end (at ?robot ?bowl))\n            (at end (at-location ?cabbage ?bowl))\n            (at end (not (holding ?robot ?cabbage)))\n            (at end (object-close ?robot ?fridge))\n            (at end (decrease (fridge-state ?fridge) 1))\n        )\n)\n\n; SubTask 2: Open the Laptop\n; Executed by either Robot 2 or Robot 4\n(durative-action open-laptop\n    :parameters (?robot ?laptop)\n    :duration (= ?duration 5) ; Example duration\n    :condition\n        (and\n            (at start (not (inaction ?robot)))\n        )\n    :effect\n        (and\n            (at start (at ?robot ?laptop))\n            (at end (object-open ?robot ?laptop))\n        )\n)\n\n; Plan execution\n; Assuming initial conditions, we assign robots to tasks based on their locations\n\n; Robot 1 is chosen for SubTask 1 (Kitchen)\n; Robot 2 is chosen for SubTask 2 (Bedroom)\n\n; Parallel Execution\n0: (take-cabbage-and-put-in-bowl robot1 fridge cabbage bowl)\n0: (open-laptop robot2 laptop)\n\n; This plan assumes that the initial conditions are met, and the robots are in their respective locations.\n```\n\n### Explanation:\n\n1. **Durative Actions**: Each task is represented as a durative action. The `take-cabbage-and-put-in-bowl` action is designed to encapsulate all steps of the first subtask, while `open-laptop` represents the second subtask.\n\n2. **Parameters and Conditions**: The parameters include the robots and objects involved. The conditions check that the robots are not in action and that the objects are in the expected state.\n\n3. **Effects**: The effects describe the changes in the world state as each action progresses. This includes moving the robots, opening and closing objects, and transferring the cabbage.\n\n4. **Parallel Execution**: The tasks are executed in parallel, starting at time `0`. This is specified by listing both actions at the same timestamp.\n\n5. **Location Correction**: The variables directly reflect the objects and their locations, removing the need for separate location variables.\n\nThis plan outlines how the robots can efficiently complete their tasks using parallel execution and durative actions in a PDDL format.",
+    "code_planpddl_py": "Certainly! Here is the corrected PDDL plan with the variable locations integrated correctly:\n\n```pddl\n; PDDL Plan for Robot Task Allocation and Execution\n\n; Define the durative actions for both subtasks\n\n; SubTask 1: Take Cabbage Out of the Fridge and Put it in the Bowl\n; Executed by either Robot 1 or Robot 3\n(durative-action take-cabbage-and-put-in-bowl\n    :parameters (?robot ?cabbage ?bowl)\n    :duration (= ?duration 10) ; Example duration\n    :condition\n        (and\n            (at start (not (inaction ?robot)))\n            (at start (at-location ?cabbage fridge))\n        )\n    :effect\n        (and\n            (at start (at ?robot fridge))\n            (at start (object-open ?robot fridge))\n            (at start (increase (fridge-state fridge) 1))\n            (at start (holding ?robot ?cabbage))\n            (at end (at ?robot ?bowl))\n            (at end (at-location ?cabbage ?bowl))\n            (at end (not (holding ?robot ?cabbage)))\n            (at end (object-close ?robot fridge))\n            (at end (decrease (fridge-state fridge) 1))\n        )\n)\n\n; SubTask 2: Open the Laptop\n; Executed by either Robot 2 or Robot 4\n(durative-action open-laptop\n    :parameters (?robot ?laptop)\n    :duration (= ?duration 5) ; Example duration\n    :condition\n        (and\n            (at start (not (inaction ?robot)))\n        )\n    :effect\n        (and\n            (at start (at ?robot ?laptop))\n            (at end (object-open ?robot ?laptop))\n        )\n)\n\n; Plan execution\n; Assuming initial conditions, we assign robots to tasks based on their locations\n\n; Robot 1 is chosen for SubTask 1 (Kitchen)\n; Robot 2 is chosen for SubTask 2 (Bedroom)\n\n; Parallel Execution\n0: (take-cabbage-and-put-in-bowl robot1 cabbage bowl)\n0: (open-laptop robot2 laptop)\n\n; This plan assumes that the initial conditions are met, and the robots are in their respective locations.\n```\n\n### Explanation:\n\n- **Variable Integration**: The variables now directly reflect the objects and their locations without needing separate location variables.\n- **Parallel Execution**: The tasks are executed in parallel, starting at time `0`, with the robots assigned based on their locations.",
+    "validated_plan_py": "",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Put the cabbage in the bowl.\n- R2: Open the laptop.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the cabbage in the bowl.",
+        "source": "(take-cabbage-and-put-in-bowl robot1 cabbage bowl)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the laptop.",
+        "source": "(open-laptop robot2 laptop)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(take-cabbage-and-put-in-bowl robot1 cabbage bowl)"
+        },
+        {
+          "id": 2,
+          "raw": "(open-laptop robot2 laptop)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Put the cabbage in the bowl.\", \"2\": \"Open the laptop.\"}}"
+      ],
+      "n_actions": 2,
+      "n_steps": 2
+    }
+  },
+  "llm_judge": null
+}

@@ -1,0 +1,161 @@
+{
+  "method": "smart_llm",
+  "task_n": "task7_simple",
+  "raw_result": {
+    "task_n": "task7_simple",
+    "method": "smart_llm",
+    "task_text": "Clear all main tables and counters",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task7_simple_n3_run4.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task7_simple_12-26-2026-15-44-48-441557",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 19.549304246902466,
+      "prompt_tokens": 16888,
+      "completion_tokens": 1332,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.3266675472259521,
+      "convert_prompt_tokens": 1132,
+      "convert_completion_tokens": 170,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Clear all main tables and counters\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pot (in Cabinet)', 'Egg (in Fridge)', 'Lettuce (in SinkBasin)'], 'robot2': ['Pot (in Cabinet)', 'Egg (in Fridge)', 'Lettuce (in SinkBasin)'], 'robot3': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "I'm unable to directly view or analyze images, but I can help with the task description and logic.\n\n### Task Description: Clear all main tables and counters\n\n#### Task Decomposition:\n- **SubTask 1:** Clear the kitchen counters and tables.\n- **SubTask 2:** Clear the living room tables.\n\n#### Skills Required:\n- **GoToObject**\n- **PickupObject**\n- **PutObject**\n\n### Code\n\n```python\ndef clear_kitchen_counters_and_tables():\n    # Assume objects on the counter are known, e.g., Apple, Bread, Pan, etc.\n    objects_on_counter = ['Apple', 'Bread', 'Pan', 'Mug']  # Example objects\n    for obj in objects_on_counter:\n        # Go to the object\n        GoToObject(obj)\n        # Pick up the object\n        PickupObject(obj)\n        # Go to a storage location, e.g., Cabinet\n        GoToObject('Cabinet')\n        # Put the object away\n        PutObject(obj, 'Cabinet')\n\ndef clear_living_room_tables():\n    # Assume objects on the living room table are known, e.g., Remote, Book, etc.\n    objects_on_table = ['Remote', 'Book', 'Vase']  # Example objects\n    for obj in objects_on_table:\n        # Go to the object\n        GoToObject(obj)\n        # Pick up the object\n        PickupObject(obj)\n        # Go to a storage location, e.g., Shelf\n        GoToObject('Shelf')\n        # Put the object away\n        PutObject(obj, 'Shelf')\n\n# Execute SubTask 1\nclear_kitchen_counters_and_tables()\n\n# Execute SubTask 2\nclear_living_room_tables()\n\n# Task is done\n```\n\nEnsure that the object lists (`objects_on_counter`, `objects_on_table`) are correctly populated based on the actual environment setup. Adjust the storage locations as needed.",
+    "allocated_plan_py": "### Task Allocation for Clearing Tables and Counters\n\n#### SubTasks:\n1. **Clear Kitchen Counters and Tables**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Robots Available:** Robot 1 and Robot 2 (both in the kitchen)\n\n2. **Clear Living Room Tables**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Robot Available:** Robot 3 (in the living room)\n\n#### Task Execution Plan:\n\n- **SubTask 1: Clear Kitchen Counters and Tables**\n  - Both Robot 1 and Robot 2 have the skills needed.\n  - Since they are in the same location with similar capabilities, assign one robot to avoid redundancy.\n  - Assign **Robot 1** to this task.\n\n- **SubTask 2: Clear Living Room Tables**\n  - Only Robot 3 is in the living room.\n  - Assign **Robot 3** to this task.\n\n#### Execution Order:\n- SubTasks can be performed in parallel as they are independent of each other.\n\n### Implementation\n\n```python\nimport threading\n\ndef clear_kitchen_counters_and_tables():\n    objects_on_counter = ['Apple', 'Bread', 'Pan', 'Mug'] # Example objects visible\n    for obj in objects_on_counter:\n        GoToObject(obj)\n        PickupObject(obj)\n        GoToObject('Cabinet')\n        PutObject(obj, 'Cabinet')\n\ndef clear_living_room_tables():\n    objects_on_table = ['Remote', 'Book', 'Vase'] # Example objects visible\n    for obj in objects_on_table:\n        GoToObject(obj)\n        PickupObject(obj)\n        GoToObject('Shelf')\n        PutObject(obj, 'Shelf')\n\n# Create threads for parallel execution\nkitchen_thread = threading.Thread(target=clear_kitchen_counters_and_tables)\nliving_room_thread = threading.Thread(target=clear_living_room_tables)\n\n# Start tasks simultaneously\nkitchen_thread.start()\nliving_room_thread.start()\n\n# Wait for both tasks to complete\nkitchen_thread.join()\nliving_room_thread.join()\n```\n\n### Observations:\n- Ensure that all hidden or non-visible items are accounted for when clearing spaces.\n- Adjust object lists based on actual environment setup if more information becomes available.",
+    "code_plan_py": "I'm unable to directly view or analyze images, but I can help with the task description and logic.\n\n### Task Description: Clear all main tables and counters\n\n#### Task Decomposition:\n- **SubTask 1:** Clear the kitchen counters and tables.\n- **SubTask 2:** Clear the living room tables.\n\n#### Skills Required:\n- **GoToObject**\n- **PickupObject**\n- **PutObject**\n\n### Task Allocation\n\n#### SubTasks:\n1. **Clear Kitchen Counters and Tables**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Robots Available:** Robot 1 and Robot 2 (both in the kitchen)\n   - Assign **Robot 1** to this task.\n\n2. **Clear Living Room Tables**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Robot Available:** Robot 3 (in the living room)\n   - Assign **Robot 3** to this task.\n\n### Implementation\n\n```python\nimport threading\n\ndef clear_kitchen_counters_and_tables():\n    objects_on_counter = ['Apple', 'Bread', 'Pan', 'Mug'] # Example objects visible\n    for obj in objects_on_counter:\n        GoToObject('robot1', obj)\n        PickupObject('robot1', obj)\n        GoToObject('robot1', 'Cabinet')\n        PutObject('robot1', obj, 'Cabinet')\n\ndef clear_living_room_tables():\n    objects_on_table = ['Remote', 'Book', 'Vase'] # Example objects visible\n    for obj in objects_on_table:\n        GoToObject('robot3', obj)\n        PickupObject('robot3', obj)\n        GoToObject('robot3', 'Shelf')\n        PutObject('robot3', obj, 'Shelf')\n\n# Create threads for parallel execution\nkitchen_thread = threading.Thread(target=clear_kitchen_counters_and_tables)\nliving_room_thread = threading.Thread(target=clear_living_room_tables)\n\n# Start tasks simultaneously\nkitchen_thread.start()\nliving_room_thread.start()\n\n# Wait for both tasks to complete\nkitchen_thread.join()\nliving_room_thread.join()\n```\n\nEnsure that all hidden or non-visible items are accounted for when clearing spaces. Adjust object lists based on actual environment setup if more information becomes available.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Give the obj to R1.\n- R3: Give the obj to R3.\n\n[t=1]\n- R1: Give the obj to R1.\n- R3: Give the obj to R3.\n\n[t=2]\n- R1: Give the cabinet to R1.\n- R3: Give the shelf to R3.\n\n[t=3]\n- R1: Give the obj to R1.\n- R3: Give the obj to R3.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the obj to R1.",
+        "source": "GoToObject('robot1', 'obj')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the obj to R1.",
+        "source": "PickupObject('robot1', 'obj')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the cabinet to R1.",
+        "source": "GoToObject('robot1', 'Cabinet')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the obj to R1.",
+        "source": "PutObject('robot1', 'obj', 'Cabinet')"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the obj to R3.",
+        "source": "GoToObject('robot3', 'obj')"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the obj to R3.",
+        "source": "PickupObject('robot3', 'obj')"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the shelf to R3.",
+        "source": "GoToObject('robot3', 'Shelf')"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the obj to R3.",
+        "source": "PutObject('robot3', 'obj', 'Shelf')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "clear_kitchen_counters_and_tables": [
+          "robot1"
+        ],
+        "clear_living_room_tables": [
+          "robot3"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot1",
+        "4": "robot1",
+        "5": "robot3",
+        "6": "robot3",
+        "7": "robot3",
+        "8": "robot3"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('robot1', 'obj')",
+          "func": "clear_kitchen_counters_and_tables"
+        },
+        {
+          "id": 2,
+          "raw": "PickupObject('robot1', 'obj')",
+          "func": "clear_kitchen_counters_and_tables"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('robot1', 'Cabinet')",
+          "func": "clear_kitchen_counters_and_tables"
+        },
+        {
+          "id": 4,
+          "raw": "PutObject('robot1', 'obj', 'Cabinet')",
+          "func": "clear_kitchen_counters_and_tables"
+        },
+        {
+          "id": 5,
+          "raw": "GoToObject('robot3', 'obj')",
+          "func": "clear_living_room_tables"
+        },
+        {
+          "id": 6,
+          "raw": "PickupObject('robot3', 'obj')",
+          "func": "clear_living_room_tables"
+        },
+        {
+          "id": 7,
+          "raw": "GoToObject('robot3', 'Shelf')",
+          "func": "clear_living_room_tables"
+        },
+        {
+          "id": 8,
+          "raw": "PutObject('robot3', 'obj', 'Shelf')",
+          "func": "clear_living_room_tables"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"clear_kitchen_counters_and_tables\": [\"robot1\"], \"clear_living_room_tables\": [\"robot3\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot1\", \"4\": \"robot1\", \"5\": \"robot3\", \"6\": \"robot3\", \"7\": \"robot3\", \"8\": \"robot3\"}, \"sentences\": {\"1\": \"Go to the object.\", \"2\": \"Pick up the object.\", \"3\": \"Go to the cabinet.\", \"4\": \"Put the object in the cabinet.\", \"5\": \"Go to the object.\", \"6\": \"Pick up the object.\", \"7\": \"Go to the shelf.\", \"8\": \"Put the object on the shelf.\"}}"
+      ],
+      "n_actions": 8,
+      "n_steps": 8
+    }
+  },
+  "llm_judge": null
+}
