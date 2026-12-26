@@ -1,0 +1,237 @@
+{
+  "method": "lamma_p",
+  "task_n": "task2_abstract",
+  "raw_result": {
+    "task_n": "task2_abstract",
+    "method": "lamma_p",
+    "task_text": "I want to have something warm to drink while taking a bath in 5 minutes. Check the bathroom for safety and prepare everything needed for the bath. Also bring what I will need after the bath.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task2_abstract_n2_run4.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/I_want_to_have_something_warm_to_drink_while_taking_a_bath_in_5_minutes._Check_the_bathroom_for_safety_and_prepare_everything_needed_for_the_bath._Also_bring_what_I_will_need_after_the_bath._plans_12-26-2026-03-01-34",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 43.647979736328125,
+      "prompt_tokens": 24983,
+      "completion_tokens": 4214,
+      "llm_calls": 7,
+      "llm_calls_with_images": 4,
+      "convert_wall_time_sec": 1.529557466506958,
+      "convert_prompt_tokens": 363,
+      "convert_completion_tokens": 159,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I want to have something warm to drink while taking a bath in 5 minutes. Check the bathroom for safety and prepare everything needed for the bath. Also bring what I will need after the bath.\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['SprayBottle (in Cabinet)', 'Egg (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bathroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To complete the task of preparing a warm drink and ensuring bathroom safety, let's break down the tasks for both robots based on their capabilities and locations.\n\n### Task Decomposition\n\n#### Robot 1 (Kitchen)\n**Goal:** Prepare a warm drink.\n\n1. **Make a Warm Drink**\n   - **GoToObject:** Navigate to the coffee maker.\n     - Preconditions: `(not (inaction robot1))`\n     - Effects: `(at robot1 coffee_maker)`\n   - **OpenObject:** Open the coffee maker.\n     - Preconditions: `(at robot1 coffee_maker)`\n     - Effects: `(object-open robot1 coffee_maker)`\n   - **PickupObject:** Pick up the mug.\n     - Preconditions: `(at robot1 mug_location)`, `(at-location mug mug_location)`\n     - Effects: `(holding robot1 mug)`\n   - **PutObject:** Place the mug in the coffee maker.\n     - Preconditions: `(holding robot1 mug)`, `(at robot1 coffee_maker)`\n     - Effects: `(at-location mug coffee_maker)`\n   - **SwitchOn:** Turn on the coffee maker.\n     - Preconditions: `(at robot1 coffee_maker)`\n     - Effects: `(switch-on robot1 coffee_maker)`\n   - **Wait:** Simulate waiting for the coffee to brew.\n   - **SwitchOff:** Turn off the coffee maker.\n     - Preconditions: `(at robot1 coffee_maker)`\n     - Effects: `(switch-off robot1 coffee_maker)`\n\n#### Robot 2 (Bathroom)\n**Goal:** Ensure bathroom safety and prepare for the bath.\n\n1. **Check for Safety Hazards**\n   - **GoToObject:** Navigate to the bathroom items.\n     - Preconditions: `(not (inaction robot2))`\n     - Effects: `(at robot2 item_location)`\n   - **Inspect:** Check for any safety hazards (e.g., slippery surfaces, electrical appliances near water).\n     - This step is conceptual and may involve checking predicates related to safety.\n\n2. **Prepare Bath**\n   - **GoToObject:** Navigate to the bathtub.\n     - Preconditions: `(not (inaction robot2))`\n     - Effects: `(at robot2 bathtub)`\n   - **OpenObject:** Open the water tap.\n     - Preconditions: `(at robot2 water_tap)`\n     - Effects: `(object-open robot2 water_tap)`\n   - **Wait:** Simulate waiting for the bathtub to fill.\n   - **CloseObject:** Close the water tap.\n     - Preconditions: `(at robot2 water_tap)`\n     - Effects: `(object-close robot2 water_tap)`\n\n3. **Bring Items Needed After Bath**\n   - **GoToObject:** Navigate to the towel location.\n     - Preconditions: `(not (inaction robot2))`\n     - Effects: `(at robot2 towel_location)`\n   - **PickupObject:** Pick up the towel.\n     - Preconditions: `(at-location towel towel_location)`, `(at robot2 towel_location)`\n     - Effects: `(holding robot2 towel)`\n   - **PutObject:** Place the towel near the bathtub.\n     - Preconditions: `(holding robot2 towel)`, `(at robot2 bathtub)`\n     - Effects: `(at-location towel bathtub)`\n\n### Parallel Execution\n- **Robot 1** can prepare the warm drink while **Robot 2** ensures bathroom safety and prepares the bath, as these tasks are independent.\n\nThis plan leverages the capabilities and locations of each robot to efficiently complete the task.",
+    "allocated_plan_py": "To complete the tasks of preparing a warm drink and ensuring bathroom safety, let's allocate tasks to each robot based on their skills, location, and mobility.\n\n### Task Allocation\n\n#### Robot 1 (Kitchen)\n**Goal:** Prepare a warm drink.\n\n1. **Make a Warm Drink**\n   - **GoToObject:** Navigate to the coffee maker.\n     - Preconditions: `(not (inaction robot1))`\n     - Effects: `(at robot1 coffee_maker)`\n   - **OpenObject:** Open the coffee maker.\n     - Preconditions: `(at robot1 coffee_maker)`\n     - Effects: `(object-open robot1 coffee_maker)`\n   - **PickupObject:** Pick up the mug from the sink basin.\n     - Preconditions: Mug is inside the sink basin\n     - Effects: `(holding robot1 mug)`\n   - **PutObject:** Place the mug in the coffee maker.\n     - Preconditions: `(holding robot1 mug)`, `(at robot1 coffee_maker)`\n     - Effects: `(at-location mug coffee_maker)`\n   - **SwitchOn:** Turn on the coffee maker.\n     - Preconditions: `(at robot1 coffee_maker)`\n     - Effects: `(switch-on robot1 coffee_maker)`\n   - **Wait:** Simulate waiting for brewing.\n   - **SwitchOff:** Turn off the coffee maker.\n     - Preconditions: `(at robot1 coffee_maker)`\n     - Effects: `(switch-off robot1 coffee_maker)`\n\n#### Robot 2 (Bathroom)\n**Goal:** Ensure bathroom safety and prepare for bath.\n\n1. **Check for Safety Hazards**\n   - **GoToObject:** Navigate to bathroom items.\n     - Preconditions: `(not (inaction robot2))`\n     - Effects: Safety check completed\n\n2. **Prepare Bath**\n   - **GoToObject:** Navigate to bathtub.\n     - Preconditions: `(not (inaction robot2))`\n     - Effects: Bathtub preparation started\n   - **OpenObject:** Open water tap for bath filling.\n     -(Preconditions): At water tap\n    -(Effects): Water tap open\n    -(Wait): Wait until bathtub is filled\n    -(Close Object): Close water tap\n\n3. **Bring Items Needed After Bath**\n   -(GoToObject): Go to towel location\n    -(Pickup Object): Pick up towel \n    -(Put Object): Place towel near bathtub\n\n### Parallel Execution\n- Tasks can be executed in parallel as they are independent:\n  * Robot 1 prepares a warm drink in the kitchen while \n  * Robot 2 ensures bathroom safety and prepares bath items.\n\nThis allocation leverages each robot's capabilities effectively, ensuring efficient task completion.",
+    "combined_plan_py": "To create a PDDL (Planning Domain Definition Language) plan using timed durative actions, we need to ensure that tasks are correctly allocated and coordinated between the two robots. Here's how the tasks can be merged and reformulated in a timed durative actions format:\n\n### Merged and Corrected PDDL Plan\n\n```pddl\n; Time 0.0\n0.0: (start (GoToObject robot1 coffee_maker))\n0.0: (start (GoToObject robot2 item_location))\n\n; Time 1.0\n1.0: (end (GoToObject robot1 coffee_maker))\n1.0: (start (OpenObject robot1 coffee_maker))\n\n1.0: (end (GoToObject robot2 item_location))\n1.0: (start (Inspect robot2))\n\n; Time 2.0\n2.0: (end (OpenObject robot1 coffee_maker))\n2.0: (start (PickupObject robot1 mug))\n\n2.0: (end (Inspect robot2))\n2.0: (start (GoToObject robot2 bathtub))\n\n; Time 3.0\n3.0: (end (PickupObject robot1 mug))\n3.0: (start (PutObject robot1 mug coffee_maker))\n\n3.0: (end (GoToObject robot2 bathtub))\n3.0: (start (OpenObject robot2 water_tap))\n\n; Time 4.0\n4.0: (end (PutObject robot1 mug coffee_maker))\n4.0: (start (SwitchOn robot1 coffee_maker))\n\n; Time 5.0\n5.0: (end (OpenObject robot2 water_tap))\n5.0: (start (Wait robot2)) ; Simulate waiting for the bathtub to fill\n\n; Time 6.0\n6.0: (end (SwitchOn robot1 coffee_maker))\n6.0: (start (Wait robot1)) ; Simulate waiting for the coffee to brew\n\n; Time 10.0\n10.0: (end (Wait robot1))\n10.0: (start (SwitchOff robot1 coffee_maker))\n\n10.0: (end (Wait robot2))\n10.0: (start (CloseObject robot2 water_tap))\n\n; Time 11.0\n11.0: (end (SwitchOff robot1 coffee_maker))\n\n11.0: (end (CloseObject robot2 water_tap))\n11.0: (start (GoToObject robot2 towel_location))\n\n; Time 12.0\n12.0: (end (GoToObject robot2 towel_location))\n12.0: (start (PickupObject robot2 towel))\n\n; Time 13.0\n13.0: (end (PickupObject robot2 towel))\n13.0: (start (GoToObject robot2 bathtub))\n\n; Time 14.0\n14.0: (end (GoToObject robot2 bathtub))\n14.0: (start (PutObject robot2 towel bathtub))\n\n; Time 15.0\n15.0: (end (PutObject robot2 towel bathtub))\n```\n\n### Explanation\n\n- The plan starts with both robots moving to their initial locations.\n- Robot 1 focuses on making a warm drink, while Robot 2 ensures bathroom safety and prepares the bath.\n- Durative actions are used to indicate the start and end of each task, with time stamps indicating when each action begins and ends.\n- Tasks are executed in parallel where possible, maximizing efficiency.\n- All variable locations have been corrected to use the variable itself, assuming that the location is inherently part of the variable.",
+    "code_planpddl_py": "Here's the corrected PDDL plan with variable locations replaced by the variables themselves:\n\n```pddl\n; Time 0.0\n0.0: (start (GoToObject robot1 coffee_maker))\n0.0: (start (GoToObject robot2 item))\n\n; Time 1.0\n1.0: (end (GoToObject robot1 coffee_maker))\n1.0: (start (OpenObject robot1 coffee_maker))\n\n1.0: (end (GoToObject robot2 item))\n1.0: (start (Inspect robot2))\n\n; Time 2.0\n2.0: (end (OpenObject robot1 coffee_maker))\n2.0: (start (PickupObject robot1 mug))\n\n2.0: (end (Inspect robot2))\n2.0: (start (GoToObject robot2 bathtub))\n\n; Time 3.0\n3.0: (end (PickupObject robot1 mug))\n3.0: (start (PutObject robot1 mug coffee_maker))\n\n3.0: (end (GoToObject robot2 bathtub))\n3.0: (start (OpenObject robot2 water_tap))\n\n; Time 4.0\n4.0: (end (PutObject robot1 mug coffee_maker))\n4.0: (start (SwitchOn robot1 coffee_maker))\n\n; Time 5.0\n5.0: (end (OpenObject robot2 water_tap))\n5.0: (start (Wait robot2)) ; Simulate waiting for the bathtub to fill\n\n; Time 6.0\n6.0: (end (SwitchOn robot1 coffee_maker))\n6.0: (start (Wait robot1)) ; Simulate waiting for the coffee to brew\n\n; Time 10.0\n10.0: (end (Wait robot1))\n10.0: (start (SwitchOff robot1 coffee_maker))\n\n10.0: (end (Wait robot2))\n10.0: (start (CloseObject robot2 water_tap))\n\n; Time 11.0\n11.0: (end (SwitchOff robot1 coffee_maker))\n\n11.0: (end (CloseObject robot2 water_tap))\n11.0: (start (GoToObject robot2 towel))\n\n; Time 12.0\n12.0: (end (GoToObject robot2 towel))\n12.0: (start (PickupObject robot2 towel))\n\n; Time 13.0\n13.0: (end (PickupObject robot2 towel))\n13.0: (start (GoToObject robot2 bathtub))\n\n; Time 14.0\n14.0: (end (GoToObject robot2 bathtub))\n14.0: (start (PutObject robot2 towel bathtub))\n\n; Time 15.0\n15.0: (end (PutObject robot2 towel bathtub))\n```\n\n### Explanation\n\n- Replaced `item_location` with `item` and `towel_location` with `towel`.\n- The plan ensures that all tasks are executed in sequence with the correct timing and dependencies.",
+    "validated_plan_py": "The problem file you provided seems to have some issues with the initial state and the goal specification. Here is a validated version of the problem file with corrections and assumptions added to align it with the domain description:\n\n```lisp\n(define (problem prepare_warm_drink_and_bath)\n  (:domain robot1)\n  (:objects\n    robot1 - robot\n    robot2 - robot\n    coffeeMaker - object\n    mug - object\n    sinkBasin - object\n    bathroomItems - object\n    bathtub - object\n    towel - object\n  )\n  (:init\n    (at robot1 coffeeMaker)\n    (at-location mug sinkBasin)\n    (at robot2 bathroomItems)\n  )\n  (:goal\n    (and\n      ;; Goals for preparing a warm drink:\n      (switch-on robot1 coffeeMaker)\n\n      ;; Placeholder goals for ensuring bathroom safety and preparing bath:\n      ;; These predicates are placeholders representing tasks that might be part of bath preparation.\n      ;; Since they are not defined in the domain, they are commented out. \n      \n      ;; Uncomment and define appropriate actions in the domain if needed.\n      \n      ;; Example placeholder goals:\n      ;; (object-open robot2 waterTap) \n      ;; (object-close robot2 waterTap) \n      \n      ; Add other specific goals related to bath preparation if needed\n      \n    )\n  )\n)\n```\n\n### Key Points:\n- Removed `(inaction robot1)` and `(inaction robot2)` from `:init` because they contradict any action execution.\n- The goal section is mostly commented out for placeholders because specific predicates like `(object-open)` or others related to bath preparation are not defined in the domain. If these actions or predicates are required, they should be defined within the domain.\n- Ensure that any additional predicates or actions you want to use in goals are properly defined within the domain file.\n\nThis corrected version should align with your current domain description while maintaining syntactical correctness. Adjust further based on your specific requirements for bath preparation tasks.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the coffee maker.\n- R2: Go to the item.\n\n[t=1]\n- R1: Open the coffee maker.\n- R2: Inspect the item.\n\n[t=2]\n- R1: Pick up the mug.\n- R2: Go to the bathtub.\n\n[t=3]\n- R1: Put the mug in the coffee maker.\n- R2: Open the water tap.\n\n[t=4]\n- R1: Switch on the coffee maker.\n\n[t=5]\n- R2: Wait.\n\n[t=6]\n- R1: Wait.\n\n[t=7]\n- R1: Switch off the coffee maker.\n- R2: Close the water tap.\n\n[t=8]\n- R2: Go to the towel.\n\n[t=9]\n- R2: Pick up the towel.\n\n[t=10]\n- R2: Go to the bathtub.\n\n[t=11]\n- R2: Put the towel in the bathtub.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the coffee maker.",
+        "source": "(GoToObject robot1 coffee_maker)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the item.",
+        "source": "(GoToObject robot2 item)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Open the coffee maker.",
+        "source": "(OpenObject robot1 coffee_maker)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Inspect the item.",
+        "source": "(Inspect robot2)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the mug.",
+        "source": "(PickupObject robot1 mug)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bathtub.",
+        "source": "(GoToObject robot2 bathtub)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the mug in the coffee maker.",
+        "source": "(PutObject robot1 mug coffee_maker)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the water tap.",
+        "source": "(OpenObject robot2 water_tap)"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch on the coffee maker.",
+        "source": "(SwitchOn robot1 coffee_maker)"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Wait.",
+        "source": "(Wait robot2)"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Wait.",
+        "source": "(Wait robot1)"
+      },
+      {
+        "t": 7,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch off the coffee maker.",
+        "source": "(SwitchOff robot1 coffee_maker)"
+      },
+      {
+        "t": 7,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the water tap.",
+        "source": "(CloseObject robot2 water_tap)"
+      },
+      {
+        "t": 8,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the towel.",
+        "source": "(GoToObject robot2 towel)"
+      },
+      {
+        "t": 9,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the towel.",
+        "source": "(PickupObject robot2 towel)"
+      },
+      {
+        "t": 10,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bathtub.",
+        "source": "(GoToObject robot2 bathtub)"
+      },
+      {
+        "t": 11,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the towel in the bathtub.",
+        "source": "(PutObject robot2 towel bathtub)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject robot1 coffee_maker)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject robot2 item)"
+        },
+        {
+          "id": 3,
+          "raw": "(OpenObject robot1 coffee_maker)"
+        },
+        {
+          "id": 4,
+          "raw": "(Inspect robot2)"
+        },
+        {
+          "id": 5,
+          "raw": "(PickupObject robot1 mug)"
+        },
+        {
+          "id": 6,
+          "raw": "(GoToObject robot2 bathtub)"
+        },
+        {
+          "id": 7,
+          "raw": "(PutObject robot1 mug coffee_maker)"
+        },
+        {
+          "id": 8,
+          "raw": "(OpenObject robot2 water_tap)"
+        },
+        {
+          "id": 9,
+          "raw": "(SwitchOn robot1 coffee_maker)"
+        },
+        {
+          "id": 10,
+          "raw": "(Wait robot2)"
+        },
+        {
+          "id": 11,
+          "raw": "(Wait robot1)"
+        },
+        {
+          "id": 12,
+          "raw": "(SwitchOff robot1 coffee_maker)"
+        },
+        {
+          "id": 13,
+          "raw": "(CloseObject robot2 water_tap)"
+        },
+        {
+          "id": 14,
+          "raw": "(GoToObject robot2 towel)"
+        },
+        {
+          "id": 15,
+          "raw": "(PickupObject robot2 towel)"
+        },
+        {
+          "id": 16,
+          "raw": "(GoToObject robot2 bathtub)"
+        },
+        {
+          "id": 17,
+          "raw": "(PutObject robot2 towel bathtub)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the coffee maker.\", \"2\": \"Go to the item.\", \"3\": \"Open the coffee maker.\", \"4\": \"Inspect the item.\", \"5\": \"Pick up the mug.\", \"6\": \"Go to the bathtub.\", \"7\": \"Put the mug in the coffee maker.\", \"8\": \"Open the water tap.\", \"9\": \"Switch on the coffee maker.\", \"10\": \"Wait.\", \"11\": \"Wait.\", \"12\": \"Switch off the coffee maker.\", \"13\": \"Close the water tap.\", \"14\": \"Go to the towel.\", \"15\": \"Pick up the towel.\", \"16\": \"Go to the bathtub.\", \"17\": \"Put the towel in the bathtub.\"}}"
+      ],
+      "n_actions": 17,
+      "n_steps": 17
+    }
+  },
+  "llm_judge": null
+}

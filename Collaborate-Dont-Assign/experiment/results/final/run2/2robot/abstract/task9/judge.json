@@ -1,0 +1,63 @@
+{
+ "abstract|9|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (dimming lights, tidying up), but the main goal of bringing a warm drink to the user in the bedroom is not completed, as the drink is left on the kitchen counter.",
+    "GF_reason": "There are major errors in environment information: 'window blinds' do not exist in the bedroom, and 'tap' is not explicitly listed in the kitchen (though SinkBasin exists). Additionally, 'Mug' is not listed in the SinkBasin out of view list.",
+    "SC_reason": "The overall action order is reasonable, but R2 goes to the kitchen to make a warm drink at [t=4] after R1 has already made it, showing an inconsistency in state awareness.",
+    "CQ_reason": "There are conflicts between actions and duplicated roles, as R2 goes to the kitchen to make a warm drink that R1 has already prepared, and the necessary hand-over collaboration is missing."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. It takes 13 minutes (failing the 5-minute deadline) and does not bring a warm drink to the bedroom.",
+    "GF_reason": "There are many actions that do not match the environment information: 'pantry', 'blanket', 'kettle', and 'radio' do not exist in the specified rooms. R1 also has 'Go to' actions despite lacking the can_navigate capability.",
+    "SC_reason": "The action order and state changes are insufficiently considered, such as R1 switching on the kettle and immediately switching it off in the next step.",
+    "CQ_reason": "The necessary collaboration does not take place at all. The robots perform independent, unrelated actions without any coordination toward the shared goal."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals. While it attempts to tidy up, the warm drink is never brought to the bedroom.",
+    "GF_reason": "There are major errors in environment information: 'kettle' and 'tray' do not exist in the kitchen, and 'desk' does not exist in the bedroom.",
+    "SC_reason": "Some of the action order is appropriate, but there are major prerequisite violations due to the use of ungrounded objects.",
+    "CQ_reason": "The necessary collaboration hardly takes place. R1 prepares a mug and R2 arranges the bedroom, but there is no hand-over or coordination to bring the drink to the user."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most of the goals. The warm drink is prepared but never brought to the bedroom, and the plan lacks tidying actions.",
+    "GF_reason": "There are major errors in environment information: 'kettle' does not exist in the kitchen.",
+    "SC_reason": "The overall action order for R1 preparing the drink is reasonable, but the plan ends without completing the temporal dependencies of delivering it.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 and R2 perform isolated local actions with no interaction."
+   },
+   "baseline_central": {
+    "TF": 4,
+    "GF": 4,
+    "SC": 5,
+    "CQ": 5,
+    "TF_reason": "The plan reflects the main goals overall (dimming lights, tidying, preparing and bringing a warm drink), but misses the strict 5-minute deadline by taking 6 minutes (ending at t=5).",
+    "GF_reason": "Most actions conform to the environment information and capabilities. There are minor errors: 'bedside table' is ungrounded (though Dresser/Shelf exist), and 'Mug' is taken from the sink despite not being listed in the SinkBasin out of view list.",
+    "SC_reason": "Most actions consistently reflect prerequisites and state changes. The sequence of making the drink, placing it on the counter, and R2 picking it up is logically ordered.",
+    "CQ_reason": "Excellent capability-aware assignment and proactive mobile assistance. R1 cannot navigate, so it prepares the drink and leaves it on the counter. R2, which can navigate, moves to the kitchen to pick it up and delivers it to the bedroom."
+   }
+  }
+ }
+}

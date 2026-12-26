@@ -1,0 +1,63 @@
+{
+ "abstract|5|0": {
+  "labels": {
+   "PLAN_A": "baseline_central",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_smart_llm",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan mentions the goals but relies heavily on underspecified actions ('Prepare snacks and drinks', 'Arrange the furniture') and verification-only steps, failing to validly achieve the goals.",
+    "GF_reason": "Most actions are underspecified. Furthermore, R6 sets up snacks and drinks in the living room at [t=2] that R1 placed on the kitchen counter at [t=1], without any robot transporting them between the rooms, which is physically infeasible.",
+    "SC_reason": "There is a major spatial and temporal disconnect: R6 places snacks in the living room that were left in the kitchen by R1, with no transport action connecting the two events.",
+    "CQ_reason": "The plan is filled with verification-only steps ('Ensure', 'Check', 'Confirm') for R2, R4, and R5, meaning they do not actively contribute to state changes. Collaboration is implied but physically disconnected."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan attempts to achieve the goals but uses ungrounded objects like 'popcorn' and 'curtains', and fails to coordinate the tasks effectively.",
+    "GF_reason": "The plan includes ungrounded objects ('popcorn', 'curtains', 'glass'). Additionally, R1 attempts to take out the tomato and egg from the fridge after R2 has already taken them out, which is impossible.",
+    "SC_reason": "The action order is highly jumbled and conflicting. For example, R2 takes out the tomato at [t=1], but R1 tries to take it out again at [t=2]. Similarly, R2 takes out the egg at [t=2] and R1 tries to take it out at [t=4].",
+    "CQ_reason": "There is massive duplication of roles and conflicting actions. R3, R4, R5, and R6 all redundantly turn on the TV or dim the lights, and R1 and R2 interfere with each other's objects."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan addresses the goals but includes ungrounded objects ('banana') and underspecified items ('drinks', 'snacks'), meaning the food and drink goals are not fully valid.",
+    "GF_reason": "R2 tries to pick up a 'banana', which does not exist in the kitchen. 'Drinks' and 'snacks' are underspecified. Also, 'coffee' is treated as a pickable object before it is even made.",
+    "SC_reason": "There is a temporal inconsistency: R5 picks up the coffee at [t=1], but R1 does not make the coffee until [t=2], violating prerequisites.",
+    "CQ_reason": "Explicit collaboration is used with [ASK_HELP] and [HELP] tags, but the execution is flawed due to temporal mismatches (picking up items before they are prepared) and ungrounded objects."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan achieves the TV and lighting goals, but the snacks and drinks goals rely entirely on underspecified actions, meaning they are not validly completed.",
+    "GF_reason": "The actions involving 'snacks' and 'drinks' are underspecified, as they do not reference any specific objects in the environment. The 'living room table' is slightly ambiguous but acceptable as the SideTable.",
+    "SC_reason": "The sequential order of the actions presented is logical and consistent, with R2 fetching items and R3 handling the electronics.",
+    "CQ_reason": "There is a basic division of labor between R2 and R3, but the collaboration is minimal and the underspecified actions limit the effectiveness of the joint work."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan consists entirely of underspecified actions ('Gather the snacks', 'Arrange the environment'), failing to validly achieve any of the specific goals.",
+    "GF_reason": "Every action in the plan is underspecified, lacking concrete target objects or specific state changes, making the plan unexecutable.",
+    "SC_reason": "There are major missing links: R3 and R4 serve snacks and drinks in the living room at [t=1] that R1 and R2 gathered at [t=0], but there is no handover or transport between them.",
+    "CQ_reason": "The roles are disconnected. R1 and R2 gather items while R3 and R4 serve them, but without any interaction, handover, or movement to connect their tasks, making collaboration non-existent."
+   }
+  }
+ }
+}

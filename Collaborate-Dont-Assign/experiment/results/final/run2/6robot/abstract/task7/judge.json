@@ -1,0 +1,63 @@
+{
+ "abstract|7|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_lamma_p",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals of securing the house for an earthquake, but many actions are underspecified (e.g., 'loose items', 'fragile items') or are verification-only steps (e.g., 'Check that the trash can is stable', 'Check that all heavy objects are stable'), leaving many main goals incomplete.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. The plan includes hallucinated objects (microwave, chandelier, rubber bands) and relies heavily on underspecified actions that lack concrete target objects from the environment list.",
+    "SC_reason": "Some of the action order is appropriate, but there are state inconsistencies. For example, R4 and R5 duplicate checks on the trash can and toilet lid, and R5 ensures the bathroom door is closed at [t=4] while R4 ensures it is open at [t=5].",
+    "CQ_reason": "The necessary collaboration hardly takes place. The robots mostly work independently, and there are duplicated roles (R4 and R5 checking the same items in the bathroom) which makes the division of roles inefficient."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The Task Instruction is mentioned, but there is no action at all that is valid for achieving the goals, as all actions are completely underspecified (e.g., 'Secure the loose items', 'Perform a safety check').",
+    "GF_reason": "There are many actions that do not match the environment information because every action is underspecified and lacks concrete target objects, making the entire plan hard to execute.",
+    "SC_reason": "The action order and state changes are insufficiently considered, as the plan consists only of vague, repetitive actions without clear state changes.",
+    "CQ_reason": "The necessary collaboration does not take place at all, as robots merely execute parallel vague actions without any interaction or complementary division of roles."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals of the Task Instruction, as almost all actions are underspecified (e.g., 'the items', 'the appliances', 'the furniture'), meaning there are almost no valid actions for achieving the goals.",
+    "GF_reason": "Most of the plan is hard to execute because the actions are underspecified and do not identify concrete objects from the environment list, violating the concreteness requirement.",
+    "SC_reason": "The action order and state changes are insufficiently considered due to the vague nature of the actions, making it impossible to track actual state changes.",
+    "CQ_reason": "Although the plan mentions 'together with' to indicate collaboration, the actions themselves are underspecified, and there is no clear complementary use of capabilities or efficient division of roles."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals because a large portion of the actions are underspecified (e.g., 'items on the kitchen counters', 'electronic devices', 'heavy items'), leaving few valid actions.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information, including hallucinated objects (dining chairs, chandelier, bathroom cabinets) and numerous underspecified actions.",
+    "SC_reason": "Some of the action order is appropriate, but the reliance on vague actions and verification steps (e.g., 'Double-check that all kitchen appliances are off') leads to missing concrete state changes.",
+    "CQ_reason": "The necessary collaboration hardly takes place; while robots are instructed to 'assist if needed' at [t=4], there are no concrete collaborative actions or explicit capability complementarity demonstrated."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 4,
+    "TF_reason": "The plan reflects the main goals overall with concrete actions to secure objects and furniture. However, some detailed goals are affected by minor hallucinations and redundant actions.",
+    "GF_reason": "The plan considers the environment and capabilities overall, but feasibility is ambiguous due to some hallucinated objects (chandelier in living room, sponge in bathroom, kettle) and redundant actions where R3 asks to move furniture that R2 already moved.",
+    "SC_reason": "Some of the action order is appropriate, but there are major state inconsistencies, specifically R3 requesting R2 and R4 to move the TV, chair, and sofa ([t=5] to [t=7]) which R2 had already moved earlier ([t=0] to [t=3]).",
+    "CQ_reason": "The main collaborative relationships are formed, demonstrating explicit collaboration, capability-aware assignment (Mobile_Light R3 asking Mobile_Heavy R2/R4 to move furniture), and proactive mobile assistance (R4 moving to the living room to help). However, the division of roles is slightly inefficient due to the redundant requests for already completed tasks."
+   }
+  }
+ }
+}

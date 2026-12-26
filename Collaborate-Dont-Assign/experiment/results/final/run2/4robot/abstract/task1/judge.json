@@ -1,0 +1,63 @@
+{
+ "abstract|1|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully achieves the main goals by bringing food (bread, tomato, egg) and work items (laptop) to the living room. However, 'kiwi' is hallucinated and thus that specific item is not achieved.",
+    "GF_reason": "The 'kiwi' is hallucinated as it does not exist in the kitchen, which is a major error in environment information. Other objects like bread, tomato, egg, and laptop are grounded correctly.",
+    "SC_reason": "The action order is consistent. R1 puts down items on the counter at [t=1] and [t=3], and R3 picks them up at [t=3] and [t=7].",
+    "CQ_reason": "R1 (which cannot navigate) and R3 (mobile) collaborate effectively to transport items, showing good capability complementarity. However, R3 makes two separate trips, which is slightly inefficient."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (R4 brings the laptop), but the food goal is not completed properly due to underspecified actions ('some fruit', 'quick snack') and R1's prepared food being left on the counter.",
+    "GF_reason": "The 'work bag' is hallucinated. Additionally, 'some fruit', 'quick snack', and 'work items' are underspecified, making them unexecutable.",
+    "SC_reason": "R1 places bread and apple on the counter for R2 at [t=2], but R2 returns to the living room at [t=2] without picking them up, showing a major inconsistency in temporal dependencies.",
+    "CQ_reason": "R2 and R3 duplicate roles by both going to the kitchen and then the bedroom. The intended collaboration between R1 and R2 fails because R2 leaves before picking up the items."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 1,
+    "SC": 4,
+    "CQ": 1,
+    "TF_reason": "The plan reflects some goals (R4 brings the laptop), but the food goal is not completed because R1's actions to transport the food are physically infeasible.",
+    "GF_reason": "R1 CANNOT navigate, but the plan repeatedly has R1 moving to the living room and back ([t=2], [t=6]). This makes most of the plan impossible to execute.",
+    "SC_reason": "The sequential order of picking up and putting down items is logical, despite the physical impossibility of the movements.",
+    "CQ_reason": "There is no collaboration. R1 attempts to do everything itself despite lacking navigation capabilities, ignoring the other available mobile robots."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (R4 brings the laptop), but the food goal is not completed. R1 assembles a sandwich on the counter, but it is never brought to the living room.",
+    "GF_reason": "'personal items' and 'meal' are underspecified, making those actions unexecutable.",
+    "SC_reason": "R1 assembles the sandwich at [t=8], but R2 already picked up a 'meal' at [t=5], showing a severe disconnect in temporal dependencies and prerequisite violations.",
+    "CQ_reason": "R1 prepares food but no one transports it. R2 picks up a 'meal' independently without any proper handoff or synchronization."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (R4 brings the laptop), but the food goal is not completed. R1 places food on the kitchen counter, but it is never brought to the living room.",
+    "GF_reason": "The 'work bag' is hallucinated. Furthermore, R1 is assigned two actions simultaneously at [t=0], violating physical constraints.",
+    "SC_reason": "The overall action order is reasonable, but there are missing state changes as the food is left on the counter and never transported to the living room.",
+    "CQ_reason": "R1 prepares food but no mobile robot is assigned to pick it up. R2 just waits in the living room, showing poor role allocation and lack of necessary collaboration."
+   }
+  }
+ }
+}

@@ -1,0 +1,980 @@
+{
+  "method": "cda",
+  "task_n": "task2_abstract",
+  "raw_result": {
+    "task_n": "task2_abstract",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "I want to have something warm to drink while taking a bath in 5 minutes. Check the bathroom for safety and prepare everything needed for the bath. Also bring what I will need after the bath.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Boil the water in kettle on the counter.\n- R2 [LOCAL] Check the water temperature in the bathtub.\n\n[t=1]\n- R1 [LOCAL] Pour the water into mug on the counter.\n- R2 [LOCAL] Wipe the floor on the floor.\n\n[t=2]\n- R2 [LOCAL] Turn on the bath faucet in the bathtub.\n\n[t=3]\n- R2 [LOCAL] Pick up the towel on the shelf.\n\n[t=4]\n- R2 [LOCAL] Put down the towel in the bathtub.\n\n[t=5]\n- R2 [LOCAL] Move to the kitchen.\n\n[t=6]\n- R2 [LOCAL] Pick up the mug on the counter in the kitchen.\n\n[t=7]\n- R2 [HELP] Bring the mug for R1 to the bathroom.\n\n[t=8]\n- R2 [LOCAL] Put down the mug.",
+    "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Boil the water in kettle on the counter.\n- R2 [LOCAL] Check the water temperature in the bathtub.\n\n[t=1]\n- R1 [LOCAL] Pour the water into mug on the counter.\n- R2 [LOCAL] Wipe the floor on the floor.\n\n[t=2]\n- R2 [LOCAL] Turn on the bath faucet in the bathtub.\n\n[t=3]\n- R2 [LOCAL] Pick up the towel on the shelf.\n\n[t=4]\n- R2 [LOCAL] Put down the towel in the bathtub.\n\n[t=5]\n- R2 [LOCAL] Move to the kitchen.\n\n[t=6]\n- R2 [LOCAL] Pick up the mug on the counter in the kitchen.\n\n[t=7]\n- R2 [HELP] Bring the mug for R1 to the bathroom.\n\n[t=8]\n- R2 [LOCAL] Put down the mug.\n\n### Provenance\n\n#### Collaborations\n(none)\n\n#### Proposals (without a request)\n- R2-9 by R2 for R1 goal 0: bring mug @bathroom -> adopted [graph_llm] The warm drink needs to be brought to the bathroom for the user to have during the bath, as per the task requirements.\n\n#### Order checks\n(none)\n\n#### Hand-over orders added by code\n- R1-1 before R2-9: proposal for R1 goal 0 waits for that goal's work\n- R1-2 before R2-9: proposal for R1 goal 0 waits for that goal's work\n\n#### Batches (same action on several objects in one time step)\n- B1 R2 R2-4, R2-5: steps dropped R2 can pick up the towel and soap together, reducing makespan.\n- B2 R2 R2-7, R2-8: kept separate R2 cannot hold more than two objects, so picking up shampoo and conditioner separately avoids exceeding hand capacity.\n\n#### Candidates not selected\n(none)\n\n#### Dropped\n- R2-5 (R2) LOCAL pick_up soap: dropped (unneeded) - R2 still holds the soap and it is not needed after the bath.\n- R2-7 (R2) LOCAL pick_up shampoo: dropped (unneeded) - R2 still holds the shampoo and it is not needed after the bath.\n- R2-8 (R2) LOCAL pick_up conditioner: dropped (unneeded) - R2 still holds the conditioner and it is not needed after the bath.\n\n#### Unresolved\n- rejected select {'request': 'R2-9', 'candidate': None}: repair select is only for an undecided request\n- [deadline] after the deadline (5 minutes = t=0..4): R2-9m (R2 LOCAL move  @kitchen, t=5); R2-9k (R2 LOCAL pick_up mug @kitchen, t=6); R2-9 (R2 HELP bring mug @bathroom, t=7); R2-9d (R2 LOCAL put_down mug @bathroom, t=8)\n\n#### Uncovered goals\n(none)",
+    "offers": {
+      "R1": {
+        "robot": "R1",
+        "room": "kitchen",
+        "mobile": false,
+        "capability": "Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.",
+        "can_do": [
+          "boil water in kettle",
+          "pour water into mug"
+        ],
+        "need_from_others": [
+          "take mug from SinkBasin",
+          "check bathroom for safety",
+          "prepare bath",
+          "bring towel",
+          "bring clothes"
+        ],
+        "has_items": [
+          "kettle",
+          "mug"
+        ],
+        "reasoning": "I can prepare a warm drink using the kettle and mug in the kitchen.",
+        "item_places": {
+          "kettle": "counter",
+          "mug": "counter"
+        },
+        "out_of_reach": []
+      },
+      "R2": {
+        "robot": "R2",
+        "room": "bathroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "pick up towel",
+          "pick up soap",
+          "pick up shampoo",
+          "pick up conditioner",
+          "check water temperature",
+          "wipe floor",
+          "turn on bath faucet"
+        ],
+        "need_from_others": [
+          "make warm drink"
+        ],
+        "has_items": [
+          "towel",
+          "soap",
+          "shampoo",
+          "conditioner"
+        ],
+        "reasoning": "I can ensure the bathroom is safe and provide items needed for the bath, but I need help with preparing a warm drink.",
+        "item_places": {
+          "towel": "shelf",
+          "soap": "shelf",
+          "shampoo": "shelf",
+          "conditioner": "shelf"
+        },
+        "out_of_reach": []
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "robot": "R1",
+        "goals": [
+          "make a warm drink for the user to have during the bath"
+        ],
+        "steps": [
+          {
+            "id": "R1-1",
+            "robot": "R1",
+            "type": "LOCAL",
+            "verb": "boil",
+            "object": "water in kettle",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "enables on a LOCAL step; ignored"
+            ],
+            "objects": [
+              "water in kettle"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R1-2",
+            "robot": "R1",
+            "type": "LOCAL",
+            "verb": "pour",
+            "object": "water into mug",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [
+              "R1-1"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "water into mug"
+            ],
+            "from_room": "kitchen"
+          }
+        ],
+        "answers": []
+      },
+      "R2": {
+        "robot": "R2",
+        "goals": [
+          "ensure bathroom safety and prepare for the bath"
+        ],
+        "steps": [
+          {
+            "id": "R2-1",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "check",
+            "object": "water temperature",
+            "room": "bathroom",
+            "place": "bathtub",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "water temperature"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-2",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "wipe",
+            "object": "floor",
+            "room": "bathroom",
+            "place": "floor",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "floor"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-3",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "turn_on",
+            "object": "bath faucet",
+            "room": "bathroom",
+            "place": "bathtub",
+            "target": null,
+            "after": [
+              "R2-1"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "bath faucet"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-4",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "towel",
+            "room": "bathroom",
+            "place": "shelf",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "towel"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-5",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "soap",
+            "room": "bathroom",
+            "place": "shelf",
+            "target": null,
+            "after": [
+              "R2-4"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "soap"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-6",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "put_down",
+            "object": "towel",
+            "room": "bathroom",
+            "place": "bathtub",
+            "target": null,
+            "after": [
+              "R2-5"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "towel"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-7",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "shampoo",
+            "room": "bathroom",
+            "place": "shelf",
+            "target": null,
+            "after": [
+              "R2-6"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "shampoo"
+            ],
+            "from_room": "bathroom"
+          },
+          {
+            "id": "R2-8",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "conditioner",
+            "room": "bathroom",
+            "place": "shelf",
+            "target": null,
+            "after": [
+              "R2-7"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "world rule: you would hold 3 objects (conditioner, shampoo, soap), but you have two hands. Put down or carry objects before you pick up more."
+            ],
+            "objects": [
+              "conditioner"
+            ],
+            "from_room": "bathroom"
+          }
+        ],
+        "answers": [
+          {
+            "id": "R2-9",
+            "robot": "R2",
+            "type": "HELP",
+            "verb": "bring",
+            "object": "mug",
+            "room": "bathroom",
+            "place": null,
+            "target": "R1",
+            "after": [
+              "R1-2"
+            ],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": null,
+            "reason": "The warm drink needs to be brought to the bathroom for the user to have during the bath.",
+            "proposal": true,
+            "for_goal": 0,
+            "flags": [],
+            "objects": [
+              "mug"
+            ],
+            "from_room": null
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "decisions": [
+        {
+          "request": null,
+          "robot": "R1",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "The user wants something warm to drink while taking a bath, and I can provide the mug with warm water.",
+          "for": "R2",
+          "status": "rejected",
+          "why": "a fixed robot cannot work in another room or carry objects"
+        },
+        {
+          "request": null,
+          "robot": "R2",
+          "source": "proposal",
+          "decision": "YES",
+          "reason": "The warm drink needs to be brought to the bathroom for the user to have during the bath.",
+          "for": "R1",
+          "status": "accepted",
+          "answer": "R2-9"
+        }
+      ],
+      "candidates": []
+    },
+    "graph": {
+      "summary": "MAIN ROOM: bathroom (the user is in this room: \"me\", \"the room\" and places the TASK does not put in a room mean the bathroom)\n\nDEADLINE: 5 minutes = time steps t=0..4\n\nROBOTS\nR1 | kitchen | FIXED | Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.\nR2 | bathroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3; @a->b = the step starts in room a and ends in room b)\nR1 goals: [0] make a warm drink for the user to have during the bath\n  R1-1 LOCAL boil water in kettle @kitchen/counter (goal 0)\n    ! enables on a LOCAL step; ignored\n  R1-2 LOCAL pour water into mug @kitchen/counter (after R1-1; goal 0)\nR2 goals: [0] ensure bathroom safety and prepare for the bath\n  R2-1 LOCAL check water temperature @bathroom/bathtub (goal 0)\n  R2-2 LOCAL wipe floor @bathroom/floor (goal 0)\n  R2-3 LOCAL turn_on bath faucet @bathroom/bathtub (after R2-1; goal 0)\n  R2-4 LOCAL pick_up towel @bathroom/shelf (goal 0)\n  R2-5 LOCAL pick_up soap @bathroom/shelf (after R2-4; goal 0)\n  R2-6 LOCAL put_down towel @bathroom/bathtub (after R2-5; goal 0)\n  R2-7 LOCAL pick_up shampoo @bathroom/shelf (after R2-6; goal 0)\n  R2-8 LOCAL pick_up conditioner @bathroom/shelf (after R2-7; goal 0)\n    ! world rule: you would hold 3 objects (conditioner, shampoo, soap), but you have two hands. Put down or carry objects before you pick up more.\n\nREQUESTS\n(none)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n+ R2-9 by R2: bring mug @bathroom | for R1 goal 0 \"make a warm drink for the user to have during the bath\" | after R1-2 | cycle: no | makespan if adopted: 12 | \"The warm drink needs to be brought to the bathroom for the user to have during the bath.\"\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\nB1: R2-4, R2-5 (R2 pick_up towel / soap @bathroom/shelf) | cycle: no | makespan if batched: 7\nB2: R2-7, R2-8 (R2 pick_up shampoo / conditioner @bathroom/shelf) | cycle: no | makespan if batched: 7\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n(none)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n- R2 holds 3 objects at t=7: conditioner, shampoo, soap\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n- R2 still holds soap (picked up in R2-5)\n- R2 still holds shampoo (picked up in R2-7)\n- R2 still holds conditioner (picked up in R2-8)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n(none)\n\nSAME KIND OF OBJECT IN DIFFERENT PLACES (different physical objects, each robot handles its own. Read the TASK and answer every one: need = \"all\" when the task needs every one of them, \"one\" when one is enough; then keep = the robot whose object stays)\n(none)\n\nPOSSIBLE DUPLICATES\n(none)\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\n(none)\n\nCONFLICTS\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 8 | R1 ends t=1 | R2 ends t=7",
+      "llm_output": {
+        "select": [],
+        "adopt": [
+          {
+            "proposal": "R2-9",
+            "adopt": true,
+            "reason": "The warm drink needs to be brought to the bathroom for the user to have during the bath, as per the task requirements."
+          }
+        ],
+        "merge": [],
+        "drop": [
+          {
+            "step": "R2-5",
+            "kind": "unneeded",
+            "duplicate_of": null,
+            "reason": "R2 still holds the soap and it is not needed after the bath."
+          },
+          {
+            "step": "R2-7",
+            "kind": "unneeded",
+            "duplicate_of": null,
+            "reason": "R2 still holds the shampoo and it is not needed after the bath."
+          },
+          {
+            "step": "R2-8",
+            "kind": "unneeded",
+            "duplicate_of": null,
+            "reason": "R2 still holds the conditioner and it is not needed after the bath."
+          }
+        ],
+        "order": [],
+        "order_check": [],
+        "copies": [],
+        "batch": [
+          {
+            "batch": "B1",
+            "together": true,
+            "reason": "R2 can pick up the towel and soap together, reducing makespan."
+          },
+          {
+            "batch": "B2",
+            "together": false,
+            "reason": "R2 cannot hold more than two objects, so picking up shampoo and conditioner separately avoids exceeding hand capacity."
+          }
+        ],
+        "match": []
+      },
+      "applied_ops": [
+        {
+          "op": "adopt",
+          "proposal": "R2-9",
+          "adopt": true,
+          "by": "graph_llm",
+          "reason": "The warm drink needs to be brought to the bathroom for the user to have during the bath, as per the task requirements."
+        },
+        {
+          "op": "drop",
+          "step": "R2-5",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R2 still holds the soap and it is not needed after the bath."
+        },
+        {
+          "op": "drop",
+          "step": "R2-7",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R2 still holds the shampoo and it is not needed after the bath."
+        },
+        {
+          "op": "drop",
+          "step": "R2-8",
+          "kind": "unneeded",
+          "duplicate_of": null,
+          "reason": "R2 still holds the conditioner and it is not needed after the bath."
+        },
+        {
+          "op": "batch",
+          "batch": "B2",
+          "together": false,
+          "reason": "R2 cannot hold more than two objects, so picking up shampoo and conditioner separately avoids exceeding hand capacity."
+        }
+      ],
+      "rejected_ops": [
+        {
+          "op": "select",
+          "input": {
+            "request": "R2-9",
+            "candidate": null
+          },
+          "why": "repair select is only for an undecided request"
+        }
+      ],
+      "orders": [],
+      "selection": {},
+      "final": {
+        "makespan": 9,
+        "times": {
+          "R1-1": 0,
+          "R1-2": 1,
+          "R2-1": 0,
+          "R2-2": 1,
+          "R2-3": 2,
+          "R2-4": 3,
+          "R2-6": 4,
+          "R2-9m": 5,
+          "R2-9k": 6,
+          "R2-9": 7,
+          "R2-9d": 8
+        },
+        "pairs": [],
+        "removed": {
+          "R2-5": {
+            "why": "dropped (unneeded)",
+            "root": "R2-5",
+            "covered_by": null,
+            "bridge": true
+          },
+          "R2-7": {
+            "why": "dropped (unneeded)",
+            "root": "R2-7",
+            "covered_by": null,
+            "bridge": true
+          },
+          "R2-8": {
+            "why": "dropped (unneeded)",
+            "root": "R2-8",
+            "covered_by": null,
+            "bridge": true
+          }
+        }
+      },
+      "repair": {
+        "problems": [
+          {
+            "kind": "deadline",
+            "steps": [
+              "R2-9m",
+              "R2-9k",
+              "R2-9",
+              "R2-9d"
+            ],
+            "text": "after the deadline (5 minutes = t=0..4): R2-9m (R2 LOCAL move  @kitchen, t=5); R2-9k (R2 LOCAL pick_up mug @kitchen, t=6); R2-9 (R2 HELP bring mug @bathroom, t=7); R2-9d (R2 LOCAL put_down mug @bathroom, t=8)"
+          }
+        ],
+        "llm_output": {
+          "select": [
+            {
+              "request": "R2-9",
+              "candidate": null,
+              "reason": "The task requires the plan to be completed within 5 time steps, and the steps for bringing the mug exceed this deadline. Since the task prioritizes safety checks and bath preparation over bringing a mug, leave the request unmet."
+            }
+          ],
+          "drop": [],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": []
+        },
+        "left": [
+          {
+            "kind": "deadline",
+            "steps": [
+              "R2-9m",
+              "R2-9k",
+              "R2-9",
+              "R2-9d"
+            ],
+            "text": "after the deadline (5 minutes = t=0..4): R2-9m (R2 LOCAL move  @kitchen, t=5); R2-9k (R2 LOCAL pick_up mug @kitchen, t=6); R2-9 (R2 HELP bring mug @bathroom, t=7); R2-9d (R2 LOCAL put_down mug @bathroom, t=8)"
+          }
+        ]
+      }
+    },
+    "report": {
+      "copies": [],
+      "collaborations": [],
+      "proposals": [
+        {
+          "proposal": "R2-9",
+          "robot": "R2",
+          "for": "R1",
+          "goal": 0,
+          "text": "bring mug @bathroom",
+          "proposal_reason": "The warm drink needs to be brought to the bathroom for the user to have during the bath.",
+          "adopted": true,
+          "decided_by": "graph_llm",
+          "reason": "The warm drink needs to be brought to the bathroom for the user to have during the bath, as per the task requirements."
+        }
+      ],
+      "order_checks": [],
+      "auto_orders": [
+        {
+          "before": "R1-1",
+          "after": "R2-9",
+          "why": "proposal for R1 goal 0 waits for that goal's work"
+        },
+        {
+          "before": "R1-2",
+          "after": "R2-9",
+          "why": "proposal for R1 goal 0 waits for that goal's work"
+        }
+      ],
+      "batches": [
+        {
+          "batch": "B1",
+          "robot": "R2",
+          "steps": [
+            "R2-4",
+            "R2-5"
+          ],
+          "batched": [],
+          "together": true,
+          "reason": "R2 can pick up the towel and soap together, reducing makespan.",
+          "status": "steps dropped"
+        },
+        {
+          "batch": "B2",
+          "robot": "R2",
+          "steps": [
+            "R2-7",
+            "R2-8"
+          ],
+          "batched": [],
+          "together": false,
+          "reason": "R2 cannot hold more than two objects, so picking up shampoo and conditioner separately avoids exceeding hand capacity.",
+          "status": "kept separate"
+        }
+      ],
+      "handovers": {},
+      "held": [],
+      "over_hands": [],
+      "repair": {
+        "problems": [
+          {
+            "kind": "deadline",
+            "steps": [
+              "R2-9m",
+              "R2-9k",
+              "R2-9",
+              "R2-9d"
+            ],
+            "text": "after the deadline (5 minutes = t=0..4): R2-9m (R2 LOCAL move  @kitchen, t=5); R2-9k (R2 LOCAL pick_up mug @kitchen, t=6); R2-9 (R2 HELP bring mug @bathroom, t=7); R2-9d (R2 LOCAL put_down mug @bathroom, t=8)"
+          }
+        ],
+        "llm_output": {
+          "select": [
+            {
+              "request": "R2-9",
+              "candidate": null,
+              "reason": "The task requires the plan to be completed within 5 time steps, and the steps for bringing the mug exceed this deadline. Since the task prioritizes safety checks and bath preparation over bringing a mug, leave the request unmet."
+            }
+          ],
+          "drop": [],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": []
+        },
+        "left": [
+          {
+            "kind": "deadline",
+            "steps": [
+              "R2-9m",
+              "R2-9k",
+              "R2-9",
+              "R2-9d"
+            ],
+            "text": "after the deadline (5 minutes = t=0..4): R2-9m (R2 LOCAL move  @kitchen, t=5); R2-9k (R2 LOCAL pick_up mug @kitchen, t=6); R2-9 (R2 HELP bring mug @bathroom, t=7); R2-9d (R2 LOCAL put_down mug @bathroom, t=8)"
+          }
+        ]
+      },
+      "not_selected": [],
+      "dropped": [
+        {
+          "step": "R2-5",
+          "robot": "R2",
+          "text": "LOCAL pick_up soap",
+          "why": "dropped (unneeded)",
+          "covered_by": null,
+          "reason": "R2 still holds the soap and it is not needed after the bath."
+        },
+        {
+          "step": "R2-7",
+          "robot": "R2",
+          "text": "LOCAL pick_up shampoo",
+          "why": "dropped (unneeded)",
+          "covered_by": null,
+          "reason": "R2 still holds the shampoo and it is not needed after the bath."
+        },
+        {
+          "step": "R2-8",
+          "robot": "R2",
+          "text": "LOCAL pick_up conditioner",
+          "why": "dropped (unneeded)",
+          "covered_by": null,
+          "reason": "R2 still holds the conditioner and it is not needed after the bath."
+        }
+      ],
+      "unresolved": [
+        {
+          "kind": "rejected_op",
+          "op": "select",
+          "input": {
+            "request": "R2-9",
+            "candidate": null
+          },
+          "why": "repair select is only for an undecided request"
+        },
+        {
+          "kind": "deadline",
+          "steps": [
+            "R2-9m",
+            "R2-9k",
+            "R2-9",
+            "R2-9d"
+          ],
+          "why": "after the deadline (5 minutes = t=0..4): R2-9m (R2 LOCAL move  @kitchen, t=5); R2-9k (R2 LOCAL pick_up mug @kitchen, t=6); R2-9 (R2 HELP bring mug @bathroom, t=7); R2-9d (R2 LOCAL put_down mug @bathroom, t=8)"
+        }
+      ],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "make a warm drink for the user to have during the bath",
+          "status": "covered"
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "ensure bathroom safety and prepare for the bath",
+          "status": "covered"
+        }
+      ],
+      "uncovered": []
+    },
+    "events": [
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R1",
+        "step": "R1-1",
+        "flags": [
+          "enables on a LOCAL step; ignored"
+        ]
+      },
+      {
+        "stage": "stage2",
+        "kind": "rule_check",
+        "robot": "R2",
+        "problems": [
+          "step 5 (pick_up shampoo): you would hold 3 objects (shampoo, soap, towel), but you have two hands. Put down or carry objects before you pick up more.",
+          "step 6 (pick_up conditioner): you would hold 4 objects (conditioner, shampoo, soap, towel), but you have two hands. Put down or carry objects before you pick up more."
+        ]
+      },
+      {
+        "stage": "stage2",
+        "kind": "rule_fix",
+        "robot": "R2",
+        "kept": "rewrite",
+        "remaining": [
+          "step 7 (pick_up conditioner): you would hold 3 objects (conditioner, shampoo, soap), but you have two hands. Put down or carry objects before you pick up more."
+        ],
+        "first_answer": {
+          "goals": [
+            "ensure bathroom safety and prepare for the bath"
+          ],
+          "steps": [
+            {
+              "type": "LOCAL",
+              "verb": "check",
+              "object": "water temperature",
+              "start_room": "bathroom",
+              "end_room": "bathroom",
+              "place": "bathtub",
+              "target": null,
+              "after": [],
+              "enables": null,
+              "serves": 0
+            },
+            {
+              "type": "LOCAL",
+              "verb": "wipe",
+              "object": "floor",
+              "start_room": "bathroom",
+              "end_room": "bathroom",
+              "place": "floor",
+              "target": null,
+              "after": [],
+              "enables": null,
+              "serves": 0
+            },
+            {
+              "type": "LOCAL",
+              "verb": "turn on",
+              "object": "bath faucet",
+              "start_room": "bathroom",
+              "end_room": "bathroom",
+              "place": "bathtub",
+              "target": null,
+              "after": [
+                0
+              ],
+              "enables": null,
+              "serves": 0
+            },
+            {
+              "type": "LOCAL",
+              "verb": "pick up",
+              "object": "towel",
+              "start_room": "bathroom",
+              "end_room": "bathroom",
+              "place": "shelf",
+              "target": null,
+              "after": [],
+              "enables": null,
+              "serves": 0
+            },
+            {
+              "type": "LOCAL",
+              "verb": "pick up",
+              "object": "soap",
+              "start_room": "bathroom",
+              "end_room": "bathroom",
+              "place": "shelf",
+              "target": null,
+              "after": [],
+              "enables": null,
+              "serves": 0
+            },
+            {
+              "type": "LOCAL",
+              "verb": "pick up",
+              "object": "shampoo",
+              "start_room": "bathroom",
+              "end_room": "bathroom",
+              "place": "shelf",
+              "target": null,
+              "after": [],
+              "enables": null,
+              "serves": 0
+            },
+            {
+              "type": "LOCAL",
+              "verb": "pick up",
+              "object": "conditioner",
+              "start_room": "bathroom",
+              "end_room": "bathroom",
+              "place": "shelf",
+              "target": null,
+              "after": [],
+              "enables": null,
+              "serves": 0
+            }
+          ]
+        }
+      },
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R2",
+        "step": "R2-8",
+        "flags": [
+          "world rule: you would hold 3 objects (conditioner, shampoo, soap), but you have two hands. Put down or carry objects before you pick up more."
+        ]
+      },
+      {
+        "stage": "stage3",
+        "kind": "answer_rejected",
+        "request": null,
+        "robot": "R1",
+        "source": "proposal",
+        "why": "a fixed robot cannot work in another room or carry objects"
+      },
+      {
+        "stage": "stage4",
+        "kind": "batch_skipped",
+        "batch": "B1",
+        "why": "fewer than two of its steps are still in the plan"
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "select",
+        "input": {
+          "request": "R2-9",
+          "candidate": null
+        },
+        "why": "repair select is only for an undecided request"
+      },
+      {
+        "stage": "stage4",
+        "kind": "repair",
+        "found": 1
+      }
+    ],
+    "metrics": {
+      "llm_calls": 9,
+      "prompt_tokens": 18408,
+      "completion_tokens": 1725,
+      "total_tokens": 20133,
+      "by_stage": {
+        "stage1": {
+          "llm_calls": 2,
+          "prompt_tokens": 3091,
+          "completion_tokens": 223,
+          "api_sec": 4.72
+        },
+        "stage2": {
+          "llm_calls": 3,
+          "prompt_tokens": 7926,
+          "completion_tokens": 1011,
+          "api_sec": 7.59
+        },
+        "stage3": {
+          "llm_calls": 2,
+          "prompt_tokens": 2961,
+          "completion_tokens": 146,
+          "api_sec": 2.66
+        },
+        "stage4": {
+          "llm_calls": 1,
+          "prompt_tokens": 3044,
+          "completion_tokens": 240,
+          "api_sec": 1.84
+        },
+        "repair": {
+          "llm_calls": 1,
+          "prompt_tokens": 1386,
+          "completion_tokens": 105,
+          "api_sec": 1.51
+        }
+      },
+      "stage_time_sec": {
+        "stage1": 3.29,
+        "stage2": 6.02,
+        "stage3": 1.34,
+        "stage4": 3.38
+      },
+      "makespan": 9,
+      "steps_per_robot": {
+        "R1": 2,
+        "R2": 9
+      },
+      "n_requests": 0,
+      "n_collaborations": 0,
+      "graph_llm_ops_applied": 5,
+      "graph_llm_ops_rejected": 1,
+      "selected_by_graph_llm": 0,
+      "selected_by_rule_default": 0,
+      "selected_by_rules_only": 0,
+      "unresolved_requests": 0,
+      "stage3_yes": 1,
+      "stage3_no": 0,
+      "stage3_rejected": 1,
+      "uncovered_goals": 0,
+      "n_proposals": 1,
+      "proposals_adopted": 1,
+      "order_checks": 0,
+      "order_checks_first": 0,
+      "order_checks_unanswered": 0,
+      "auto_orders": 2,
+      "batch_candidates": 2,
+      "batches_applied": 0,
+      "batched_steps_saved": 0,
+      "stage2_flagged_steps": 2,
+      "handovers": 0,
+      "held_at_end": 0,
+      "over_hands": 0,
+      "matches": 0,
+      "repair_found": 1,
+      "repair_left": 1,
+      "repair_ops": 0,
+      "stage2_rule_checks": 1,
+      "stage2_rewrites": 1,
+      "wall_time_sec": 14.0
+    },
+    "config": {
+      "share_offers": true,
+      "use_edge_proposal": true,
+      "use_graph_llm": true,
+      "deadline_min": 5
+    },
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    }
+  },
+  "llm_judge": null
+}

@@ -1,0 +1,245 @@
+{
+  "method": "smart_llm",
+  "task_n": "task6_abstract",
+  "raw_result": {
+    "task_n": "task6_abstract",
+    "method": "smart_llm",
+    "task_text": "I am doing a home workout in 10 minutes. Clear the space and set out what I will need for exercising. Have something to drink ready, and get the bathroom ready for a shower afterwards.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task6_abstract_n2_run4.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task6_abstract_12-26-2026-02-56-34-134788",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 23.033610343933105,
+      "prompt_tokens": 16748,
+      "completion_tokens": 1771,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.7355151176452637,
+      "convert_prompt_tokens": 1359,
+      "convert_completion_tokens": 288,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am doing a home workout in 10 minutes. Clear the space and set out what I will need for exercising. Have something to drink ready, and get the bathroom ready for a shower afterwards.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Egg (in Fridge)', 'Lettuce (in Fridge)', 'Cup (in SinkBasin)', 'Knife (in SinkBasin)', 'Plate (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}]",
+    "decomposed_plan_py": "To complete the task of preparing for a home workout, we'll divide it into the following subtasks:\n\n### GENERAL TASK DECOMPOSITION\n- **SubTask 1:** Clear the space in the living room.\n- **SubTask 2:** Set out items needed for exercising.\n- **SubTask 3:** Prepare something to drink.\n- **SubTask 4:** Get the bathroom ready for a shower.\n\n### CODE\n\n```python\ndef clear_space():\n    # Clear items from the floor in the living room\n    GoToObject('LivingRoom')\n    # Assuming items are on the floor, move them to a designated area\n    # For example, move small items to a table or shelf\n    PushObject('SmallItem', 'Table')\n\ndef set_exercise_items():\n    # Set out exercise items like a mat or weights\n    GoToObject('ExerciseMat')\n    PutObject('ExerciseMat', 'Floor')\n    GoToObject('Weights')\n    PutObject('Weights', 'Floor')\n\ndef prepare_drink():\n    # Prepare a drink in the kitchen\n    GoToObject('Kitchen')\n    GoToObject('Cup')\n    PickupObject('Cup')\n    GoToObject('Faucet')\n    SwitchOn('Faucet')\n    # Fill the cup\n    time.sleep(2)\n    SwitchOff('Faucet')\n    PutObject('Cup', 'CounterTop')\n\ndef prepare_bathroom():\n    # Get the bathroom ready for a shower\n    GoToObject('Bathroom')\n    GoToObject('Shower')\n    # Turn on the light\n    SwitchOn('BathroomLight')\n    # Ensure towels are ready\n    GoToObject('Towel')\n    PutObject('Towel', 'TowelRack')\n\n# Execute tasks in sequence or parallel where applicable\ntask1_thread = threading.Thread(target=clear_space)\ntask2_thread = threading.Thread(target=set_exercise_items)\ntask3_thread = threading.Thread(target=prepare_drink)\ntask4_thread = threading.Thread(target=prepare_bathroom)\n\n# Start executing tasks\ntask1_thread.start()\ntask2_thread.start()\ntask3_thread.start()\ntask4_thread.start()\n\n# Wait for all tasks to finish\ntask1_thread.join()\ntask2_thread.join()\ntask3_thread.join()\ntask4_thread.join()\n\n# Task is done\n```\n\n### Notes:\n- Ensure that the robots have access to the necessary rooms and items.\n- Adjust the object names and actions as needed based on the actual environment setup.\n- The living room images suggest a clear space, but ensure it's free of obstacles.\n- The kitchen images show a cup and faucet, which can be used to prepare a drink.\n- The bathroom preparation assumes access to a light switch and towels.",
+    "allocated_plan_py": "To allocate the tasks effectively, let's analyze the subtasks and assign them to the robots based on their skills and capabilities:\n\n### Subtasks and Robot Allocation\n\n1. **SubTask 1: Clear the space in the living room**\n   - **Robot:** Robot 2\n   - **Reasoning:** Robot 2 is mobile and located in the living room, making it suitable for clearing space by moving objects.\n\n2. **SubTask 2: Set out items needed for exercising**\n   - **Robot:** Robot 2\n   - **Reasoning:** This task involves placing exercise items on the floor in the living room, which Robot 2 can handle since it’s already there.\n\n3. **SubTask 3: Prepare something to drink**\n   - **Robot:** Robot 1\n   - **Reasoning:** Preparing a drink requires access to kitchen objects like a cup and faucet. Robot 1 is stationed in the kitchen with all necessary skills.\n\n4. **SubTask 4: Get the bathroom ready for a shower**\n   - **Robot:** Robot 2\n   - **Reasoning:** Since this task involves moving between rooms (if needed), Robot 2's mobility allows it to prepare towels and turn on lights.\n\n### Task Execution Order\n\n- SubTasks can be performed in parallel where possible:\n  - SubTasks involving different rooms or independent actions can occur simultaneously.\n  \n- Execute as follows:\n  \n```python\nimport threading\n\ndef clear_space():\n    # Code for clearing space using robot2\n    GoToObject('LivingRoom')\n    PushObject('SmallItem', 'Table')\n\ndef set_exercise_items():\n    # Code for setting exercise items using robot2\n    GoToObject('ExerciseMat')\n    PutObject('ExerciseMat', 'Floor')\n    GoToObject('Weights')\n    PutObject('Weights', 'Floor')\n\ndef prepare_drink():\n    # Code for preparing a drink using robot1\n    GoToObject('Cup')\n    PickupObject('Cup')\n    GoToObject('Faucet')\n    SwitchOn('Faucet')\n    time.sleep(2)\n    SwitchOff('Faucet')\n    PutObject('Cup', 'CounterTop')\n\ndef prepare_bathroom():\n    # Code for preparing bathroom using robot2\n    GoToObject('Bathroom')\n    SwitchOn('BathroomLight')\n    \n# Start tasks that can be executed simultaneously\ntask1_thread = threading.Thread(target=clear_space)\ntask3_thread = threading.Thread(target=prepare_drink)\n\ntask1_thread.start()\ntask3_thread.start()\n\n# Wait for these tasks to complete before starting next ones that might depend on them or need coordination.\ntask1_thread.join()\ntask3_thread.join()\n\n# Start remaining tasks that involve coordination or sequential execution within their context.\nset_exercise_items()\nprepare_bathroom()\n```\n\n### Summary\n\n- Use parallel execution where possible to optimize time.\n- Assign tasks based on location and capability of robots.\n- Ensure each robot has access to required objects as visible from images or specified hidden objects list.",
+    "code_plan_py": "To complete the task of preparing for a home workout, we'll allocate tasks to robots based on their skills and locations. Here's the breakdown:\n\n### Subtasks and Robot Allocation\n\n1. **SubTask 1: Clear the space in the living room**\n   - **Robot:** Robot 2\n   - **Reasoning:** Robot 2 is mobile and located in the living room, making it suitable for clearing space by moving objects.\n\n2. **SubTask 2: Set out items needed for exercising**\n   - **Robot:** Robot 2\n   - **Reasoning:** This task involves placing exercise items on the floor in the living room, which Robot 2 can handle since it’s already there.\n\n3. **SubTask 3: Prepare something to drink**\n   - **Robot:** Robot 1\n   - **Reasoning:** Preparing a drink requires access to kitchen objects like a cup and faucet. Robot 1 is stationed in the kitchen with all necessary skills.\n\n4. **SubTask 4: Get the bathroom ready for a shower**\n   - **Robot:** Robot 2\n   - **Reasoning:** Since this task involves moving between rooms (if needed), Robot 2's mobility allows it to prepare towels and turn on lights.\n\n### Task Execution Code\n\n```python\nimport threading\nimport time\n\ndef clear_space():\n    # Code for clearing space using robot2\n    GoToObject('LivingRoom')\n    PushObject('SmallItem', 'Table')\n\ndef set_exercise_items():\n    # Code for setting exercise items using robot2\n    GoToObject('ExerciseMat')\n    PutObject('ExerciseMat', 'Floor')\n    GoToObject('Weights')\n    PutObject('Weights', 'Floor')\n\ndef prepare_drink():\n    # Code for preparing a drink using robot1\n    GoToObject('Cup')\n    PickupObject('Cup')\n    GoToObject('Faucet')\n    SwitchOn('Faucet')\n    time.sleep(2)\n    SwitchOff('Faucet')\n    PutObject('Cup', 'CounterTop')\n\ndef prepare_bathroom():\n    # Code for preparing bathroom using robot2\n    GoToObject('Bathroom')\n    SwitchOn('BathroomLight')\n\n# Start tasks that can be executed simultaneously\ntask1_thread = threading.Thread(target=clear_space)\ntask3_thread = threading.Thread(target=prepare_drink)\n\ntask1_thread.start()\ntask3_thread.start()\n\n# Wait for these tasks to complete before starting next ones that might depend on them or need coordination.\ntask1_thread.join()\ntask3_thread.join()\n\n# Start remaining tasks that involve coordination or sequential execution within their context.\nset_exercise_items()\nprepare_bathroom()\n```\n\n### Summary\n\n- Use parallel execution where possible to optimize time.\n- Assign tasks based on location and capability of robots.\n- Ensure each robot has access to required objects as visible from images or specified hidden objects list.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the cup.\n- R2: Go to the living room.\n\n[t=1]\n- R1: Pick up the cup.\n- R2: Push the small item to the table.\n\n[t=2]\n- R1: Go to the faucet.\n\n[t=3]\n- R1: Turn on the faucet.\n\n[t=4]\n- R1: Turn off the faucet.\n\n[t=5]\n- R1: Put the cup on the countertop.\n\n[t=6]\n- R2: Go to the exercise mat.\n\n[t=7]\n- R2: Put the exercise mat on the floor.\n\n[t=8]\n- R2: Go to the weights.\n\n[t=9]\n- R2: Put the weights on the floor.\n\n[t=10]\n- R2: Go to the bathroom.\n\n[t=11]\n- R2: Turn on the bathroom light.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the living room.",
+        "source": "GoToObject('LivingRoom')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Push the small item to the table.",
+        "source": "PushObject('SmallItem', 'Table')"
+      },
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the cup.",
+        "source": "GoToObject('Cup')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the cup.",
+        "source": "PickupObject('Cup')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the faucet.",
+        "source": "GoToObject('Faucet')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Turn on the faucet.",
+        "source": "SwitchOn('Faucet')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Turn off the faucet.",
+        "source": "SwitchOff('Faucet')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the cup on the countertop.",
+        "source": "PutObject('Cup', 'CounterTop')"
+      },
+      {
+        "t": 6,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the exercise mat.",
+        "source": "GoToObject('ExerciseMat')"
+      },
+      {
+        "t": 7,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the exercise mat on the floor.",
+        "source": "PutObject('ExerciseMat', 'Floor')"
+      },
+      {
+        "t": 8,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the weights.",
+        "source": "GoToObject('Weights')"
+      },
+      {
+        "t": 9,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the weights on the floor.",
+        "source": "PutObject('Weights', 'Floor')"
+      },
+      {
+        "t": 10,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bathroom.",
+        "source": "GoToObject('Bathroom')"
+      },
+      {
+        "t": 11,
+        "robot": "R2",
+        "tag": null,
+        "text": "Turn on the bathroom light.",
+        "source": "SwitchOn('BathroomLight')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "clear_space": [
+          "robot2"
+        ],
+        "prepare_drink": [
+          "robot1"
+        ],
+        "set_exercise_items": [
+          "robot2"
+        ],
+        "prepare_bathroom": [
+          "robot2"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot2",
+        "2": "robot2",
+        "3": "robot1",
+        "4": "robot1",
+        "5": "robot1",
+        "6": "robot1",
+        "7": "robot1",
+        "8": "robot1",
+        "9": "robot2",
+        "10": "robot2",
+        "11": "robot2",
+        "12": "robot2",
+        "13": "robot2",
+        "14": "robot2"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('LivingRoom')",
+          "func": "clear_space"
+        },
+        {
+          "id": 2,
+          "raw": "PushObject('SmallItem', 'Table')",
+          "func": "clear_space"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('Cup')",
+          "func": "prepare_drink"
+        },
+        {
+          "id": 4,
+          "raw": "PickupObject('Cup')",
+          "func": "prepare_drink"
+        },
+        {
+          "id": 5,
+          "raw": "GoToObject('Faucet')",
+          "func": "prepare_drink"
+        },
+        {
+          "id": 6,
+          "raw": "SwitchOn('Faucet')",
+          "func": "prepare_drink"
+        },
+        {
+          "id": 7,
+          "raw": "SwitchOff('Faucet')",
+          "func": "prepare_drink"
+        },
+        {
+          "id": 8,
+          "raw": "PutObject('Cup', 'CounterTop')",
+          "func": "prepare_drink"
+        },
+        {
+          "id": 9,
+          "raw": "GoToObject('ExerciseMat')",
+          "func": "set_exercise_items"
+        },
+        {
+          "id": 10,
+          "raw": "PutObject('ExerciseMat', 'Floor')",
+          "func": "set_exercise_items"
+        },
+        {
+          "id": 11,
+          "raw": "GoToObject('Weights')",
+          "func": "set_exercise_items"
+        },
+        {
+          "id": 12,
+          "raw": "PutObject('Weights', 'Floor')",
+          "func": "set_exercise_items"
+        },
+        {
+          "id": 13,
+          "raw": "GoToObject('Bathroom')",
+          "func": "prepare_bathroom"
+        },
+        {
+          "id": 14,
+          "raw": "SwitchOn('BathroomLight')",
+          "func": "prepare_bathroom"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"clear_space\": [\"robot2\"], \"prepare_drink\": [\"robot1\"], \"set_exercise_items\": [\"robot2\"], \"prepare_bathroom\": [\"robot2\"]}, \"action_robots\": {\"1\": \"robot2\", \"2\": \"robot2\", \"3\": \"robot1\", \"4\": \"robot1\", \"5\": \"robot1\", \"6\": \"robot1\", \"7\": \"robot1\", \"8\": \"robot1\", \"9\": \"robot2\", \"10\": \"robot2\", \"11\": \"robot2\", \"12\": \"robot2\", \"13\": \"robot2\", \"14\": \"robot2\"}, \"sentences\": {\"1\": \"Go to the living room.\", \"2\": \"Push the small item to the table.\", \"3\": \"Go to the cup.\", \"4\": \"Pick up the cup.\", \"5\": \"Go to the faucet.\", \"6\": \"Turn on the faucet.\", \"7\": \"Turn off the faucet.\", \"8\": \"Put the cup on the countertop.\", \"9\": \"Go to the exercise mat.\", \"10\": \"Put the exercise mat on the floor.\", \"11\": \"Go to the weights.\", \"12\": \"Put the weights on the floor.\", \"13\": \"Go to the bathroom.\", \"14\": \"Turn on the bathroom light.\"}}"
+      ],
+      "n_actions": 14,
+      "n_steps": 14
+    }
+  },
+  "llm_judge": null
+}

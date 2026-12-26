@@ -1,0 +1,63 @@
+{
+ "abstract|5|0": {
+  "labels": {
+   "PLAN_A": "baseline_central",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_smart_llm",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan attempts to fulfill the goals (TV on, dim lights, snacks, drinks), but fails to achieve the snacks and drinks goals because the salad remains in the kitchen and the mug's location is inconsistent, meaning the main goals are not completed.",
+    "GF_reason": "The plan includes ungrounded objects like 'blanket' and 'curtains'. Furthermore, it violates physical constraints by having R2 and R4 interact with the Mug in different rooms without it ever being handed over by R1.",
+    "SC_reason": "The action order and state changes are highly inconsistent. R3 takes the Lettuce at [t=1] and moves to the living room at [t=2], yet R1 uses the Lettuce to make a salad at [t=2]. Additionally, R2 places the Mug in the living room at [t=3] while R4 simultaneously takes it from the kitchen counter.",
+    "CQ_reason": "Collaborative actions contradict each other. R3 takes an ingredient R1 needs, and R2 and R4 magically interact with the Mug that R1 picked up, showing a complete lack of actual hand-overs or coordination."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan successfully turns on the TV and dims the lights, but fails to provide snacks and drinks. R2 simply moves to the kitchen and returns without actually picking up any specific items, leaving the food R1 prepares behind.",
+    "GF_reason": "The plan includes ungrounded objects like 'curtains' and 'bag of chips'. R2 carries underspecified 'snacks' and 'drinks' without picking up any actual objects from the environment.",
+    "SC_reason": "There are major state inconsistencies. R2 goes to the kitchen and immediately returns to the living room with snacks and drinks without ever executing a pick-up action. R1 prepares food independently after R2 has already supposedly taken the snacks.",
+    "CQ_reason": "There is no meaningful collaboration. R3 and R4 duplicate R2's action of dimming the lights. R1 and R2 work completely independently, with R2 pretending to fetch snacks while R1 prepares them, resulting in no actual hand-over."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully turns on the TV, dims the lights, and brings drinks (glass/cup and teapot/kettle) to the living room. However, it completely misses the goal of having snacks ready.",
+    "GF_reason": "Most actions conform to the environment. 'Glass' and 'teapot' are acceptable synonyms for Cup and Kettle. 'Lights on the ceiling' is slightly ambiguous but acceptable for the lamps. R1's inability to navigate is properly respected.",
+    "SC_reason": "The sequence of actions is logical and consistent. R1 picks up the items, passes them to R3, and R3 receives them before moving to the living room and placing them down.",
+    "CQ_reason": "The plan demonstrates good capability-aware assignment and explicit collaboration. R1 cannot navigate, so it efficiently passes the items to R3, who can. The division of roles is effective, though R4 is left unused."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals because it relies entirely on underspecified actions ('snacks', 'drinks') and fails to execute them properly.",
+    "GF_reason": "The plan violates R1's physical constraints by instructing it to 'Go to' when it cannot navigate. Furthermore, the objects 'snacks' and 'drinks' are completely underspecified.",
+    "SC_reason": "The action order is impossible to execute. R2 puts down snacks and drinks on the table at [t=5] and [t=6] that it never picked up (R1 picked them up, but never handed them over).",
+    "CQ_reason": "There is no collaboration or hand-over between R1 and R2. R1 picks up items, and R2 magically places them in another room, making the shared goal impossible to achieve."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan consists of highly underspecified actions ('the item', 'desired location') and fails to achieve any of the specific goals outlined in the Task Instruction.",
+    "GF_reason": "R1 is instructed to 'Go to' despite being unable to navigate. The actions involve ungrounded and underspecified objects and locations, making them unexecutable.",
+    "SC_reason": "The use of underspecified actions makes it impossible to track state changes or establish a coherent sequence of events.",
+    "CQ_reason": "There is no collaboration between the robots, and the roles are completely undefined."
+   }
+  }
+ }
+}

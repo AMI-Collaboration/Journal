@@ -1,0 +1,63 @@
+{
+ "abstract|1|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 3,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "The plan successfully packs something quick to eat (bread) and moves it to the living room within the 10-minute deadline (Check 3). However, it completely fails to gather the things needed for work, missing a main goal.",
+    "GF_reason": "The bread exists in the kitchen (Check 1). R1, which cannot navigate, picks it up and passes it to R2, which can navigate. This perfectly respects the robots' physical capabilities and constraints.",
+    "SC_reason": "The sequence of actions is logically ordered. R1 picks up the bread, passes it to R2, and R2 brings it to the living room, respecting all prerequisites and temporal dependencies.",
+    "CQ_reason": "R1 and R2 collaborate effectively to move the bread, utilizing R1's manipulation and R2's mobility (Capability Complementarity). However, the collaboration is limited to only one part of the task, leaving the work items unaddressed."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to gather a snack and work items, but uses underspecified terms ('quick snack', 'work items') instead of specific objects (Check 2). Thus, there are almost no valid actions for achieving the goals.",
+    "GF_reason": "Actions involving 'quick snack' and 'work items' are underspecified and cannot be executed (Check 2). R1's actions with the apple, bread, and cup are executable (Check 1) but do not contribute to the goal.",
+    "SC_reason": "The sequence of R2's actions is generally logical in terms of movement, but R1's actions are disconnected and do not serve a clear purpose, leading to some inconsistencies in the overall flow.",
+    "CQ_reason": "There is no collaboration between R1 and R2. R1 performs isolated, unhelpful actions in the kitchen, while R2 attempts to do everything else independently, failing to utilize capability complementarity."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to gather food and work items, but uses hallucinated or underspecified objects ('notebook', 'packed food') (Check 1, Check 2). It fails to reflect most goals with valid actions.",
+    "GF_reason": "'Notebook' does not exist in the environment (Check 1), and 'packed food' is underspecified (Check 2). These actions are unexecutable, making the plan largely infeasible.",
+    "SC_reason": "R1 puts bread on the countertop at [t=2], and R2 picks up 'packed food' at [t=3]. This implies a disconnected state change, as the objects do not match, violating prerequisites.",
+    "CQ_reason": "There is a vague attempt at collaboration (R1 places an item, R2 picks up an item), but the mismatched object names and lack of explicit synchronization make the joint work ineffective."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals. R1 puts bread in the fridge, which is counterproductive, and R2 puts underspecified 'items' on the table (Check 2, Check 3). There are no valid actions for the goals.",
+    "GF_reason": "'Items' is an underspecified object (Check 2). R1's actions with the bread and fridge are physically feasible (Check 1) but do not align with the task.",
+    "SC_reason": "The sequence of actions is executable in order, and state changes like opening and closing the fridge are respected, though the actions themselves do not achieve the task.",
+    "CQ_reason": "The necessary collaboration does not take place at all. R1 and R2 perform completely independent and uncoordinated actions that do not contribute to a shared goal."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 3,
+    "CQ": 4,
+    "TF_reason": "The plan successfully moves food items (apple, bread) to the living room (Check 3). However, it completely misses the work items. Additionally, the plan takes 14 minutes, exceeding the 10-minute deadline.",
+    "GF_reason": "All objects (apple, bread, cup, spoon) exist in the kitchen (Check 1). R1 and R2 respect their mobility constraints. However, R1 takes items from the fridge and cabinet without opening them first, which is a minor error.",
+    "SC_reason": "There is a synchronization conflict at [t=1] where R1 places the apple on the counter and R2 picks it up in the exact same time step, violating temporal dependencies and prerequisites.",
+    "CQ_reason": "R1 and R2 collaborate by dividing roles (R1 prepares, R2 transports). However, the division of roles is inefficient because R2 makes three separate trips to the living room instead of batching items."
+   }
+  }
+ }
+}

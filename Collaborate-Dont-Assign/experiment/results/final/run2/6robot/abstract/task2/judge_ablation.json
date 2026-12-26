@@ -1,0 +1,51 @@
+{
+ "abstract|2|0": {
+  "labels": {
+   "PLAN_A": "ours_cda_no_proposal",
+   "PLAN_B": "ours_cda_no_graph_llm",
+   "PLAN_C": "ours_cda_no_offer"
+  },
+  "scores": {
+   "ours_cda_no_proposal": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan misses the 5-minute deadline as it ends at [t=5] (6 minutes in total). The safety check and bath preparation consist of underspecified or verification-only actions ('Check bath', 'Prepare bath', 'Check floor'). The after-bath item ('bathrobe') is ungrounded. Only the warm drink goal has some valid actions, leaving most main goals uncompleted.",
+    "GF_reason": "The plan includes ungrounded objects: a 'coffee pod' in the kitchen and a 'bathrobe' in the bedroom do not exist in the environment. Additionally, R3 picks up a 'warm drink', which is an underspecified object. These major errors make parts of the plan impossible to execute.",
+    "SC_reason": "There are significant temporal and logical inconsistencies. R3 picks up the 'warm drink' at [t=1] before R2 pours water into the mug at [t=2]. Furthermore, both R2 and R3 bring a drink to the bathroom at [t=3], showing a lack of state tracking and logical progression.",
+    "CQ_reason": "R4 and R5 perform only verification-only steps ('Check bath', 'Check floor', 'Check water temperature') that do not contribute to state changes. R2 and R3 duplicate the effort of bringing a drink to the bathroom, showing poor role division and inefficient collaboration."
+   },
+   "ours_cda_no_graph_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan takes 21 minutes, completely missing the 5-minute deadline. Most actions are nonsensical, repetitive, or physically infeasible, failing to validly achieve the safety check, bath preparation, or after-bath goals.",
+    "GF_reason": "The plan contains ungrounded objects like 'bathrobe'. It also includes physically infeasible actions, such as R4 (who moved to the kitchen at [t=5]) handing over items to R3 (who is in the bathroom) at [t=11], violating spatial constraints.",
+    "SC_reason": "The action order is completely jumbled and illogical. For example, R3 repeatedly moves to the kitchen without reason. R2 brings coffee to the bathroom at [t=4] but then pours water into the mug at [t=7], violating basic prerequisites and state changes.",
+    "CQ_reason": "Collaborations are nonsensical and contradict each other. The interactions involve physically infeasible hand-overs across different rooms and repeated, conflicting requests that make achieving the shared goal impossible."
+   },
+   "ours_cda_no_offer": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan meets the 5-minute deadline (ends at [t=4]). It successfully prepares a warm drink and bath items (towel, soap). However, the safety check is a verification-only action ('Check bathtub'), and the after-bath item ('bathrobe') is hallucinated, meaning some main goals are missing or not completed.",
+    "GF_reason": "Most actions use grounded objects (kettle, mug, towel, soap). However, R4 picks up a 'bathrobe' in the bathroom, which does not exist. Additionally, R6 picking up 'coffee' is ambiguous as an object reference, presenting some feasibility issues.",
+    "SC_reason": "The overall order is reasonable, but there are inconsistencies. R6 picks up the coffee at [t=1] while R1 is still making it. R2 awkwardly pours into the mug while it is still in the cabinet at [t=2] instead of on the counter.",
+    "CQ_reason": "There is a basic division of roles, but efficiency is reduced by duplicated efforts. Both R2 and R6 bring drinks to the bathroom, and both R4 and R5 handle towels, showing a lack of clear role allocation and coordination."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan misses the 5-minute deadline, taking 7 minutes (ends at t=6). The drink is prepared and brought to the bathroom, but bath preparation is underspecified ('Prepare the bath in the bathtub'), and after-bath items are not provided (R5 picks up a towel but does not place it).",
+    "GF_reason": "The plan considers the environment overall (using 'coffee pot' as a valid synonym for CoffeeMachine), but R4's action 'Prepare the bath' is underspecified. Additionally, R1 and R3 interacting with the coffee pot simultaneously creates a physical feasibility issue.",
+    "SC_reason": "There is a major state inconsistency: R3 picks up the coffee pot at t=1 while R1 is still holding it (R1 does not put it down until t=2).",
+    "CQ_reason": "R4 and R5 mostly perform verification-only steps that do not change the state (e.g., 'Check the bath safety', 'Check the floor'). Furthermore, R1 and R3 have conflicting actions over the same object."
+   }
+  }
+ }
+}

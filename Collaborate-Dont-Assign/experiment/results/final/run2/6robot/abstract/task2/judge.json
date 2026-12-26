@@ -1,0 +1,63 @@
+{
+ "abstract|2|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_smart_llm"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan misses the 5-minute deadline, taking 7 minutes (ends at t=6). The drink is prepared and brought to the bathroom, but bath preparation is underspecified ('Prepare the bath in the bathtub'), and after-bath items are not provided (R5 picks up a towel but does not place it).",
+    "GF_reason": "The plan considers the environment overall (using 'coffee pot' as a valid synonym for CoffeeMachine), but R4's action 'Prepare the bath' is underspecified. Additionally, R1 and R3 interacting with the coffee pot simultaneously creates a physical feasibility issue.",
+    "SC_reason": "There is a major state inconsistency: R3 picks up the coffee pot at t=1 while R1 is still holding it (R1 does not put it down until t=2).",
+    "CQ_reason": "R4 and R5 mostly perform verification-only steps that do not change the state (e.g., 'Check the bath safety', 'Check the floor'). Furthermore, R1 and R3 have conflicting actions over the same object."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan misses the 5-minute deadline, taking 11 minutes (ends at t=10). The bath is filled, but the drink preparation is chaotic, and the goal of bringing after-bath items relies on an ungrounded 'bathrobe'.",
+    "GF_reason": "The plan includes ungrounded objects: R3 and R5 interact with a 'bathrobe' which does not exist. Additionally, there is a physical impossibility as R1 takes the Mug from the SinkBasin at t=3, but R2 already placed it in the microwave at t=2.",
+    "SC_reason": "There are severe state inconsistencies: R2 fills and microwaves the Mug at t=1 and t=2, but then R1 takes the Mug from the sink, fills it, and microwaves it again at t=3-t=5. The bathtub water is also turned on simultaneously by R3, R4, and R5 at t=2.",
+    "CQ_reason": "There is significant duplicated work (R3, R4, R5 all turning on the water at t=2). R4 and R5 inefficiently move to the kitchen at t=6 and t=7 just to 'inform' other robots, acting as verification rather than productive actions."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan misses the 5-minute deadline, taking 12 minutes (ends at t=11). The drink is heated but never brought to the bathroom. The after-bath items goal relies on an ungrounded 'robe'.",
+    "GF_reason": "The plan uses ungrounded objects and locations: R6 goes to a 'shelf' in the bedroom (none exists), and R3 picks up a 'robe' in the living room (none exists).",
+    "SC_reason": "There is a state inconsistency with the kettle: R1 puts down the kettle at t=4, then goes to the stove at t=6 and puts down the kettle again at t=7 without ever picking it up in between.",
+    "CQ_reason": "There is no meaningful collaboration between the robots. They perform isolated, sequential tasks without complementing each other's capabilities."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "Although the plan meets the 5-minute deadline (ends at t=3), it fails to achieve the main goals. The drink preparation fails due to a physical impossibility, and the after-bath items goal relies on an ungrounded 'bathrobe'.",
+    "GF_reason": "The plan includes ungrounded objects: R1 prepares a 'tea bag or coffee pod' and R6 brings a 'bathrobe' (neither exists). Furthermore, R1 pours water into the mug at t=2 in the kitchen, but R2 already moved the mug to the bathroom at t=1.",
+    "SC_reason": "There is a severe temporal inconsistency: R2 takes the mug to the bathroom at t=1, making it impossible for R1 to pour hot water into it at t=2 in the kitchen.",
+    "CQ_reason": "R3, R4, and R5 mostly perform verification-only steps ('Check the bathroom', 'Ensure the bath mat'). The collaboration between R1 and R2 fails due to a lack of synchronization."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan misses the 5-minute deadline, taking 15 minutes (ends at t=14). The drink preparation is invalid (heating an empty kettle), the bath is not prepared (no state-changing actions), and the after-bath items goal relies on an ungrounded 'bathrobe'.",
+    "GF_reason": "The plan includes an ungrounded object: R6 picks up a 'bathrobe' in the bedroom, which does not exist in the environment.",
+    "SC_reason": "There is a prerequisite violation: R2 puts the kettle on the stove and switches it on without ever filling it with water.",
+    "CQ_reason": "There is absolutely no collaboration. The robots act entirely independently in a sequential manner, failing to utilize multi-agent capabilities."
+   }
+  }
+ }
+}

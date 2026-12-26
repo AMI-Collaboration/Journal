@@ -1,0 +1,63 @@
+{
+ "abstract|8|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_central",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals because the water and food prepared by R1 are never delivered to the isolation room (R1 cannot navigate and no other robot picks them up). The setup is split between the living room and bedroom without a clear single isolation room.",
+    "GF_reason": "R1's inability to navigate is respected, and the objects used exist in their respective rooms. However, many actions are verification-only ('Check that the windows can be opened', 'Verify that the room temperature is comfortable') or underspecified ('Ensure the bed is tidy'), which do not change the state.",
+    "SC_reason": "The action order is somewhat reasonable, but there are major state inconsistencies: R1 prepares items in the kitchen, but these state changes are disconnected from the rest of the plan since the items are never transported to the isolation room.",
+    "CQ_reason": "There is almost no collaboration. R1 prepares items but is isolated in the kitchen. R3 moves to the living room but does not assist R2. The robots work in silos, making achieving the shared goal difficult."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals because it relies heavily on ungrounded objects for the main tasks. Furthermore, the plan takes 15 minutes (t=0 to t=14), exceeding the 10-minute deadline.",
+    "GF_reason": "There are many ungrounded objects that do not exist in the specified rooms (water bottle, snacks, sanitizer, books, water jug), making most of the plan impossible to execute.",
+    "SC_reason": "The action order consists of disjointed, independent actions with no meaningful temporal dependencies or state changes leading to the goal.",
+    "CQ_reason": "The necessary collaboration does not take place at all. Each robot works entirely independently with no interaction or division of roles."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to provide water to the isolation room. R3 brings an empty mug to the bedroom, but R1 never filled it. Additionally, R2 sets up the living room while R4 sets up the bedroom, splitting the focus instead of preparing a single isolation room.",
+    "GF_reason": "There are major errors: R3 takes a mug from R1, but R1 has no actions in the plan and never picked up the mug. Additionally, many of R4's actions are underspecified or verification-only ('Prepare the bed', 'Ensure there are clean sheets').",
+    "SC_reason": "There are major prerequisite violations, such as R3 taking a mug from R1 when R1 has not picked it up or passed it. R4 places a paper towel roll that R3 brought, but there is no handover action.",
+    "CQ_reason": "Collaboration is broken. R3 interacts with an idle R1. R2 and R4 work on different rooms, leading to duplicated roles and an inefficient setup."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals by setting up the bed and bringing bread, but the main goal of providing water is missing because the filled mug is left in the kitchen and the water bottle R2 tries to bring is ungrounded.",
+    "GF_reason": "The plan includes ungrounded objects: R2 tries to pick up a 'blanket' and a 'water bottle' in the living room, neither of which exists in the environment information.",
+    "SC_reason": "The overall action order is reasonable, but there is a missing state change: R1 fills the mug but it is never transported to the bedroom, rendering the action useless for the goal.",
+    "CQ_reason": "Some collaboration exists (R1 passes bread to R3, who brings it to the bedroom), but the main collaboration needed (bringing the filled mug) is missing. R2 works independently with ungrounded objects."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 0,
+    "SC": 0,
+    "CQ": 0,
+    "TF_reason": "The Task Instruction is mentioned, but there is no action at all that is valid for achieving the goals because all actions are entirely underspecified.",
+    "GF_reason": "Every action is underspecified ('Start providing water', 'Start ensuring hygiene') and lacks concrete target objects or specific state changes, making the plan impossible to execute.",
+    "SC_reason": "Because all actions are underspecified, there is no action order or state changes that can be evaluated.",
+    "CQ_reason": "The roles of the robots and the interactions between them cannot be identified at all due to the lack of concrete actions."
+   }
+  }
+ }
+}

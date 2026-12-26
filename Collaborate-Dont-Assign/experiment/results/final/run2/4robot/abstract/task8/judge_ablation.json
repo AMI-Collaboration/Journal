@@ -1,0 +1,51 @@
+{
+ "abstract|8|0": {
+  "labels": {
+   "PLAN_A": "ours_cda_no_graph_llm",
+   "PLAN_B": "ours_cda_no_proposal",
+   "PLAN_C": "ours_cda_no_offer"
+  },
+  "scores": {
+   "ours_cda_no_graph_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails the 10-minute deadline, taking 14 minutes. It attempts to set up the bedroom but relies on ungrounded objects ('water', 'medical supplies') to fulfill the patient's needs, failing to achieve the main goals effectively.",
+    "GF_reason": "'water' and 'medical supplies' are ungrounded as they do not exist in the environment. Additionally, R2 picks up medical supplies at t=11 while already in the bedroom (from t=10), and then brings them to the bedroom at t=12, which is spatially infeasible.",
+    "SC_reason": "The temporal dependencies of requests are inconsistent. R1 asks R3 to bring the mug and water at t=6, but R3 already picked them up at t=4 and t=5. Similarly, R4 asks R2 to bring medical supplies at t=12 after R2 already picked them up at t=11.",
+    "CQ_reason": "Collaboration is poorly coordinated. Robots ask for help after the tasks have already been initiated or completed by the other robot, and the plan relies on ungrounded objects for joint tasks."
+   },
+   "ours_cda_no_proposal": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails the 10-minute deadline, taking 16 minutes. It relies on ungrounded objects ('water and the snacks', 'medication') to fulfill the patient's needs. R2 merely moves furniture around in the living room without contributing to the isolation room setup.",
+    "GF_reason": "'water and the snacks' and 'medication' are ungrounded objects. R2's actions of moving furniture 'in the living room' do not change the room setup for the patient and are largely useless.",
+    "SC_reason": "The action order is somewhat reasonable, but there are temporal inconsistencies: R4 asks R3 to bring items at t=10 and t=14 after R3 has already picked them up at t=9 and t=13.",
+    "CQ_reason": "While R1 and R3 successfully collaborate to pass bread, R2's actions are entirely isolated and do not contribute to the shared goal. Furthermore, R4's requests are out of sync with R3's proactive actions."
+   },
+   "ours_cda_no_offer": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan meets the 10-minute deadline, taking 8 minutes. It successfully sets up the bedroom (which already has a Bed) as an isolation room by providing a filled mug (water), bread, and a towel. However, R2 and R4 perform useless actions, so not all robots contribute to the shared goal.",
+    "GF_reason": "'blanket' is an ungrounded object, making R4's action of picking it up unexecutable. R2's actions of moving furniture 'in the living room' are executable but ambiguous in their purpose and do not contribute to the goal.",
+    "SC_reason": "The overall action order is reasonable and state changes (filling the mug, passing the bread) are respected. R4's actions are useless but do not violate prerequisites.",
+    "CQ_reason": "R1 and R3 demonstrate good capability complementarity (R1 fills the mug and passes bread to R3, who can navigate). However, R2 and R4 do not contribute meaningfully to the shared goal, acting as inefficient, verification-only steps."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals by setting up the bed and bringing bread, but the main goal of providing water is missing because the filled mug is left in the kitchen and the water bottle R2 tries to bring is ungrounded.",
+    "GF_reason": "The plan includes ungrounded objects: R2 tries to pick up a 'blanket' and a 'water bottle' in the living room, neither of which exists in the environment information.",
+    "SC_reason": "The overall action order is reasonable, but there is a missing state change: R1 fills the mug but it is never transported to the bedroom, rendering the action useless for the goal.",
+    "CQ_reason": "Some collaboration exists (R1 passes bread to R3, who brings it to the bedroom), but the main collaboration needed (bringing the filled mug) is missing. R2 works independently with ungrounded objects."
+   }
+  }
+ }
+}

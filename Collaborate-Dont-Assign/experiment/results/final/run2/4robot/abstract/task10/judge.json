@@ -1,0 +1,63 @@
+{
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_lamma_p",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan mentions the task goals but fails to achieve them because almost all actions are underspecified (e.g., 'Ensure good lighting', 'Clear the desk', 'Ensure no disturbance') and do not specify target objects or state changes. The drink goal is not achieved as no drink is prepared.",
+    "GF_reason": "Most actions are underspecified and lack concrete target objects. Furthermore, the plan includes a physically infeasible action: R1 (in the kitchen) gives a drink to R2 (in the living room) without R2 moving to the kitchen, violating spatial constraints since R1 cannot navigate.",
+    "SC_reason": "The action order ignores prerequisites entirely. R1 gives a drink to R2 at [t=1] without ever picking up a cup or preparing a drink.",
+    "CQ_reason": "The necessary collaboration does not take place. The only collaborative action is a physically impossible handoff between R1 and R2 across different rooms, and R4's actions are isolated and underspecified."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan attempts to address the goals, but fails to achieve most of them. 'Clean the desk' is underspecified, and the drink is never successfully delivered because the assigned robot cannot move.",
+    "GF_reason": "There is a major violation of capability constraints: R1 is assigned to 'Go to the desk' and 'Put the cup on the desk', but R1 CANNOT navigate. Additionally, R4's action 'Clean the desk' is underspecified as it does not state which objects are being cleared.",
+    "SC_reason": "There are significant state inconsistencies. At [t=2], R1 puts the cup in the coffee machine, but at [t=4], R1 puts the cup on the desk without ever picking it back up from the machine.",
+    "CQ_reason": "There is no collaboration. R1 attempts to perform the entire drink delivery sequence alone despite its inability to navigate, while the mobile robots (R2, R4) are underutilized."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the lighting and drink goals, but completely misses the goal to clear the desk. The goal to ensure no disturbances is attempted but remains underspecified.",
+    "GF_reason": "Actions like 'Make the coffee' and 'Ensure the no disturbances' are underspecified. Furthermore, R3 picks up 'the coffee', which is an ungrounded object (only CoffeeMachine, Mug, and Cup exist in the kitchen list).",
+    "SC_reason": "The action order has major inconsistencies. R3 puts down the items in the bedroom at [t=4], but then moves to the bedroom at [t=5]. Additionally, R1 makes coffee, but R3 picks it up without a proper handoff or state change indicating the coffee is in a cup.",
+    "CQ_reason": "Some explicit collaboration exists (R1 asks R3 for help to transport items), but the effect is insufficient due to missing handoffs and spatial/temporal inconsistencies in the execution."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to achieve the main goals. It brings an ungrounded water bottle instead of a valid drink, and 'Clear the desk' is underspecified. Many steps are merely verification-only actions.",
+    "GF_reason": "R4 attempts to bring a 'water bottle', which is ungrounded as it does not exist in the bedroom list. 'Clear the desk' by R2 is underspecified. Actions like 'Ensure the bedroom door is closed' act on ungrounded doors and are verification-only.",
+    "SC_reason": "The overall action order is somewhat sequential, but there are major prerequisite violations (R4 bringing an ungrounded object). R1's actions with the apple and knife are completely irrelevant to the task goals.",
+    "CQ_reason": "The robots move around aimlessly and perform duplicated or verification-only roles (R3 and R4 ensuring doors are closed). There is no meaningful collaboration to efficiently achieve the shared goals."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 2,
+    "TF_reason": "The plan fails to achieve the goals. Actions to clear the desk ('clear any clutter', 'organizing the items') are underspecified. The drink delivery fails due to severe temporal impossibilities.",
+    "GF_reason": "Many actions are underspecified or verification-only (e.g., 'clear any clutter', 'Ensure the lamp is turned on', 'Check the lighting'). The 'drink' that R2 and R4 attempt to bring is ungrounded at the time they try to move it.",
+    "SC_reason": "The temporal dependencies are completely jumbled. R2 and R4 bring the drink to the desk at [t=3], but R1 is still filling the coffee pot with water at [t=3] and does not turn on the coffee maker to brew it until [t=5].",
+    "CQ_reason": "Collaboration is completely unsynchronized. R2 and R4 attempt to transport a drink that R1 has not yet prepared, demonstrating a severe lack of matched interaction timing and duplicated roles."
+   }
+  }
+ }
+}

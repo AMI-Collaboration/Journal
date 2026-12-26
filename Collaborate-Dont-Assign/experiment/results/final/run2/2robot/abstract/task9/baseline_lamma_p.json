@@ -1,0 +1,138 @@
+{
+  "method": "lamma_p",
+  "task_n": "task9_abstract",
+  "raw_result": {
+    "task_n": "task9_abstract",
+    "method": "lamma_p",
+    "task_text": "I am going to read and then go to bed. Set everything up within 5 minutes. The house should be quiet and tidy. Dim the lights, put things away, get the bedroom ready, and bring me something warm to drink.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task9_abstract_n2_run4.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/I_am_going_to_read_and_then_go_to_bed._Set_everything_up_within_5_minutes._The_house_should_be_quiet_and_tidy._Dim_the_lights,_put_things_away,_get_the_bedroom_ready,_and_bring_me_something_warm_to_drink._plans_12-26-2026-03-10-16",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 82.81569838523865,
+      "prompt_tokens": 43653,
+      "completion_tokens": 5910,
+      "llm_calls": 16,
+      "llm_calls_with_images": 8,
+      "convert_wall_time_sec": 1.0498366355895996,
+      "convert_prompt_tokens": 282,
+      "convert_completion_tokens": 95,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am going to read and then go to bed. Set everything up within 5 minutes. The house should be quiet and tidy. Dim the lights, put things away, get the bedroom ready, and bring me something warm to drink.\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Lettuce (in Fridge)', 'DishSponge (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To accomplish the task of setting everything up within 5 minutes, we need to focus on the following subtasks:\n\n1. **Dim the Lights**: \n   - Robot2 (mobile) can go to the bedroom and dim the lights.\n\n2. **Put Things Away**:\n   - Robot1 (kitchen) can tidy up the kitchen.\n   - Robot2 can tidy up the bedroom.\n\n3. **Get the Bedroom Ready**:\n   - Robot2 can arrange the bedroom and make the bed if needed.\n\n4. **Bring Something Warm to Drink**:\n   - Robot1 can prepare a warm drink in the kitchen.\n\n### Subtask Decomposition\n\n#### Subtask 1: Dim the Lights\n- **Action**: SwitchOff (for bright lights)\n  - **Robot**: Robot2\n  - **Location**: Bedroom\n  - **Preconditions**: (not (inaction robot2))\n  - **Effects**: (switch-off robot2 lights)\n\n#### Subtask 2: Tidy Up the Kitchen\n- **Action**: PutObject\n  - **Robot**: Robot1\n  - **Objects**: Bread, Tomato, etc.\n  - **Location**: Appropriate storage locations\n  - **Preconditions**: (at-location ?object ?location), (at robot1 ?location), (not (inaction robot1))\n  - **Effects**: Objects stored away\n\n#### Subtask 3: Tidy Up the Bedroom\n- **Action**: PutObject\n  - **Robot**: Robot2\n  - **Objects**: Books, Laptop, etc.\n  - **Location**: Appropriate storage locations\n  - **Preconditions**: (at-location ?object ?location), (at robot2 ?location), (not (inaction robot2))\n  - **Effects**: Objects stored away\n\n#### Subtask 4: Get the Bedroom Ready\n- **Action**: Arrange bed\n  - **Robot**: Robot2\n  - **Preconditions**: (not (inaction robot2))\n  - **Effects**: Bed is made\n\n#### Subtask 5: Prepare a Warm Drink\n- **Action**: SwitchOn (for kettle or microwave)\n  - **Robot**: Robot1\n  - **Object**: Kettle or Microwave\n  - **Preconditions**: (at robot1 kettle), (not (inaction robot1))\n  - **Effects**: (switch-on robot1 kettle)\n\n- **Action**: PutObject\n  - **Robot**: Robot1\n  - **Object**: Mug with warm drink\n  - **Location**: Tray or counter\n  - **Preconditions**: (holding robot1 mug), (at robot1 tray), (not (inaction robot1))\n  - **Effects**: Mug is ready to serve\n\n### Parallel Execution\n- **Robot1** can focus on tidying the kitchen and preparing the warm drink.\n- **Robot2** can dim the lights, tidy the bedroom, and get the bedroom ready.\n\nThis decomposition allows both robots to work simultaneously, ensuring the task is completed efficiently within the timeframe.",
+    "allocated_plan_py": "To accomplish the tasks efficiently, we'll allocate subtasks based on the robots' locations and capabilities. Here's a breakdown:\n\n### Subtask Allocation\n\n#### Robot1 (Kitchen, Fixed)\n- **Prepare a Warm Drink**:\n  - **Action**: Use the kettle or microwave to heat water.\n  - **Skills Required**: `SwitchOn`, `PutObject`.\n  - **Objects**: Mug is visible; hidden objects like the mug in the sink can be used if needed.\n\n- **Tidy Up Kitchen**:\n  - **Action**: Put away visible items like bread and tomato.\n  - **Skills Required**: `PutObject`, `PickupObject`.\n\n#### Robot2 (Bedroom, Mobile)\n- **Dim the Lights**:\n  - **Action**: Switch off or dim lights.\n  - **Skills Required**: `SwitchOff`.\n\n- **Tidy Up Bedroom**:\n  - **Action**: Organize items like books and laptop.\n  - **Skills Required**: `PutObject`, `PickupObject`.\n\n- **Get Bedroom Ready**:\n  - **Action**: Make the bed if necessary.\n  - **Skills Required**: General organizing skills.\n\n### Execution Plan\n\n1. Both robots begin tasks simultaneously to save time.\n\n2. Robot1 focuses on kitchen-related tasks since it cannot move between rooms. It prepares a warm drink using its available skills and tidies up visible items.\n\n3. Robot2 handles bedroom tasks due to its mobility. It dims the lights, organizes objects, and ensures everything is in order in the bedroom.\n\nBy leveraging each robot's strengths—Robot1's ability to handle kitchen tasks efficiently from a stationary position and Robot2's mobility across rooms—we ensure all subtasks are completed within five minutes.",
+    "combined_plan_py": "To create a PDDL plan with timed durative actions and correct the initial subplans based on the provided task, we'll make sure that each subtask is properly aligned with its preconditions and effects, and that the tasks are executed in parallel where possible. Here's how the plan can be structured:\n\n```lisp\n; Time 0.0\n0.0: (start (switch-off robot2 bedroom-lights))\n0.0: (start (put-object robot1 bread kitchen-storage))\n0.0: (start (put-object robot1 tomato kitchen-storage))\n0.0: (start (switch-on robot1 kettle))\n\n; Time 1.0\n1.0: (end (switch-off robot2 bedroom-lights))\n\n; Time 2.0\n2.0: (start (put-object robot2 books bedroom-shelf))\n2.0: (start (put-object robot2 laptop bedroom-desk))\n2.0: (start (arrange-bed robot2))\n\n; Time 3.0\n3.0: (end (put-object robot1 bread kitchen-storage))\n3.0: (end (put-object robot1 tomato kitchen-storage))\n3.0: (end (switch-on robot1 kettle))\n\n; Time 4.0\n4.0: (end (put-object robot2 books bedroom-shelf))\n4.0: (end (put-object robot2 laptop bedroom-desk))\n4.0: (end (arrange-bed robot2))\n\n; Time 5.0\n5.0: (start (put-object robot1 mug-with-warm-drink kitchen-tray))\n\n; Time 6.0\n6.0: (end (put-object robot1 mug-with-warm-drink kitchen-tray))\n```\n\n### Explanation:\n\n- **Switch-off and Switch-on Actions**: These actions are started and ended to reflect the process of dimming the lights and preparing the kettle.\n  \n- **PutObject Actions**: These are used for both tidying up the kitchen and the bedroom. Each object is moved to its specified location.\n\n- **Arrange Bed**: This action is performed by Robot2 immediately after tidying the bedroom.\n\n- **Parallel Execution**: Tasks are executed in parallel whenever possible. For example, while Robot1 is tidying the kitchen and preparing the warm drink, Robot2 is dimming the lights and tidying the bedroom.\n\nThe plan ensures that all tasks are completed efficiently within the 5-minute timeframe by utilizing both robots simultaneously.",
+    "code_planpddl_py": "Here's the modified PDDL plan with the variable locations corrected:\n\n```lisp\n; Time 0.0\n0.0: (start (switch-off robot2 bedroom-lights))\n0.0: (start (put-object robot1 bread kitchen-counter))\n0.0: (start (put-object robot1 tomato kitchen-counter))\n0.0: (start (switch-on robot1 kettle))\n\n; Time 1.0\n1.0: (end (switch-off robot2 bedroom-lights))\n\n; Time 2.0\n2.0: (start (put-object robot2 books bedroom-shelf))\n2.0: (start (put-object robot2 laptop bedroom-desk))\n2.0: (start (arrange-bed robot2))\n\n; Time 3.0\n3.0: (end (put-object robot1 bread kitchen-counter))\n3.0: (end (put-object robot1 tomato kitchen-counter))\n3.0: (end (switch-on robot1 kettle))\n\n; Time 4.0\n4.0: (end (put-object robot2 books bedroom-shelf))\n4.0: (end (put-object robot2 laptop bedroom-desk))\n4.0: (end (arrange-bed robot2))\n\n; Time 5.0\n5.0: (start (put-object robot1 mug kitchen-tray))\n\n; Time 6.0\n6.0: (end (put-object robot1 mug kitchen-tray))\n```\n\n### Explanation:\n\n- **Variable Locations**: Corrected to reflect the specific locations, such as `kitchen-counter` and `kitchen-tray`.\n  \n- **Variable Names**: Adjusted for clarity and consistency with the specific objects and locations in the images.",
+    "validated_plan_py": "The provided problem file is mostly well-structured, but there are some points to consider regarding the preconditions and syntax:\n\n1. **Goal Specification**: The goal section is currently empty. You should specify the desired final state of the objects. For example, you might want all items to be stored in specific locations.\n\n2. **Preconditions Check**: Ensure that all objects used in the preconditions are defined in the `:objects` section, which they are in this case.\n\n3. **Syntax and Parentheses**: The syntax and parentheses seem correct based on your description.\n\nHere is a revised version of the problem file with a possible goal added:\n\n```lisp\n(define (problem tidy_kitchen_problem)\n  (:domain robot1)\n  (:objects\n    robot1 - robot\n    bread - object\n    tomato - object\n    soapBottle - object\n    pot - object\n    statue - object\n    housePlant - object\n    knife - object\n    egg - object\n    lettuce - object\n    dishSponge - object\n    mug - object\n    counterTop - object\n    drawer - object\n    fridge - object\n    sinkBasin - object\n  )\n  (:init\n    (at robot1 counterTop)\n    (at-location bread counterTop)\n    (at-location tomato counterTop)\n    (at-location soapBottle counterTop)\n    (at-location pot counterTop)\n    (at-location statue counterTop)\n    (at-location housePlant counterTop)\n\n    ;; Hidden objects' initial locations:\n    (at-location knife drawer)\n    (at-location egg fridge)\n    (at-location lettuce fridge)\n\n\t;; Assume these are inside sinkBasin for cleaning purposes:\n\t(at-location dishSponge sinkBasin)\n\t(at-location mug sinkBasin)\n\n\t(not(inaction robot1))\n  )\n  (:goal\n  \t(and \n      ;; Example goals: move all items to their designated storage areas.\n      ;; You can customize these based on your specific needs.\n      (at-location bread drawer) ;; Example goal for storing bread.\n      (at-location tomato fridge) ;; Example goal for storing tomato.\n      (at-location soapBottle sinkBasin) ;; Example goal for storing soapBottle.\n      (cleaned robot1 dishSponge) ;; Example goal for cleaning dishSponge.\n      ;; Add more goals as needed...\n  \t  )\n  )\n)\n```\n\nThis version includes hypothetical goals that you might want to achieve, such as moving items to designated storage areas or cleaning certain objects. Adjust these goals according to your specific requirements.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Put the bread on the kitchen counter.\n- R2: Turn off the bedroom lights for R2.\n\n[t=1]\n- R1: Put the tomato on the kitchen counter.\n- R2: Put the books on the bedroom shelf.\n\n[t=2]\n- R1: Turn on the kettle.\n- R2: Put the laptop on the bedroom desk.\n\n[t=3]\n- R1: Put the mug on the kitchen tray.\n- R2: Arrange the bed.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Turn off the bedroom lights for R2.",
+        "source": "(switch-off robot2 bedroom-lights)"
+      },
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the bread on the kitchen counter.",
+        "source": "(put-object robot1 bread kitchen-counter)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the tomato on the kitchen counter.",
+        "source": "(put-object robot1 tomato kitchen-counter)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Turn on the kettle.",
+        "source": "(switch-on robot1 kettle)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the books on the bedroom shelf.",
+        "source": "(put-object robot2 books bedroom-shelf)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the laptop on the bedroom desk.",
+        "source": "(put-object robot2 laptop bedroom-desk)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Arrange the bed.",
+        "source": "(arrange-bed robot2)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the mug on the kitchen tray.",
+        "source": "(put-object robot1 mug kitchen-tray)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(switch-off robot2 bedroom-lights)"
+        },
+        {
+          "id": 2,
+          "raw": "(put-object robot1 bread kitchen-counter)"
+        },
+        {
+          "id": 3,
+          "raw": "(put-object robot1 tomato kitchen-counter)"
+        },
+        {
+          "id": 4,
+          "raw": "(switch-on robot1 kettle)"
+        },
+        {
+          "id": 5,
+          "raw": "(put-object robot2 books bedroom-shelf)"
+        },
+        {
+          "id": 6,
+          "raw": "(put-object robot2 laptop bedroom-desk)"
+        },
+        {
+          "id": 7,
+          "raw": "(arrange-bed robot2)"
+        },
+        {
+          "id": 8,
+          "raw": "(put-object robot1 mug kitchen-tray)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Turn off the bedroom lights for R2.\", \"2\": \"Put the bread on the kitchen counter.\", \"3\": \"Put the tomato on the kitchen counter.\", \"4\": \"Turn on the kettle.\", \"5\": \"Put the books on the bedroom shelf.\", \"6\": \"Put the laptop on the bedroom desk.\", \"7\": \"Arrange the bed.\", \"8\": \"Put the mug on the kitchen tray.\"}}"
+      ],
+      "n_actions": 8,
+      "n_steps": 8
+    }
+  },
+  "llm_judge": null
+}

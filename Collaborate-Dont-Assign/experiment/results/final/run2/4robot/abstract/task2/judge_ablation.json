@@ -1,0 +1,51 @@
+{
+ "abstract|2|0": {
+  "labels": {
+   "PLAN_A": "ours_cda_no_proposal",
+   "PLAN_B": "ours_cda_no_graph_llm",
+   "PLAN_C": "ours_cda_no_offer"
+  },
+  "scores": {
+   "ours_cda_no_proposal": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most goals. R1 makes coffee and R2 brings the mug to the bathroom, but the coffee is never poured into the mug. R3's actions to check the bathroom are verification-only and do not change the state. No actions are taken to prepare the bath or bring items for after the bath.",
+    "GF_reason": "There are major errors in environment information. R3 interacts with ungrounded locations like 'floor' and 'towel rack'. R2 puts down the mug in an underspecified location 'the room'.",
+    "SC_reason": "The action order has many inconsistencies. R1 and R2 both pick up the mug at t=0 and t=1, and R1 puts down the mug at t=2 after R2 has already picked it up. R1 makes coffee but misses the state change of pouring it into the mug.",
+    "CQ_reason": "Collaboration is ineffective due to conflicts between R1 and R2 over the mug. R3's actions are entirely verification-only, contributing nothing to the shared goals."
+   },
+   "ours_cda_no_graph_llm": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals, such as preparing a warm drink within 5 minutes (completed by t=4). However, many main goals are missing or incomplete: R3's safety check is verification-only, the bath preparation is incomplete (towel and soap are picked up but not placed, water is not turned on), and the after-bath item is brought after the 5-minute deadline (t=8).",
+    "GF_reason": "There are major errors in environment information. R2 picks up a 'warm drink' as a separate object, which is ungrounded. R2 also picks up a 'bathrobe' in the bedroom, which does not exist in the environment list.",
+    "SC_reason": "The action order has inconsistencies. R1 pours into the mug at t=1 exactly when R2 picks it up, causing a conflict. R3 picks up the towel and soap but never puts them down to actually prepare the bath.",
+    "CQ_reason": "Some collaboration exists between R1 and R2 for the drink, and R2 and R3 for the bathrobe. However, the effect is insufficient because R3 fails to complete the bath preparation and R2 brings an ungrounded object late."
+   },
+   "ours_cda_no_offer": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most goals. R1 boils the kettle but never pours it, so the warm drink is not prepared. R3's safety checks are verification-only. Bath preparation is limited to arranging a towel, with no water or soap prepared. The after-bath item is ungrounded.",
+    "GF_reason": "There are major errors in environment information. R4 interacts with ungrounded objects 'warm drink' and 'bathrobe'. R3 interacts with ungrounded concepts like 'floor' and 'water temperature'.",
+    "SC_reason": "The action order is insufficiently considered. R1 boils the kettle but misses the state change of pouring it into the mug. R4 picks up the bathrobe at t=5 while still in the bathroom, without moving to the bedroom where such an item would theoretically be.",
+    "CQ_reason": "Collaboration is ineffective. R1 asks R4 to bring the drink without having poured it. R3's actions are mostly verification-only, and R4 is asked to bring an ungrounded object without proper navigation."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan misses the 5-minute deadline as it ends at t=6. The warm drink is delivered late. Bath preparation consists entirely of verification-only steps (e.g., 'Check the bathtub', 'Check the floor') without changing the state. Post-bath items are ungrounded.",
+    "GF_reason": "R2 attempts to pick up a towel and robe in the living room, which do not exist there (ungrounded objects). R3 checks a mirror in the bathroom, which is also ungrounded. R3's actions are mostly verification-only.",
+    "SC_reason": "The sequence for preparing the drink is somewhat logical, with R1 making coffee and R4 picking it up later, but R4 picks up the mug at t=4 after R1 put it down at t=2, leaving an unexplained gap. The overall order is executable but flawed.",
+    "CQ_reason": "Collaboration is poor. R3 only performs verification steps, contributing nothing to state changes. R2 performs ungrounded actions. R4 helps R1 deliver the mug, but the division of roles is inefficient and fails to meet the deadline."
+   }
+  }
+ }
+}

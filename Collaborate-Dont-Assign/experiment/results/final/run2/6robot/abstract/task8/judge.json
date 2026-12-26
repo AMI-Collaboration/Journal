@@ -1,0 +1,63 @@
+{
+ "abstract|8|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_central",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_lamma_p"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to set up an isolation area but splits efforts confusingly between the living room and bedroom. It fails to reflect most goals effectively, as many actions are verification-only (e.g., 'Ensure the bed is tidy', 'Check that the bedside table has a lamp') and do not actually change the state to achieve the setup.",
+    "GF_reason": "Some actions are executable, but there are major errors in environment information. The plan relies on ungrounded objects such as 'bottled water' and 'snacks' in the kitchen, 'tissues and sanitizer' in the bathroom (TissueBox is in the bedroom), a 'blanket' in the bedroom, and 'window blinds'.",
+    "SC_reason": "The action order and state changes are insufficiently considered, leading to severe inconsistencies. For example, R2 takes the tomato at [t=0], but R1 tries to take it from the fridge at [t=3]. Similarly, R1 takes the mug at [t=0], but R2 tries to take it at [t=4]. R6 also returns with bottled water at [t=3] without ever picking it up.",
+    "CQ_reason": "The necessary collaboration hardly takes place. Robots act independently and duplicate roles (R1 and R2 handling the same objects). Furthermore, a large portion of the plan consists of verification-only steps, meaning the robots do not effectively contribute to a shared goal."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals of the Task Instruction. It only brings a 'water bottle' and 'cleaning supplies' to the bedroom, completely missing the setup of a comfortable resting area and other necessities.",
+    "GF_reason": "The plan considers the environment overall, but the feasibility of some actions is ambiguous. 'Water bottle' is ungrounded (only WineBottle, Kettle, Mug, Cup exist in the kitchen), and 'cleaning supplies' is an underspecified action target.",
+    "SC_reason": "The overall action order (moving, picking up, moving, placing) is reasonable and logically sequenced, though it lacks the detailed state changes needed for a complete room setup.",
+    "CQ_reason": "The necessary collaboration hardly takes place. R1, R3, and R6 are completely idle, and the active robots (R2, R4) work entirely independently without any mutual complementarity."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by setting up the bedroom with a table, paper towels, and pillows. However, the main goal of providing easy access to water is not completed because the water is never successfully delivered to the bedroom.",
+    "GF_reason": "Most actions conform to the environment, but there are ambiguities and errors. 'Prepare the bed' is underspecified, 'window' is ungrounded, and R2 placing a mug it does not possess is physically infeasible.",
+    "SC_reason": "There are major state inconsistencies. R1 fills the mug in the kitchen at [t=1], but R2 places the mug in the bedroom at [t=2] without any hand-over occurring or R2 ever picking it up.",
+    "CQ_reason": "The necessary collaboration fails. R1 (who cannot navigate) and R2 fail to execute a hand-over for the mug, breaking the task. Additionally, R5 and R6 spend most of the plan doing nothing ('Stay in the bedroom')."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals by attempting to set up the bedroom with water, an apple, a laptop, and pillows. However, many main goals are not completed validly because the plan relies heavily on ungrounded objects.",
+    "GF_reason": "There are major errors in environment information. 'Water bottle', 'snacks', and 'blanket' are ungrounded. Additionally, R4 picks up 'tissues' in the living room, but the TissueBox is actually located in the bedroom.",
+    "SC_reason": "The overall action order of picking up, moving, and placing objects is reasonable and consistent, even though it operates on several ungrounded objects.",
+    "CQ_reason": "Some collaboration exists, with explicit requests for help (R5 asking R4 to bring items). However, the effect of working together is insufficient because they collaborate on ungrounded objects, rendering the joint work ineffective."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 0,
+    "SC": 0,
+    "CQ": 0,
+    "TF_reason": "The Task Instruction is vaguely referenced in the intent of the actions, but there is no action at all that is valid for achieving the goals.",
+    "GF_reason": "Every action is completely underspecified (e.g., 'Arrange entertainment', 'Prepare the room', 'Provide water'). There is no concrete target object or executable action at all.",
+    "SC_reason": "Because there are no concrete actions or state changes, there is no action order that can be evaluated.",
+    "CQ_reason": "The roles of the robots and the interactions between them cannot be identified at all due to the complete lack of specific actions."
+   }
+  }
+ }
+}

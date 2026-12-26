@@ -1,0 +1,1353 @@
+{
+  "task_n": "task8_abstract",
+  "mode": "multi_room",
+  "model": "gpt-4o",
+  "task_text": "Someone with COVID needs to be isolated. Set up a room within 10 minutes. Somewhere comfortable to rest, with easy access to water and anything they might need.",
+  "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Fill the mug in the sink.\n- R2 [LOCAL] Move to the living room.\n- R3 [LOCAL] Pick up the towel on the towel rack.\n- R4 [LOCAL] Pick up the pillow and the blanket on the bed.\n\n[t=1]\n- R1 [LOCAL] Pick up the bread on the counter.\n- R2 [LOCAL] Move the sofa in the living room.\n- R3 [LOCAL] Bring the towel to the bedroom.\n- R4 [LOCAL] Put down the pillow and the blanket on the bed.\n\n[t=2]\n- R2 [LOCAL] Move the lamp in the living room.\n- R3 [LOCAL] Put down the towel on the bed in the bedroom.\n\n[t=3]\n- R2 [LOCAL] Move the coffee table in the living room.\n- R3 [LOCAL] Move to the kitchen.\n\n[t=4]\n- R1 [PASS] Give the bread to R3.\n- R2 [LOCAL] Pick up the remote control on the coffee table.\n- R3 [RECEIVE] Receive the bread from R1.\n\n[t=5]\n- R2 [LOCAL] Put down the remote control on the sofa.\n- R3 [LOCAL] Pick up the mug in the sink in the kitchen.\n\n[t=6]\n- R3 [HELP] Bring the mug and the bread for R1 to the bedroom.\n\n[t=7]\n- R3 [LOCAL] Put down the mug and the bread in the bedroom.",
+  "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Fill the mug in the sink.\n- R2 [LOCAL] Move to the living room.\n- R3 [LOCAL] Pick up the towel on the towel rack.\n- R4 [LOCAL] Pick up the pillow and the blanket on the bed.\n\n[t=1]\n- R1 [LOCAL] Pick up the bread on the counter.\n- R2 [LOCAL] Move the sofa in the living room.\n- R3 [LOCAL] Bring the towel to the bedroom.\n- R4 [LOCAL] Put down the pillow and the blanket on the bed.\n\n[t=2]\n- R2 [LOCAL] Move the lamp in the living room.\n- R3 [LOCAL] Put down the towel on the bed in the bedroom.\n\n[t=3]\n- R2 [LOCAL] Move the coffee table in the living room.\n- R3 [LOCAL] Move to the kitchen.\n\n[t=4]\n- R1 [PASS] Give the bread to R3.\n- R2 [LOCAL] Pick up the remote control on the coffee table.\n- R3 [RECEIVE] Receive the bread from R1.\n\n[t=5]\n- R2 [LOCAL] Put down the remote control on the sofa.\n- R3 [LOCAL] Pick up the mug in the sink in the kitchen.\n\n[t=6]\n- R3 [HELP] Bring the mug and the bread for R1 to the bedroom.\n\n[t=7]\n- R3 [LOCAL] Put down the mug and the bread in the bedroom.\n\n### Provenance\n\n#### Collaborations\n- R1-3 ASK_HELP bring mug, bread from R1 (target -): candidates R2-9 by R2, R3-4 by R3; selected R3-4 [graph_llm] Choosing R3-4 for R1-3 reduces the makespan to 8, which is within the deadline.\n\n#### Proposals (without a request)\n- R4-4 by R4 for R1 goal 0: bring mug, bread @bedroom -> not adopted [graph_llm] Adopting R4-4 increases the makespan to 14, which is beyond the deadline.\n\n#### Order checks\n- C1: mug, bread arrives in bedroom before R3-2? independent (applied) The towel can be brought to the bedroom independently of the mug and bread delivery.\n- C2: mug, bread arrives in bedroom before R3-3? independent (applied) The towel can be put down independently of the mug and bread delivery.\n- C3: mug, bread arrives in bedroom before R4-1? independent (applied) The pillow can be picked up independently of the mug and bread delivery.\n- C4: mug, bread arrives in bedroom before R4-2? independent (applied) The blanket can be picked up independently of the mug and bread delivery.\n- C5: mug, bread arrives in bedroom before R4-3? independent (applied) The pillow and blanket can be put down independently of the mug and bread delivery.\n\n#### Hand-over orders added by code\n- R1-1 before R3-4: mug, bread is prepared by R1 before it is carried\n- R1-2 before R3-4: mug, bread is prepared by R1 before it is carried\n\n#### Batches (same action on several objects in one time step)\n- B1 R4 R4-1, R4-2: together R4-1, R4-2 R4 can pick up both the pillow and blanket together as they are in the same location.\n\n#### Candidates not selected\n- R2-9 (R2) HELP bring mug, bread\n- R4-4 (R4) HELP bring mug, bread\n\n#### Dropped\n- R2-5 (R2) LOCAL pick_up pillow: dropped (one is enough) - The task requires a pillow in the bedroom, and R4's pillow is already there.\n- R2-6 (R2) LOCAL put_down pillow: dropped (one is enough) - The task requires a pillow in the bedroom, and R4's pillow is already there.\n\n#### Unresolved\n(none)\n\n#### Uncovered goals\n(none)",
+  "offers": {
+    "R1": {
+      "robot": "R1",
+      "room": "kitchen",
+      "mobile": false,
+      "capability": "Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.",
+      "can_do": [
+        "fill mug with water",
+        "pick up bread"
+      ],
+      "need_from_others": [
+        "set up bed",
+        "move personal items to bedroom",
+        "ensure comfort items in bedroom"
+      ],
+      "has_items": [
+        "mug",
+        "bread"
+      ],
+      "reasoning": "I can provide water and basic food items for the isolated person.",
+      "item_places": {
+        "mug": "sink",
+        "bread": "counter"
+      },
+      "out_of_reach": []
+    },
+    "R2": {
+      "robot": "R2",
+      "room": "living_room",
+      "mobile": true,
+      "capability": "Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.",
+      "can_do": [
+        "move sofa",
+        "move lamp",
+        "move coffee table",
+        "pick up remote control",
+        "pick up pillow"
+      ],
+      "need_from_others": [
+        "bring water",
+        "bring snacks",
+        "bring medications",
+        "bring tissues",
+        "bring blanket"
+      ],
+      "has_items": [
+        "sofa",
+        "lamp",
+        "coffee table",
+        "remote control",
+        "pillow"
+      ],
+      "reasoning": "I can move furniture to make the living room comfortable for isolation, and provide entertainment options.",
+      "item_places": {
+        "sofa": "floor",
+        "lamp": "floor",
+        "coffee table": "floor",
+        "remote control": "coffee table",
+        "pillow": "sofa"
+      },
+      "out_of_reach": []
+    },
+    "R3": {
+      "robot": "R3",
+      "room": "bathroom",
+      "mobile": true,
+      "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+      "can_do": [
+        "pick up towel"
+      ],
+      "need_from_others": [
+        "move water to bedroom",
+        "move food to bedroom",
+        "move entertainment items to bedroom"
+      ],
+      "has_items": [
+        "towel"
+      ],
+      "reasoning": "I can provide toiletries and ensure the bathroom is clean, which can contribute to the comfort and hygiene of the isolated person.",
+      "item_places": {
+        "towel": "towel rack"
+      },
+      "out_of_reach": []
+    },
+    "R4": {
+      "robot": "R4",
+      "room": "bedroom",
+      "mobile": true,
+      "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+      "can_do": [
+        "pick up pillow",
+        "pick up blanket"
+      ],
+      "need_from_others": [
+        "bring water",
+        "bring snacks",
+        "bring tissues"
+      ],
+      "has_items": [
+        "pillow",
+        "blanket"
+      ],
+      "reasoning": "I can help by ensuring the room is comfortable and has necessary items like a pillow and blanket for rest. I will rely on others to provide water and additional supplies from other rooms.",
+      "item_places": {
+        "pillow": "bed",
+        "blanket": "bed"
+      },
+      "out_of_reach": []
+    }
+  },
+  "local_plans": {
+    "R1": {
+      "robot": "R1",
+      "goals": [
+        "provide water and basic food items for the isolated person"
+      ],
+      "steps": [
+        {
+          "id": "R1-1",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "fill",
+          "object": "mug",
+          "room": "kitchen",
+          "place": "sink",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "mug"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-2",
+          "robot": "R1",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "bread",
+          "room": "kitchen",
+          "place": "counter",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "bread"
+          ],
+          "from_room": "kitchen"
+        },
+        {
+          "id": "R1-3",
+          "robot": "R1",
+          "type": "ASK_HELP",
+          "verb": "bring",
+          "object": "mug, bread",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [
+            "R1-1",
+            "R1-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "mug",
+            "bread"
+          ],
+          "from_room": "kitchen"
+        }
+      ],
+      "answers": []
+    },
+    "R2": {
+      "robot": "R2",
+      "goals": [
+        "set up a comfortable isolation area in the living room"
+      ],
+      "steps": [
+        {
+          "id": "R2-1",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "move",
+          "object": "",
+          "room": "living_room",
+          "place": "living_room",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R2-2",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "move_sofa",
+          "object": "sofa",
+          "room": "living_room",
+          "place": "living_room",
+          "target": null,
+          "after": [
+            "R2-1"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "sofa"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R2-3",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "move_lamp",
+          "object": "lamp",
+          "room": "living_room",
+          "place": "living_room",
+          "target": null,
+          "after": [
+            "R2-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "lamp"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R2-4",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "move_coffee_table",
+          "object": "coffee table",
+          "room": "living_room",
+          "place": "living_room",
+          "target": null,
+          "after": [
+            "R2-3"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "coffee table"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R2-5",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "pillow",
+          "room": "living_room",
+          "place": "sofa",
+          "target": null,
+          "after": [
+            "R2-4"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "pillow"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R2-6",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "pillow",
+          "room": "living_room",
+          "place": "sofa",
+          "target": null,
+          "after": [
+            "R2-5"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "pillow"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R2-7",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "remote control",
+          "room": "living_room",
+          "place": "coffee_table",
+          "target": null,
+          "after": [
+            "R2-6"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "remote control"
+          ],
+          "from_room": "living_room"
+        },
+        {
+          "id": "R2-8",
+          "robot": "R2",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "remote control",
+          "room": "living_room",
+          "place": "sofa",
+          "target": null,
+          "after": [
+            "R2-7"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "remote control"
+          ],
+          "from_room": "living_room"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R2-9",
+          "robot": "R2",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "mug, bread",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R1",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R1-3",
+          "reason": "I can move between rooms and carry items.",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "mug",
+            "bread"
+          ],
+          "from_room": null
+        }
+      ]
+    },
+    "R3": {
+      "robot": "R3",
+      "goals": [
+        "provide toiletries for the isolated person"
+      ],
+      "steps": [
+        {
+          "id": "R3-1",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "towel",
+          "room": "bathroom",
+          "place": "towel_rack",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "towel"
+          ],
+          "from_room": "bathroom"
+        },
+        {
+          "id": "R3-2",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "bring",
+          "object": "towel",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": null,
+          "after": [
+            "R3-1"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "towel"
+          ],
+          "from_room": "bathroom"
+        },
+        {
+          "id": "R3-3",
+          "robot": "R3",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "towel",
+          "room": "bedroom",
+          "place": "bed",
+          "target": null,
+          "after": [
+            "R3-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "towel"
+          ],
+          "from_room": "bedroom"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R3-4",
+          "robot": "R3",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "mug, bread",
+          "room": "bedroom",
+          "place": "bedroom",
+          "target": "R1",
+          "after": [],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": "R1-3",
+          "reason": "I can move between rooms to help bring items to the bedroom.",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "mug",
+            "bread"
+          ],
+          "from_room": null
+        }
+      ]
+    },
+    "R4": {
+      "robot": "R4",
+      "goals": [
+        "prepare the bedroom with comfort items for isolation"
+      ],
+      "steps": [
+        {
+          "id": "R4-1",
+          "robot": "R4",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "pillow",
+          "room": "bedroom",
+          "place": "bed",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "pillow"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R4-2",
+          "robot": "R4",
+          "type": "LOCAL",
+          "verb": "pick_up",
+          "object": "blanket",
+          "room": "bedroom",
+          "place": "bed",
+          "target": null,
+          "after": [],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "blanket"
+          ],
+          "from_room": "bedroom"
+        },
+        {
+          "id": "R4-3",
+          "robot": "R4",
+          "type": "LOCAL",
+          "verb": "put_down",
+          "object": "pillow, blanket",
+          "room": "bedroom",
+          "place": "bed",
+          "target": null,
+          "after": [
+            "R4-1",
+            "R4-2"
+          ],
+          "enables": null,
+          "serves": 0,
+          "origin": "plan",
+          "answers": null,
+          "reason": "",
+          "proposal": false,
+          "for_goal": null,
+          "flags": [],
+          "objects": [
+            "pillow",
+            "blanket"
+          ],
+          "from_room": "bedroom"
+        }
+      ],
+      "answers": [
+        {
+          "id": "R4-4",
+          "robot": "R4",
+          "type": "HELP",
+          "verb": "bring",
+          "object": "mug, bread",
+          "room": "bedroom",
+          "place": null,
+          "target": "R1",
+          "after": [
+            "R1-3"
+          ],
+          "enables": null,
+          "serves": null,
+          "origin": "stage3",
+          "answers": null,
+          "reason": "I can move between rooms and help bring these items to the bedroom.",
+          "proposal": true,
+          "for_goal": 0,
+          "flags": [],
+          "objects": [
+            "mug",
+            "bread"
+          ],
+          "from_room": null
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "decisions": [
+      {
+        "request": null,
+        "robot": "R1",
+        "source": "proposal",
+        "decision": "YES",
+        "reason": "R2 needs food items to ensure comfort in the isolation area.",
+        "for": "R2",
+        "status": "rejected",
+        "why": "a fixed robot cannot work in another room or carry objects"
+      },
+      {
+        "request": "R1-3",
+        "robot": "R2",
+        "source": "volunteer",
+        "decision": "YES",
+        "reason": "I can move between rooms and carry items.",
+        "status": "accepted",
+        "answer": "R2-9"
+      },
+      {
+        "request": "R1-3",
+        "robot": "R3",
+        "source": "volunteer",
+        "decision": "YES",
+        "reason": "I can move between rooms to help bring items to the bedroom.",
+        "status": "accepted",
+        "answer": "R3-4"
+      },
+      {
+        "request": null,
+        "robot": "R4",
+        "source": "proposal",
+        "decision": "YES",
+        "reason": "I can move between rooms and help bring these items to the bedroom.",
+        "for": "R1",
+        "status": "accepted",
+        "answer": "R4-4"
+      }
+    ],
+    "candidates": [
+      {
+        "request": "R1-3",
+        "answer": "R2-9",
+        "provider": "R2",
+        "targeted": false,
+        "reason": "I can move between rooms and carry items."
+      },
+      {
+        "request": "R1-3",
+        "answer": "R3-4",
+        "provider": "R3",
+        "targeted": false,
+        "reason": "I can move between rooms to help bring items to the bedroom."
+      }
+    ]
+  },
+  "graph": {
+    "summary": "MAIN ROOM: bedroom (the user is in this room: \"me\", \"the room\" and places the TASK does not put in a room mean the bedroom)\n\nDEADLINE: 10 minutes = time steps t=0..9\n\nROBOTS\nR1 | kitchen | FIXED | Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.\nR2 | living_room | MOBILE | Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.\nR3 | bathroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR4 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3; @a->b = the step starts in room a and ends in room b)\nR1 goals: [0] provide water and basic food items for the isolated person\n  R1-1 LOCAL fill mug @kitchen/sink (goal 0)\n  R1-2 LOCAL pick_up bread @kitchen/counter (goal 0)\n  R1-3 ASK_HELP bring mug, bread @kitchen->bedroom/bedroom (after R1-1, R1-2; goal 0)\nR2 goals: [0] set up a comfortable isolation area in the living room\n  R2-1 LOCAL move  @living_room/living_room (goal 0)\n  R2-2 LOCAL move_sofa sofa @living_room/living_room (after R2-1; goal 0)\n  R2-3 LOCAL move_lamp lamp @living_room/living_room (after R2-2; goal 0)\n  R2-4 LOCAL move_coffee_table coffee table @living_room/living_room (after R2-3; goal 0)\n  R2-5 LOCAL pick_up pillow @living_room/sofa (after R2-4; goal 0)\n  R2-6 LOCAL put_down pillow @living_room/sofa (after R2-5; goal 0)\n  R2-7 LOCAL pick_up remote control @living_room/coffee_table (after R2-6; goal 0)\n  R2-8 LOCAL put_down remote control @living_room/sofa (after R2-7; goal 0)\n  R2-9* HELP bring mug, bread -> R1 @bedroom/bedroom (answers R1-3)\nR3 goals: [0] provide toiletries for the isolated person\n  R3-1 LOCAL pick_up towel @bathroom/towel_rack (goal 0)\n  R3-2 LOCAL bring towel @bathroom->bedroom/bedroom (after R3-1; goal 0)\n  R3-3 LOCAL put_down towel @bedroom/bed (after R3-2; goal 0)\n  R3-4* HELP bring mug, bread -> R1 @bedroom/bedroom (answers R1-3)\nR4 goals: [0] prepare the bedroom with comfort items for isolation\n  R4-1 LOCAL pick_up pillow @bedroom/bed (goal 0)\n  R4-2 LOCAL pick_up blanket @bedroom/bed (goal 0)\n  R4-3 LOCAL put_down pillow, blanket @bedroom/bed (after R4-1, R4-2; goal 0)\n\nREQUESTS\nR1-3 ASK_HELP bring mug, bread @kitchen->bedroom/bedroom | from R1 | target - | if unmet, also lost: - | makespan if left unmet: 8\n  - R2-9 by R2 | untargeted | cycle: no | makespan if chosen: 13 | R2 load: 13 steps | \"I can move between rooms and carry items.\"\n  - R3-4 by R3 | untargeted | cycle: no | makespan if chosen: 8 | R3 load: 8 steps | \"I can move between rooms to help bring items to the bedroom.\"\n\nDEFAULT CHOICES (requests spread over the robots that offered help): R1-3 -> R2-9 (R2) | makespan 13 (LATE: 3 after the deadline)\n  if every request it answered goes to R3: makespan 8 (in time)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n+ R4-4 by R4: bring mug, bread @bedroom | for R1 goal 0 \"provide water and basic food items for the isolated person\" | after R1-3 | cycle: no | makespan if adopted: 14 | \"I can move between rooms and help bring these items to the bedroom.\"\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\nB1: R4-1, R4-2 (R4 pick_up pillow / blanket @bedroom/bed) | cycle: no | makespan if batched: 13\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n(none)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n(none)\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n(none)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n(none)\n\nSAME KIND OF OBJECT IN DIFFERENT PLACES (different physical objects, each robot handles its own. Read the TASK and answer every one: need = \"all\" when the task needs every one of them, \"one\" when one is enough; then keep = the robot whose object stays)\nK1: pillow | R2: living_room/sofa -> living_room/sofa (R2-5, R2-6) | R4: bedroom/bed -> bedroom/bed (R4-1, R4-3)\n\nPOSSIBLE DUPLICATES\nD1: R1-3 (bring mug, bread) | R4-4 (bring mug, bread)\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\nC1: mug, bread arrives in bedroom (by R2-9 / R3-4 / R4-4) ? R3-2 (R3 LOCAL bring towel @bathroom->bedroom/bedroom)\nC2: mug, bread arrives in bedroom (by R2-9 / R3-4 / R4-4) ? R3-3 (R3 LOCAL put_down towel @bedroom/bed)\nC3: mug, bread arrives in bedroom (by R2-9 / R3-4 / R4-4) ? R4-1 (R4 LOCAL pick_up pillow @bedroom/bed)\nC4: mug, bread arrives in bedroom (by R2-9 / R3-4 / R4-4) ? R4-2 (R4 LOCAL pick_up blanket @bedroom/bed)\nC5: mug, bread arrives in bedroom (by R2-9 / R3-4 / R4-4) ? R4-3 (R4 LOCAL put_down pillow, blanket @bedroom/bed)\n\nCONFLICTS\n- bread moved more than once (keep one): R2-9 (R2 bring mug, bread @bedroom, answers R1-3); R4-4 (R4 bring mug, bread @bedroom, proposal)\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 13 | R1 ends t=9 | R2 ends t=12 | R3 ends t=2 | R4 ends t=2",
+    "llm_output": {
+      "select": [
+        {
+          "request": "R1-3",
+          "candidate": "R3-4",
+          "reason": "Choosing R3-4 for R1-3 reduces the makespan to 8, which is within the deadline."
+        }
+      ],
+      "adopt": [
+        {
+          "proposal": "R4-4",
+          "adopt": false,
+          "reason": "Adopting R4-4 increases the makespan to 14, which is beyond the deadline."
+        }
+      ],
+      "merge": [],
+      "drop": [
+        {
+          "step": "R4-4",
+          "kind": "duplicate",
+          "duplicate_of": "R3-4",
+          "reason": "R4-4 is a duplicate of R3-4, which already fulfills the objective of bringing the mug and bread to the bedroom."
+        }
+      ],
+      "order": [],
+      "order_check": [
+        {
+          "check": "C1",
+          "answer": "independent",
+          "reason": "The towel can be brought to the bedroom independently of the mug and bread delivery."
+        },
+        {
+          "check": "C2",
+          "answer": "independent",
+          "reason": "The towel can be put down independently of the mug and bread delivery."
+        },
+        {
+          "check": "C3",
+          "answer": "independent",
+          "reason": "The pillow can be picked up independently of the mug and bread delivery."
+        },
+        {
+          "check": "C4",
+          "answer": "independent",
+          "reason": "The blanket can be picked up independently of the mug and bread delivery."
+        },
+        {
+          "check": "C5",
+          "answer": "independent",
+          "reason": "The pillow and blanket can be put down independently of the mug and bread delivery."
+        }
+      ],
+      "copies": [
+        {
+          "check": "K1",
+          "need": "one",
+          "keep": "R4",
+          "reason": "The task requires a pillow in the bedroom, and R4's pillow is already there."
+        }
+      ],
+      "batch": [
+        {
+          "batch": "B1",
+          "together": true,
+          "reason": "R4 can pick up both the pillow and blanket together as they are in the same location."
+        }
+      ],
+      "match": []
+    },
+    "applied_ops": [
+      {
+        "op": "select",
+        "request": "R1-3",
+        "candidate": "R3-4",
+        "by": "graph_llm",
+        "reason": "Choosing R3-4 for R1-3 reduces the makespan to 8, which is within the deadline."
+      },
+      {
+        "op": "adopt",
+        "proposal": "R4-4",
+        "adopt": false,
+        "by": "graph_llm",
+        "reason": "Adopting R4-4 increases the makespan to 14, which is beyond the deadline."
+      },
+      {
+        "op": "copies",
+        "check": "K1",
+        "need": "one",
+        "keep": "R4",
+        "removed": [
+          "R2-5",
+          "R2-6"
+        ],
+        "reason": "The task requires a pillow in the bedroom, and R4's pillow is already there."
+      },
+      {
+        "op": "batch",
+        "batch": "B1",
+        "together": true,
+        "steps": [
+          "R4-1",
+          "R4-2"
+        ],
+        "reason": "R4 can pick up both the pillow and blanket together as they are in the same location."
+      }
+    ],
+    "rejected_ops": [],
+    "orders": [],
+    "selection": {
+      "R1-3": "R3-4"
+    },
+    "final": {
+      "makespan": 8,
+      "times": {
+        "R1-1": 0,
+        "R1-2": 1,
+        "R1-3": 4,
+        "R2-1": 0,
+        "R2-2": 1,
+        "R2-3": 2,
+        "R2-4": 3,
+        "R2-7": 4,
+        "R2-8": 5,
+        "R3-1": 0,
+        "R3-2": 1,
+        "R3-3": 2,
+        "R3-4m": 3,
+        "R3-4h": 4,
+        "R3-4k": 5,
+        "R3-4": 6,
+        "R3-4d": 7,
+        "R4-1": 0,
+        "R4-2": 0,
+        "R4-3": 1
+      },
+      "pairs": [
+        [
+          "R1-3",
+          "R3-4"
+        ]
+      ],
+      "removed": {
+        "R2-5": {
+          "why": "dropped (one is enough)",
+          "root": "R2-5",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R2-6": {
+          "why": "dropped (one is enough)",
+          "root": "R2-6",
+          "covered_by": null,
+          "bridge": true
+        },
+        "R2-9": {
+          "why": "candidate not selected",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9d": {
+          "why": "goes with a removed step",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-4": {
+          "why": "proposal not adopted",
+          "root": "R4-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-4d": {
+          "why": "goes with a removed step",
+          "root": "R4-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-4p": {
+          "why": "hand-over of a removed answer",
+          "root": "R4-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9m": {
+          "why": "goes with a removed step",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9h": {
+          "why": "hand-over of a removed answer",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R2-9k": {
+          "why": "goes with a removed step",
+          "root": "R2-9",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-4m": {
+          "why": "goes with a removed step",
+          "root": "R4-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-4h": {
+          "why": "hand-over of a removed answer",
+          "root": "R4-4",
+          "covered_by": null,
+          "bridge": false
+        },
+        "R4-4k": {
+          "why": "goes with a removed step",
+          "root": "R4-4",
+          "covered_by": null,
+          "bridge": false
+        }
+      }
+    },
+    "repair": {
+      "problems": [
+        {
+          "kind": "arrivals",
+          "steps": [
+            "R3-2",
+            "R3-4"
+          ],
+          "text": "objects brought into the bedroom: R3-2 (R3 LOCAL bring towel @bedroom, t=1); R3-4 (R3 HELP bring mug, bread @bedroom, t=6). Check whether two of them are the same thing under different names (for example a mug and a warm drink)"
+        }
+      ],
+      "llm_output": {
+        "select": [],
+        "drop": [],
+        "merge": [],
+        "unselect": [],
+        "match": [],
+        "order": []
+      },
+      "left": []
+    }
+  },
+  "report": {
+    "copies": [
+      {
+        "id": "K1",
+        "object": "pillow",
+        "chains": [
+          {
+            "robot": "R2",
+            "steps": [
+              "R2-5",
+              "R2-6"
+            ],
+            "from": "living_room/sofa",
+            "to": "living_room/sofa"
+          },
+          {
+            "robot": "R4",
+            "steps": [
+              "R4-1",
+              "R4-3"
+            ],
+            "from": "bedroom/bed",
+            "to": "bedroom/bed"
+          }
+        ],
+        "need": "one",
+        "keep": "R4",
+        "reason": "The task requires a pillow in the bedroom, and R4's pillow is already there.",
+        "status": "applied",
+        "removed": [
+          "R2-5",
+          "R2-6"
+        ]
+      }
+    ],
+    "collaborations": [
+      {
+        "request": "R1-3",
+        "requester": "R1",
+        "type": "ASK_HELP",
+        "verb": "bring",
+        "object": "mug, bread",
+        "target": null,
+        "candidates": [
+          {
+            "answer": "R2-9",
+            "robot": "R2",
+            "targeted": false,
+            "reason": "I can move between rooms and carry items."
+          },
+          {
+            "answer": "R3-4",
+            "robot": "R3",
+            "targeted": false,
+            "reason": "I can move between rooms to help bring items to the bedroom."
+          }
+        ],
+        "stage3_no": [],
+        "selected": "R3-4",
+        "decided_by": "graph_llm",
+        "reason": "Choosing R3-4 for R1-3 reduces the makespan to 8, which is within the deadline.",
+        "in_plan": true,
+        "merged_into": null
+      }
+    ],
+    "proposals": [
+      {
+        "proposal": "R4-4",
+        "robot": "R4",
+        "for": "R1",
+        "goal": 0,
+        "text": "bring mug, bread @bedroom",
+        "proposal_reason": "I can move between rooms and help bring these items to the bedroom.",
+        "adopted": false,
+        "decided_by": "graph_llm",
+        "reason": "Adopting R4-4 increases the makespan to 14, which is beyond the deadline."
+      }
+    ],
+    "order_checks": [
+      {
+        "id": "C1",
+        "object": "mug, bread",
+        "room": "bedroom",
+        "deliveries": [
+          "R2-9",
+          "R3-4",
+          "R4-4"
+        ],
+        "step": "R3-2",
+        "answer": "independent",
+        "reason": "The towel can be brought to the bedroom independently of the mug and bread delivery.",
+        "status": "applied"
+      },
+      {
+        "id": "C2",
+        "object": "mug, bread",
+        "room": "bedroom",
+        "deliveries": [
+          "R2-9",
+          "R3-4",
+          "R4-4"
+        ],
+        "step": "R3-3",
+        "answer": "independent",
+        "reason": "The towel can be put down independently of the mug and bread delivery.",
+        "status": "applied"
+      },
+      {
+        "id": "C3",
+        "object": "mug, bread",
+        "room": "bedroom",
+        "deliveries": [
+          "R2-9",
+          "R3-4",
+          "R4-4"
+        ],
+        "step": "R4-1",
+        "answer": "independent",
+        "reason": "The pillow can be picked up independently of the mug and bread delivery.",
+        "status": "applied"
+      },
+      {
+        "id": "C4",
+        "object": "mug, bread",
+        "room": "bedroom",
+        "deliveries": [
+          "R2-9",
+          "R3-4",
+          "R4-4"
+        ],
+        "step": "R4-2",
+        "answer": "independent",
+        "reason": "The blanket can be picked up independently of the mug and bread delivery.",
+        "status": "applied"
+      },
+      {
+        "id": "C5",
+        "object": "mug, bread",
+        "room": "bedroom",
+        "deliveries": [
+          "R2-9",
+          "R3-4",
+          "R4-4"
+        ],
+        "step": "R4-3",
+        "answer": "independent",
+        "reason": "The pillow and blanket can be put down independently of the mug and bread delivery.",
+        "status": "applied"
+      }
+    ],
+    "auto_orders": [
+      {
+        "before": "R1-1",
+        "after": "R3-4",
+        "why": "mug, bread is prepared by R1 before it is carried"
+      },
+      {
+        "before": "R1-2",
+        "after": "R3-4",
+        "why": "mug, bread is prepared by R1 before it is carried"
+      }
+    ],
+    "batches": [
+      {
+        "batch": "B1",
+        "robot": "R4",
+        "steps": [
+          "R4-1",
+          "R4-2"
+        ],
+        "batched": [
+          "R4-1",
+          "R4-2"
+        ],
+        "together": true,
+        "reason": "R4 can pick up both the pillow and blanket together as they are in the same location.",
+        "status": "batched"
+      }
+    ],
+    "handovers": {
+      "R1-3": "R3-4h"
+    },
+    "held": [],
+    "over_hands": [],
+    "repair": {
+      "problems": [
+        {
+          "kind": "arrivals",
+          "steps": [
+            "R3-2",
+            "R3-4"
+          ],
+          "text": "objects brought into the bedroom: R3-2 (R3 LOCAL bring towel @bedroom, t=1); R3-4 (R3 HELP bring mug, bread @bedroom, t=6). Check whether two of them are the same thing under different names (for example a mug and a warm drink)"
+        }
+      ],
+      "llm_output": {
+        "select": [],
+        "drop": [],
+        "merge": [],
+        "unselect": [],
+        "match": [],
+        "order": []
+      },
+      "left": []
+    },
+    "not_selected": [
+      {
+        "step": "R2-9",
+        "robot": "R2",
+        "text": "HELP bring mug, bread",
+        "why": "candidate not selected",
+        "covered_by": null,
+        "reason": ""
+      },
+      {
+        "step": "R4-4",
+        "robot": "R4",
+        "text": "HELP bring mug, bread",
+        "why": "proposal not adopted",
+        "covered_by": null,
+        "reason": ""
+      }
+    ],
+    "dropped": [
+      {
+        "step": "R2-5",
+        "robot": "R2",
+        "text": "LOCAL pick_up pillow",
+        "why": "dropped (one is enough)",
+        "covered_by": null,
+        "reason": "The task requires a pillow in the bedroom, and R4's pillow is already there."
+      },
+      {
+        "step": "R2-6",
+        "robot": "R2",
+        "text": "LOCAL put_down pillow",
+        "why": "dropped (one is enough)",
+        "covered_by": null,
+        "reason": "The task requires a pillow in the bedroom, and R4's pillow is already there."
+      }
+    ],
+    "unresolved": [],
+    "coverage": [
+      {
+        "robot": "R1",
+        "goal": 0,
+        "text": "provide water and basic food items for the isolated person",
+        "status": "covered"
+      },
+      {
+        "robot": "R2",
+        "goal": 0,
+        "text": "set up a comfortable isolation area in the living room",
+        "status": "covered"
+      },
+      {
+        "robot": "R3",
+        "goal": 0,
+        "text": "provide toiletries for the isolated person",
+        "status": "covered"
+      },
+      {
+        "robot": "R4",
+        "goal": 0,
+        "text": "prepare the bedroom with comfort items for isolation",
+        "status": "covered"
+      }
+    ],
+    "uncovered": []
+  },
+  "events": [
+    {
+      "stage": "stage3",
+      "kind": "answer_rejected",
+      "request": null,
+      "robot": "R1",
+      "source": "proposal",
+      "why": "a fixed robot cannot work in another room or carry objects"
+    },
+    {
+      "stage": "stage4",
+      "kind": "copies",
+      "check": "K1",
+      "object": "pillow",
+      "keep": "R4",
+      "removed": [
+        "R2-5",
+        "R2-6"
+      ],
+      "reason": "The task requires a pillow in the bedroom, and R4's pillow is already there."
+    },
+    {
+      "stage": "stage4",
+      "kind": "batch",
+      "batch": "B1",
+      "steps": [
+        "R4-1",
+        "R4-2"
+      ],
+      "reason": "R4 can pick up both the pillow and blanket together as they are in the same location."
+    },
+    {
+      "stage": "stage4",
+      "kind": "repair",
+      "found": 1
+    }
+  ],
+  "metrics": {
+    "llm_calls": 14,
+    "prompt_tokens": 27965,
+    "completion_tokens": 1927,
+    "total_tokens": 29892,
+    "by_stage": {
+      "stage1": {
+        "llm_calls": 4,
+        "prompt_tokens": 6377,
+        "completion_tokens": 395,
+        "api_sec": 8.96
+      },
+      "stage2": {
+        "llm_calls": 4,
+        "prompt_tokens": 9709,
+        "completion_tokens": 902,
+        "api_sec": 8.03
+      },
+      "stage3": {
+        "llm_calls": 4,
+        "prompt_tokens": 6575,
+        "completion_tokens": 241,
+        "api_sec": 4.54
+      },
+      "stage4": {
+        "llm_calls": 1,
+        "prompt_tokens": 3774,
+        "completion_tokens": 369,
+        "api_sec": 2.44
+      },
+      "repair": {
+        "llm_calls": 1,
+        "prompt_tokens": 1530,
+        "completion_tokens": 20,
+        "api_sec": 1.1
+      }
+    },
+    "stage_time_sec": {
+      "stage1": 3.23,
+      "stage2": 2.87,
+      "stage3": 1.33,
+      "stage4": 3.59
+    },
+    "makespan": 8,
+    "steps_per_robot": {
+      "R1": 3,
+      "R2": 6,
+      "R3": 8,
+      "R4": 3
+    },
+    "n_requests": 1,
+    "n_collaborations": 1,
+    "graph_llm_ops_applied": 4,
+    "graph_llm_ops_rejected": 0,
+    "selected_by_graph_llm": 1,
+    "selected_by_rule_default": 0,
+    "selected_by_rules_only": 0,
+    "unresolved_requests": 0,
+    "stage3_yes": 3,
+    "stage3_no": 0,
+    "stage3_rejected": 1,
+    "uncovered_goals": 0,
+    "n_proposals": 1,
+    "proposals_adopted": 0,
+    "order_checks": 5,
+    "order_checks_first": 0,
+    "order_checks_unanswered": 0,
+    "auto_orders": 2,
+    "batch_candidates": 1,
+    "batches_applied": 1,
+    "batched_steps_saved": 1,
+    "stage2_flagged_steps": 0,
+    "handovers": 1,
+    "held_at_end": 0,
+    "over_hands": 0,
+    "matches": 0,
+    "repair_found": 1,
+    "repair_left": 0,
+    "repair_ops": 0,
+    "stage2_rule_checks": 0,
+    "stage2_rewrites": 0,
+    "wall_time_sec": 11.0
+  },
+  "config": {
+    "share_offers": false,
+    "use_edge_proposal": true,
+    "use_graph_llm": true,
+    "deadline_min": 10
+  },
+  "settings": {
+    "model": "gpt-4o",
+    "temperature": 0.5,
+    "image_detail": "low"
+  }
+}

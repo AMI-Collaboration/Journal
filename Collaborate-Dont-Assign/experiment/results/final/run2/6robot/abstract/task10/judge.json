@@ -1,0 +1,63 @@
+{
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_lamma_p",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals (lighting, drink, clearing desk, closing door), but the drink goal fails because 'water bottle' is ungrounded, and clearing the desk uses underspecified actions ('clutter', 'unnecessary items').",
+    "GF_reason": "'water bottle' is ungrounded in the kitchen. Actions like 'Pick up the clutter' and 'Pick up the unnecessary items' are underspecified and do not target specific objects.",
+    "SC_reason": "The overall action order is reasonable and temporal dependencies are mostly logical, though the reliance on ungrounded and underspecified objects limits execution.",
+    "CQ_reason": "There is some division of roles among the robots (R2 gets drink, R3 handles lighting, R4 handles door, R5/R6 handle desk), but the effect is insufficient due to vague actions."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 0,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The Task Instruction's locations and objects are mentioned, but there is no action at all that is valid for achieving the goals.",
+    "GF_reason": "Every action is nonsensical (e.g., 'Give the desk to R3', 'Give the kitchen to R2') and inconsistent with the environment information and the robots' capabilities.",
+    "SC_reason": "The action order is jumbled overall, state changes are not respected, and it is impossible to execute the plan.",
+    "CQ_reason": "The necessary collaboration does not take place at all, and the roles of the robots are nonsensical."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 4,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the goals of preparing a drink and turning on the lamp, but misses the goals of clearing the desk and ensuring no disturbances.",
+    "GF_reason": "Most actions conform to the environment and robots' capabilities. R1 makes coffee, R2 picks up a mug, and R5 turns on the desk lamp in the bedroom.",
+    "SC_reason": "There is a temporal inconsistency: R2 picks up the mug at [t=0] while R1 is making coffee at [t=0], meaning R2 likely takes an empty mug before the coffee is ready.",
+    "CQ_reason": "Some collaboration exists, but R1 and R2 do not explicitly synchronize their actions to ensure the coffee is in the mug before R2 transports it."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to achieve the main goal of bringing a drink to the workspace, as the coffee is left in the kitchen. Clearing the desk is underspecified, and turning on the desk lamp in the living room uses an ungrounded object.",
+    "GF_reason": "'desk lamp' is ungrounded in the living room (only FloorLamp exists). 'Clear the desk' and 'Organize items' are underspecified actions without specific target objects.",
+    "SC_reason": "The drink is prepared but never transported to the workspace. Several robots just stand by without contributing to the state changes.",
+    "CQ_reason": "R4, R5, and R6 move to the living room only to stand by, showing a lack of role division and inefficient use of resources. No robot collaborates to bring the drink."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects the main goals, but many actions are underspecified ('objects', 'clutter', 'a drink') and highly duplicated across multiple robots.",
+    "GF_reason": "The plan contains many underspecified actions such as 'removing any objects', 'placing items', and 'Find a drink', making the feasibility of these actions ambiguous.",
+    "SC_reason": "The action order is chaotic, with multiple robots independently trying to get drinks and clear the desk at the same time, leading to duplicated work and inconsistencies.",
+    "CQ_reason": "There are severe conflicts and duplicated roles, as almost all robots attempt to fetch a drink and clear the desk simultaneously, making the collaboration highly inefficient."
+   }
+  }
+ }
+}

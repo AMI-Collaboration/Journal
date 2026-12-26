@@ -1,0 +1,63 @@
+{
+ "abstract|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_lamma_p",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals properly. It exceeds the 10-minute deadline (takes 13 minutes), uses underspecified actions for clearing the desk and lighting, and the drink is not delivered to the workspace because R1 cannot navigate.",
+    "GF_reason": "R1 is assigned navigation tasks ('Go to the drink', 'Go to the desk') despite lacking the can_navigate capability. Actions like 'Clear the desk', 'Ensure good lighting', and picking up 'unnecessary item 1/2/3' are underspecified and use ungrounded objects.",
+    "SC_reason": "The action order is highly inconsistent. For example, R2 clears the desk at [t=0] but only goes to the desk at [t=2]. R1 brings a drink to itself at [t=0] before going to the drink at [t=1].",
+    "CQ_reason": "There is no effective collaboration. R1 is assigned tasks it cannot physically perform, and the robots act independently without complementing each other's capabilities to achieve the shared goal."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 3,
+    "CQ": 1,
+    "TF_reason": "The plan fails to deliver the drink because R1 cannot navigate to the desk. Clearing the desk is underspecified ('items on the desk'), meaning the workspace setup is not properly achieved.",
+    "GF_reason": "R1 is assigned navigation tasks ('Go to the kitchen', 'Go to the desk') which violates its physical constraints. Objects like 'items on the desk' and 'the drink' are underspecified.",
+    "SC_reason": "The overall action order is somewhat reasonable, but there are state inconsistencies, such as R1 being instructed to 'Go to the kitchen' at [t=5] when it already starts in the kitchen.",
+    "CQ_reason": "The necessary collaboration does not take place. R1 is forced to navigate instead of R2 assisting with a handover, making the shared goal impossible to achieve."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 1,
+    "TF_reason": "The plan only partially addresses the goals (making coffee and turning on the lamp). It completely misses clearing the desk, closing the door, and bringing the drink to the workspace.",
+    "GF_reason": "The planned actions are physically feasible and use grounded objects (CoffeeMachine, DeskLamp). However, the plan is extremely brief and misses many required actions.",
+    "SC_reason": "The actions are executed in a single time step, so there are no major sequential inconsistencies, though the plan is incomplete.",
+    "CQ_reason": "There is no collaboration at all between the robots. They perform isolated local actions without coordinating to achieve the overall task."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (lighting, closing door, preparing a drink), but the drink is never brought to the workspace, and clearing the desk is underspecified ('clutter').",
+    "GF_reason": "R1's lack of mobility is respected, and most objects are grounded. However, R2's action to 'Clear any clutter' is underspecified as it does not target specific objects in the environment.",
+    "SC_reason": "The action order for each robot is logical and sequential, with proper state changes for preparing the water and apple.",
+    "CQ_reason": "R1 prepares a drink in the kitchen, but R2 never retrieves it. The lack of collaboration (handover or R2 picking it up) prevents the drink from reaching the user."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan achieves good lighting, closes the door, and brings a drink. However, clearing the desk relies on hallucinated objects, and the specific drink prepared by R1 is ignored.",
+    "GF_reason": "The plan includes hallucinated objects ('loose papers', 'kitchen lights'). R2 brings a 'glass of water' which was not explicitly prepared, ignoring the coffee R1 made.",
+    "SC_reason": "The temporal dependencies and action order are mostly reasonable, with R2 moving to the kitchen, getting a drink, and then closing the door.",
+    "CQ_reason": "R1 brews coffee, but R2 ignores it and gets a glass of water instead. This results in duplicated effort and a failure to effectively collaborate."
+   }
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "abstract|6|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to address the goals but fails significantly. The drink is prepared but left in the kitchen, while robots search for a non-existent water bottle. Bathroom preparation consists almost entirely of verification-only steps, and exercise equipment includes an ungrounded yoga mat.",
+    "GF_reason": "There are major errors in environment information. R4 picks up a green towel from the couch (none exists in the living room), R5 opens a non-existent cabinet in the bathroom, R3/R4/R6 look for a non-existent water bottle, and R6 interacts with a non-existent yoga mat.",
+    "SC_reason": "The action order and state changes are insufficiently considered. R1 and R2 conflict by attempting to pick up and fill the exact same cup from the sink basin simultaneously at t=0 and t=1.",
+    "CQ_reason": "There are conflicts between R1 and R2 over the cup, and duplicated, ungrounded roles as R3, R4, and R6 all search for a water bottle. Additionally, many actions are verification-only steps (e.g., 'Ensure the workout area is clear', 'Check that shampoo and soap are accessible')."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan clears some space and brings a dumbbell, but the drink (glass) is left on the dining table in the kitchen instead of being brought to the workout area. The bathroom preparation is minimal, and R6 hallucinates a yoga mat.",
+    "GF_reason": "R6 interacts with a yoga mat, which does not exist in the environment. While 'glass' is acceptable for Cup, the yoga mat is a major ungrounded object.",
+    "SC_reason": "Some of the action order is appropriate, but there are missing state changes. For example, R2 switches on the faucet and switches it off, but never explicitly fills the glass.",
+    "CQ_reason": "The robots work mostly independently with no real collaboration. R2 fails to deliver the drink to the workout area, and R6's actions are wasted on an ungrounded object."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan contains many underspecified actions (e.g., 'Prepare a drink', 'Clear space'). The drink is not successfully brought to the workout area because R1 cannot navigate, and the bathroom preparation is vague.",
+    "GF_reason": "R1 is a Gripper that cannot navigate, yet it is planned to 'Put the water bottle in the workout area'. Additionally, R3 interacts with a non-existent 'hat', and R1 interacts with a non-existent 'water bottle' in the fridge.",
+    "SC_reason": "There are major prerequisite violations. R5 puts a fresh towel on the towel rack at t=6 without ever picking one up, and R1's movement violates its physical constraints.",
+    "CQ_reason": "The plan relies on underspecified actions and physically infeasible movements. There is no effective collaboration to overcome R1's mobility constraint, making the shared goal impossible to achieve."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects some goals: R3 clears space in the living room, R6 brings dumbbells, and R5 prepares the bathroom by lighting a candle. However, the drink is left on the kitchen counter by R1, and R4's towel task uses an ungrounded object.",
+    "GF_reason": "There are major errors in environment information. R4 picks up a green towel from the couch in the living room, but no towel exists there. R5 takes a soap bar from a non-existent cabinet in the bathroom.",
+    "SC_reason": "The overall action order is reasonable and state changes are mostly respected, though R1 leaves the cup on the kitchen counter instead of handing it over to a mobile robot.",
+    "CQ_reason": "There is some division of roles, but the effect is insufficient. R2 picks up lettuce for no reason, and R1 fails to collaborate with a mobile robot to transport the drink to the living room."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan successfully clears space, brings a dumbbell, and brings a drink to the living room. However, it completely misses the main goal of getting the bathroom ready for a shower.",
+    "GF_reason": "The plan considers the environment overall, but there are ambiguities and minor errors. R1 interacts with a non-existent 'bottle' on the counter, and R2 picks up a 'glass on the shelf' (Cup is actually in the SinkBasin).",
+    "SC_reason": "The overall action order is reasonable and temporal dependencies are consistent for the tasks that are attempted.",
+    "CQ_reason": "The necessary collaboration hardly takes place. R5 is completely idle, ignoring the bathroom task, and R1 and R2 duplicate efforts by both preparing drinks independently."
+   }
+  }
+ }
+}

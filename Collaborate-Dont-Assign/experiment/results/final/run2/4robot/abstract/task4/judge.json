@@ -1,0 +1,63 @@
+{
+ "abstract|4|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan exceeds the 10-minute deadline, taking 14 minutes to complete. Many actions are underspecified (e.g., 'tidy', 'lighting') or verification-only (e.g., 'Look for', 'Check if'). The main goals of preparing something to offer and arranging seating are poorly executed.",
+    "GF_reason": "R2 and R3 attempt to handle 'snacks or drinks', which are ungrounded objects not listed in the kitchen. R2's action to 'Adjust the lighting' is underspecified as it does not target a specific lamp.",
+    "SC_reason": "There are major state inconsistencies. At [t=2] and [t=3], R2 and R3 transport 'snacks' to the living room without ever picking them up.",
+    "CQ_reason": "R3 and R4 mostly perform verification-only actions that do not contribute to the shared goal. R2 and R3 have duplicated and conflicting roles, as both attempt to take snacks to the living room."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by preparing coffee and pushing seating, but it fails to serve any food or drinks to the guests in the living room.",
+    "GF_reason": "R1 places bread on a 'countertop', but there is no CounterTop in the kitchen (though it could loosely map to the DiningTable or Shelf). R1 cannot navigate, but moving to objects within its starting room is physically feasible.",
+    "SC_reason": "The action order is mostly logical and respects state changes, although switching the coffee machine on and immediately off is slightly inefficient.",
+    "CQ_reason": "There is no collaboration between the robots. R1 and R2 work completely independently, and R3 and R4 are left idle."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the task's goals. R3 and R4 clean the bathroom and bedroom, which is irrelevant to welcoming guests. Food is sliced but never served.",
+    "GF_reason": "The plan relies heavily on underspecified actions that do not target specific objects, such as 'Push the living room furniture', 'Clean the bathroom surfaces', and 'Put the kitchen plate'.",
+    "SC_reason": "There are prerequisite violations. R1 picks up both the bread and the apple, and then attempts to slice the bread without putting anything down. 'Put the kitchen plate' is also an incomplete action.",
+    "CQ_reason": "There is no collaboration or mutual correspondence between the robots; each performs isolated and largely irrelevant tasks."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 4,
+    "SC": 4,
+    "CQ": 5,
+    "TF_reason": "The plan successfully meets the main goals by arranging the sofa and chairs for seating, and preparing coffee, bread, and wine. However, the coffee and bread are left in the kitchen instead of being offered to the guests.",
+    "GF_reason": "All objects exist in their respective rooms. The use of 'counter' in the kitchen is a minor error since it lacks a CounterTop, but it serves as a reasonable synonym for a surface like the DiningTable or Shelf. R2 correctly uses its PushFurniture capability.",
+    "SC_reason": "The sequence of actions is logical and temporal dependencies are respected. R1 acts on objects directly, and R3 correctly picks up and transports the wine bottle.",
+    "CQ_reason": "The plan demonstrates excellent Capability-Aware Assignment and Explicit Collaboration. R1 (who cannot navigate) explicitly asks R3 (who can navigate) to transport the wine bottle to the living room, while R2 works in parallel to arrange seating."
+   },
+   "baseline_central": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the main goals by preparing a salad, pouring wine, and arranging chairs for the guests.",
+    "GF_reason": "The plan includes ungrounded objects like a 'serving tray' and 'cabinet'. It also relies on underspecified, verification-only actions such as 'Ensure the living room is tidy', 'Adjust the lighting', and 'Clean up the kitchen area'.",
+    "SC_reason": "There are missing state changes. For example, R4 places wine glasses on the living room table at [t=3] without an explicit action to move to the living room from the kitchen.",
+    "CQ_reason": "While there is a division of roles and some collaboration (R1 preparing food while R3 and R4 assist), the effectiveness of the joint work is hindered by underspecified actions and ungrounded objects."
+   }
+  }
+ }
+}

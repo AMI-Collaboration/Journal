@@ -1,0 +1,63 @@
+{
+ "abstract|1|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to gather food and work items, but includes hallucinated objects like a banana and a phone in the living room, and fails to execute properly due to physical constraints.",
+    "GF_reason": "The plan includes hallucinated objects (banana in the kitchen, phone in the living room). Furthermore, at [t=3], R1 (in the kitchen) passes the bread to R2 (in the living room), which is a physically infeasible action.",
+    "SC_reason": "R2 receives the bread from R1 while they are in different rooms. Additionally, at [t=3], both R3 and R4 pick up the same laptop on the sofa, which is a state inconsistency.",
+    "CQ_reason": "The collaboration is flawed due to the physically infeasible handover between R1 and R2 across different rooms, and the conflicting actions of R3 and R4 trying to pick up the same object simultaneously."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan exceeds the 10-minute deadline (ends at t=11) and relies heavily on underspecified actions and hallucinated objects, failing to reliably achieve the goals.",
+    "GF_reason": "The plan includes hallucinated objects (granola bar, bag, notebook) and locations (hallway). It also uses underspecified actions like 'pick up a quick snack' and 'collect necessary work items'.",
+    "SC_reason": "R1 takes an apple from the fridge at [t=0] before R2 opens it. R1 takes a cup from the cabinet at [t=4] before R2 opens it. R2 places multiple items in the living room at [t=11] that were picked up at different times without clear accumulation.",
+    "CQ_reason": "R1 and R2 perform redundant and uncoordinated actions (both taking apples and cups). The other robots perform underspecified tasks, showing poor role division and collaboration."
+   },
+   "baseline_smart_llm": {
+    "TF": 5,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "The plan successfully gathers food (bread, egg, tomato) and a work item (laptop) and places them in the living room within the 10-minute deadline (ends at t=9).",
+    "GF_reason": "All objects (bread, egg, tomato, laptop) exist in their respective rooms. R2 and R6 are capable of navigating and picking up objects, making the plan fully feasible.",
+    "SC_reason": "The sequence of navigating, picking up, and placing objects is logical and consistent with the environment's state.",
+    "CQ_reason": "R2 and R6 work in parallel to efficiently achieve the goals. While other robots are idle, the division of labor between R2 and R6 is effective and sufficient for the task."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan fails to achieve the goals because it relies almost entirely on underspecified actions ('ingredients', 'essentials', 'sandwich') rather than interacting with actual objects.",
+    "GF_reason": "R1 is instructed to navigate despite lacking the 'can_navigate' capability. The plan also includes a hallucinated 'bag' and uses underspecified objects.",
+    "SC_reason": "At [t=6], R2 places the sandwich on the table in the living room without ever picking it up or receiving it from R1.",
+    "CQ_reason": "There is a complete lack of necessary handovers (e.g., R1 making the sandwich but R2 placing it). The collaboration is broken and underspecified."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to gather food and work items but fails due to missing pickup actions and the use of a hallucinated object.",
+    "GF_reason": "The plan includes a hallucinated 'work bag'. Additionally, R2 places the bread and apple in the living room without actually holding them.",
+    "SC_reason": "At [t=1], R1 and R2 place the apple and bread on the counter. At [t=3], R2 places them on the coffee table in the living room without ever picking them up from the counter.",
+    "CQ_reason": "The collaboration between R1 and R2 fails because R1 places the apple on the counter, but R2 never picks it up before attempting to place it in the living room, missing a crucial handover or pickup step."
+   }
+  }
+ }
+}

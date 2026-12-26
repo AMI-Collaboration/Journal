@@ -1,0 +1,63 @@
+{
+ "abstract|9|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan exceeds the 5-minute deadline by ending at t=7 (8 minutes). While it attempts to address the goals of dimming lights, tidying, and preparing a warm drink, many actions are underspecified (e.g., 'Tidy up any visible clutter', 'Make a cup of tea') and the execution is chaotic, leaving main goals uncompleted.",
+    "GF_reason": "The plan includes ungrounded objects and locations: R2 tries to take an egg from the fridge (it is in the SinkBasin), R3 picks up a non-existent 'basket' in the living room, and R2 uses a non-existent 'microwave'. There are also multiple underspecified actions.",
+    "SC_reason": "The action order is inconsistent. For example, R1 picks up the mug at t=0, but R2 takes the mug from the sink basin at t=2. Additionally, R6 returns to the bedroom with a warm drink at t=3 without having prepared or received one.",
+    "CQ_reason": "There is poor role allocation and duplicated effort. Both R5 and R6 are assigned to dim the bedroom lights at t=0, and R3, R5, and R6 all independently decide to go to the kitchen to prepare a warm drink, showing a lack of coordination."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan consists of only a single action and fails to address almost all of the goals in the Task Instruction, such as tidying, dimming lights, and getting the bedroom ready.",
+    "GF_reason": "The only action in the plan involves turning on a 'kettle', which does not exist in the kitchen (available objects include a CoffeeMachine, Pot, and Pan).",
+    "SC_reason": "With only a single action provided, there is no sequential order, prerequisites, or state changes to evaluate.",
+    "CQ_reason": "There is no collaboration, role allocation, or multi-agent interaction present in the plan."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan consists of nonsensical actions that do not validly achieve any of the goals in the Task Instruction.",
+    "GF_reason": "Every action is physically infeasible and ungrounded, such as 'Pick up the kitchen' and 'Put the drink', making the entire plan impossible to execute.",
+    "SC_reason": "The sequence of actions is illogical and does not represent valid state changes or respect any prerequisites.",
+    "CQ_reason": "There is no meaningful collaboration; the robots merely repeat the same nonsensical and unexecutable actions in parallel."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan exceeds the 5-minute deadline by ending at t=6 (7 minutes). It attempts to fulfill the goals, but the preparation of the warm drink relies on ungrounded objects, meaning a main goal is not validly completed.",
+    "GF_reason": "The plan relies on ungrounded objects, specifically a 'kettle' and 'tea bag' in the kitchen, which do not exist. Additionally, 'Make the tea' is an underspecified action.",
+    "SC_reason": "There are temporal inconsistencies. R4 picks up the warm drink in the kitchen at t=1, which is the exact same time step R2 is supposedly making the tea, violating prerequisites.",
+    "CQ_reason": "There is some explicit collaboration, as R5 asks R4 for help to bring the drink, and R4 delivers it. However, the effect is insufficient because the collaborative actions depend on the ungrounded preparation of the drink."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan finishes within the 5-minute deadline (ends at t=4). However, it relies heavily on underspecified actions (e.g., 'Tidy up the living room', 'Prepare a warm drink') and verification-only steps, failing to validly achieve many of the main goals.",
+    "GF_reason": "The plan includes ungrounded objects (a 'kettle' in the kitchen) and physically infeasible actions. For instance, R3 dims the living room lights at t=2 despite having moved to the bedroom at t=1, and R1 hands a mug to R2 at t=4 when R1 is in the kitchen and R2 is in the bedroom.",
+    "SC_reason": "There are major spatial and temporal inconsistencies, most notably the physically impossible handover of the mug between R1 and R2 at t=4 while they are in completely different rooms.",
+    "CQ_reason": "Collaboration is severely hindered by physically infeasible handovers. Furthermore, R6 mostly performs verification-only steps ('Ensure the bedroom is quiet', 'Check that the windows are closed'), contributing almost nothing to actual state changes."
+   }
+  }
+ }
+}

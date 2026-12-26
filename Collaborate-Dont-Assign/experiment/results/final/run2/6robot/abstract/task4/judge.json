@@ -1,0 +1,63 @@
+{
+ "abstract|4|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_smart_llm",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "ours_cda",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to address seating and snacks, but most actions are verification-only (e.g., 'Check the seating', 'Ensure everything is ready') or underspecified. The snacks prepared are raw potato and tomato, which barely fulfills the goal.",
+    "GF_reason": "The plan includes underspecified actions like 'Pick up any available snacks'. Furthermore, R2 attempts to take the potato and tomato from the fridge at [t=2] and [t=3], but R1 already took them at [t=0], making R2's actions unexecutable.",
+    "SC_reason": "There are major state inconsistencies: R2 tries to take objects from the fridge that R1 already removed. R3 and R4 'Return to the living room with snacks' at [t=3] and [t=4] but never actually picked them up.",
+    "CQ_reason": "There is a lot of duplicated work and verification-only steps. R4, R5, and R6 mostly just 'check' or 'ensure' things rather than contributing to state changes, showing poor role division."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals by preparing coffee and sliced bread, and pulling a chair and sofa for seating. However, it misses creating a warm and welcoming atmosphere and ignores half the robots.",
+    "GF_reason": "R1 acts on objects in its room, which is acceptable, but its actions are marked '(together with R2)'. This is physically ambiguous and infeasible since R2 is simultaneously assigned to operate the coffee machine.",
+    "SC_reason": "The overall action order is reasonable (e.g., go to knife, pick up knife, go to bread, slice bread; switch on coffee machine, switch off).",
+    "CQ_reason": "The collaboration format '(together with R2)' is used for R1, but R2 is executing completely different tasks at the same time, making the collaboration contradictory. R4, R5, and R6 are completely left out."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals because almost all actions are underspecified (e.g., 'Prepare the coffee', 'Gather the snacks', 'Tidy the living room') and do not target specific objects.",
+    "GF_reason": "The plan consists almost entirely of underspecified actions that do not specify which objects are being acted upon, making them unexecutable.",
+    "SC_reason": "Because the actions are underspecified, there are no clear state changes, prerequisites, or temporal dependencies that can be evaluated.",
+    "CQ_reason": "There is no meaningful collaboration; the robots are just assigned vague, independent tasks without any mutual correspondence."
+   },
+   "ours_cda": {
+    "TF": 4,
+    "GF": 3,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the main goals overall by preparing coffee, bread, apple, and wine, arranging seating, and turning on a lamp. However, some actions are underspecified.",
+    "GF_reason": "The plan includes underspecified actions like 'Arrange seating the furniture' and 'Prepare the snacks'. Additionally, R2 'Pour from the wine bottle' without a cup.",
+    "SC_reason": "There are missing state changes and prerequisites: R2 slices bread without picking up a knife, and R2 pours wine without a cup. R4 asks R3 to 'Prepare the snacks' in the living room, where there are no snacks.",
+    "CQ_reason": "Some collaboration exists (e.g., R2 brings the coffee R1 made). However, R2 acts as a central hub bottleneck, taking multiple trips to bring items to the living room while R5 and R6 are idle there."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 2,
+    "CQ": 3,
+    "TF_reason": "The plan addresses food, seating, and ambiance, but many main goals are hindered by verification-only steps and spatial inconsistencies.",
+    "GF_reason": "The plan includes underspecified actions like 'Start making a simple salad'. It also includes physically infeasible actions where robots act on rooms they are not in (e.g., R6 'Ensure the bedroom is tidy' while in the living room).",
+    "SC_reason": "There are major spatial and temporal inconsistencies: R6 moves to the living room at [t=0], tidies the bedroom at [t=1], and moves to the living room again at [t=2]. R5 moves to the living room at [t=3] and ensures the bathroom is tidy at [t=4].",
+    "CQ_reason": "There is some division of roles, but it is inefficient. R4 and R5 move to the kitchen just to place one item on the counter and then move back to the living room, while R1 does all the food preparation."
+   }
+  }
+ }
+}

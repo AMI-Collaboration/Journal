@@ -1,0 +1,206 @@
+{
+  "method": "smart_llm",
+  "task_n": "task10_abstract",
+  "raw_result": {
+    "task_n": "task10_abstract",
+    "method": "smart_llm",
+    "task_text": "I am starting to work from home in 10 minutes. Set up my workspace so I am ready to focus. Clear the desk, make sure the lighting is good, bring me something to drink, and make sure I will not be disturbed.",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task10_abstract_n2_run4.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task10_abstract_12-26-2026-02-59-56-207666",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 23.31053853034973,
+      "prompt_tokens": 16802,
+      "completion_tokens": 1743,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.5675137042999268,
+      "convert_prompt_tokens": 1204,
+      "convert_completion_tokens": 238,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "I am starting to work from home in 10 minutes. Set up my workspace so I am ready to focus. Clear the desk, make sure the lighting is good, bring me something to drink, and make sure I will not be disturbed.\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Pan (in Cabinet)', 'Apple (in Fridge)', 'Egg (in SinkBasin)', 'Knife (in SinkBasin)', 'Tomato (in SinkBasin)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "Sure, let's decompose the task and execute it efficiently.\n\n### Task Description\nSet up the workspace by clearing the desk, ensuring good lighting, bringing a drink, and making sure there are no disturbances.\n\n### General Task Decomposition\n- **SubTask 1:** Clear the Desk (Skills Required: GoToObject, PickupObject, PutObject)\n- **SubTask 2:** Ensure Good Lighting (Skills Required: GoToObject, SwitchOn)\n- **SubTask 3:** Bring a Drink (Skills Required: GoToObject, PickupObject, PutObject)\n- **SubTask 4:** Ensure No Disturbances (Skills Required: GoToObject, CloseObject)\n\n### Plan\n- SubTasks 1, 2, and 4 can be performed in parallel since they don't depend on each other.\n- SubTask 3 involves fetching a drink from the kitchen and placing it on the desk, which can be done after clearing the desk.\n\n### Code Implementation\n\n```python\nimport threading\nimport time\n\ndef clear_desk():\n    # 0: SubTask 1: Clear the Desk\n    # 1: Go to the Desk.\n    GoToObject('Desk')\n    # 2: Pick up items on the Desk.\n    PickupObject('ItemsOnDesk')\n    # 3: Put items in a Drawer or appropriate place.\n    PutObject('ItemsOnDesk', 'Drawer')\n\ndef ensure_good_lighting():\n    # 0: SubTask 2: Ensure Good Lighting\n    # 1: Go to the Lamp.\n    GoToObject('Lamp')\n    # 2: Switch on the Lamp.\n    SwitchOn('Lamp')\n\ndef bring_drink():\n    # 0: SubTask 3: Bring a Drink\n    # 1: Go to the Kitchen.\n    GoToObject('Kitchen')\n    # 2: Pick up a Drink.\n    PickupObject('Drink')\n    # 3: Go to the Desk.\n    GoToObject('Desk')\n    # 4: Put the Drink on the Desk.\n    PutObject('Drink', 'Desk')\n\ndef ensure_no_disturbances():\n    # 0: SubTask 4: Ensure No Disturbances\n    # 1: Go to the Door.\n    GoToObject('Door')\n    # 2: Close the Door.\n    CloseObject('Door')\n\n# Parallelize SubTask 1, 2, and 4\ntask1_thread = threading.Thread(target=clear_desk)\ntask2_thread = threading.Thread(target=ensure_good_lighting)\ntask4_thread = threading.Thread(target=ensure_no_disturbances)\n\n# Start executing SubTask 1, 2, and 4 in parallel\ntask1_thread.start()\ntask2_thread.start()\ntask4_thread.start()\n\n# Wait for SubTask 1, 2, and 4 to finish\ntask1_thread.join()\ntask2_thread.join()\ntask4_thread.join()\n\n# Execute SubTask 3 after SubTask 1 is complete\nbring_drink()\n\n# Task is done\n```\n\nThis setup ensures that the workspace is ready efficiently within the given time.",
+    "allocated_plan_py": "### Task Allocation\n\n#### SubTask 1: Clear the Desk\n- **Skills Required:** GoToObject, PickupObject, PutObject\n- **Robot Assigned:** Robot2 (Mobile and located in the bedroom)\n- **Execution:** Sequentially after ensuring no disturbances\n\n#### SubTask 2: Ensure Good Lighting\n- **Skills Required:** GoToObject, SwitchOn\n- **Robot Assigned:** Robot2 (Mobile and located in the bedroom)\n- **Execution:** Parallel with SubTask 4\n\n#### SubTask 3: Bring a Drink\n- **Skills Required:** GoToObject, PickupObject, PutObject\n- **Robot Assigned:** Robot1 (Stationary in the kitchen)\n- **Execution:** Sequentially after clearing the desk\n\n#### SubTask 4: Ensure No Disturbances\n- **Skills Required:** GoToObject, CloseObject\n- **Robot Assigned:** Robot2 (Mobile and located in the bedroom)\n- **Execution:** Parallel with SubTask 2\n\n### Execution Plan\n\n1. Start by executing SubTasks 2 and 4 in parallel using Robot2.\n2. Once these are complete, execute SubTask 1 using Robot2.\n3. After clearing the desk, execute SubTask 3 using Robot1.\n\n### Code Implementation\n\n```python\nimport threading\n\ndef clear_desk():\n    # Clear items from desk to drawer or appropriate place.\n    GoToObject('Desk')\n    PickupObject('ItemsOnDesk')\n    PutObject('ItemsOnDesk', 'Drawer')\n\ndef ensure_good_lighting():\n    # Switch on lamp to ensure good lighting.\n    GoToObject('Lamp')\n    SwitchOn('Lamp')\n\ndef bring_drink():\n    # Fetch a drink from kitchen to desk.\n    GoToObject('Kitchen')\n    PickupObject('Drink')\n    GoToObject('Desk')\n    PutObject('Drink', 'Desk')\n\ndef ensure_no_disturbances():\n    # Close door to prevent disturbances.\n    GoToObject('Door')\n    CloseObject('Door')\n\n# Run tasks for robot2 in parallel where possible\ntask_ensure_lighting = threading.Thread(target=ensure_good_lighting)\ntask_ensure_no_disturbances = threading.Thread(target=ensure_no_disturbances)\n\ntask_ensure_lighting.start()\ntask_ensure_no_disturbances.start()\n\ntask_ensure_lighting.join()\ntask_ensure_no_disturbances.join()\n\n# Execute remaining tasks sequentially with appropriate robots\nclear_desk()\nbring_drink()\n```\n\nThis allocation ensures efficient use of both robots based on their location and capabilities while meeting all task requirements.",
+    "code_plan_py": "To set up the workspace efficiently, we'll allocate tasks to the robots based on their capabilities and locations. Here's how we can decompose and execute the tasks:\n\n### Task Description\nSet up the workspace by clearing the desk, ensuring good lighting, bringing a drink, and making sure there are no disturbances.\n\n### General Task Decomposition\n- **SubTask 1:** Clear the Desk (Skills Required: GoToObject, PickupObject, PutObject)\n- **SubTask 2:** Ensure Good Lighting (Skills Required: GoToObject, SwitchOn)\n- **SubTask 3:** Bring a Drink (Skills Required: GoToObject, PickupObject, PutObject)\n- **SubTask 4:** Ensure No Disturbances (Skills Required: GoToObject, CloseObject)\n\n### Task Allocation\n\n#### SubTask 1: Clear the Desk\n- **Assigned to:** Robot2 (Mobile in the bedroom)\n- **Execution:** Sequentially after ensuring no disturbances\n\n#### SubTask 2: Ensure Good Lighting\n- **Assigned to:** Robot2 (Mobile in the bedroom)\n- **Execution:** Parallel with SubTask 4\n\n#### SubTask 3: Bring a Drink\n- **Assigned to:** Robot1 (Stationary in the kitchen)\n- **Execution:** After clearing the desk\n\n#### SubTask 4: Ensure No Disturbances\n- **Assigned to:** Robot2 (Mobile in the bedroom)\n- **Execution:** Parallel with SubTask 2\n\n### Code Implementation\n\n```python\nimport threading\n\ndef clear_desk():\n    # Clear items from desk to drawer or appropriate place.\n    GoToObject('Desk')\n    PickupObject('ItemsOnDesk')\n    PutObject('ItemsOnDesk', 'Drawer')\n\ndef ensure_good_lighting():\n    # Switch on lamp to ensure good lighting.\n    GoToObject('Lamp')\n    SwitchOn('Lamp')\n\ndef bring_drink():\n    # Fetch a drink from kitchen to desk.\n    GoToObject('Drink')\n    PickupObject('Drink')\n    GoToObject('Desk')\n    PutObject('Drink', 'Desk')\n\ndef ensure_no_disturbances():\n    # Close door to prevent disturbances.\n    GoToObject('Door')\n    CloseObject('Door')\n\n# Run tasks for robot2 in parallel where possible\ntask_ensure_lighting = threading.Thread(target=ensure_good_lighting)\ntask_ensure_no_disturbances = threading.Thread(target=ensure_no_disturbances)\n\ntask_ensure_lighting.start()\ntask_ensure_no_disturbances.start()\n\ntask_ensure_lighting.join()\ntask_ensure_no_disturbances.join()\n\n# Execute remaining tasks sequentially with appropriate robots\nclear_desk()\nbring_drink()\n```\n\nThis allocation and execution plan ensures efficient use of both robots based on their location and capabilities while meeting all task requirements.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R2: Go to the lamp.\n\n[t=1]\n- R2: Switch on the lamp.\n\n[t=2]\n- R2: Go to the door.\n\n[t=3]\n- R2: Close the door.\n\n[t=4]\n- R2: Go to the desk.\n\n[t=5]\n- R1: Go to the kitchen.\n- R2: Pick up the items on the desk.\n\n[t=6]\n- R1: Pick up the drink.\n- R2: Put the items on the desk in the drawer.\n\n[t=7]\n- R1: Go to the desk.\n\n[t=8]\n- R1: Put the drink on the desk.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the lamp.",
+        "source": "GoToObject('Lamp')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the lamp.",
+        "source": "SwitchOn('Lamp')"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the door.",
+        "source": "GoToObject('Door')"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the door.",
+        "source": "CloseObject('Door')"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the desk.",
+        "source": "GoToObject('Desk')"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the items on the desk.",
+        "source": "PickupObject('ItemsOnDesk')"
+      },
+      {
+        "t": 6,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the items on the desk in the drawer.",
+        "source": "PutObject('ItemsOnDesk', 'Drawer')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the kitchen.",
+        "source": "GoToObject('Drink')"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the drink.",
+        "source": "PickupObject('Drink')"
+      },
+      {
+        "t": 7,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the desk.",
+        "source": "GoToObject('Desk')"
+      },
+      {
+        "t": 8,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the drink on the desk.",
+        "source": "PutObject('Drink', 'Desk')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "ensure_good_lighting": [
+          "robot2"
+        ],
+        "ensure_no_disturbances": [
+          "robot2"
+        ],
+        "clear_desk": [
+          "robot2"
+        ],
+        "bring_drink": [
+          "robot1"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot2",
+        "2": "robot2",
+        "3": "robot2",
+        "4": "robot2",
+        "5": "robot2",
+        "6": "robot2",
+        "7": "robot2",
+        "8": "robot1",
+        "9": "robot1",
+        "10": "robot1",
+        "11": "robot1"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Lamp')",
+          "func": "ensure_good_lighting"
+        },
+        {
+          "id": 2,
+          "raw": "SwitchOn('Lamp')",
+          "func": "ensure_good_lighting"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('Door')",
+          "func": "ensure_no_disturbances"
+        },
+        {
+          "id": 4,
+          "raw": "CloseObject('Door')",
+          "func": "ensure_no_disturbances"
+        },
+        {
+          "id": 5,
+          "raw": "GoToObject('Desk')",
+          "func": "clear_desk"
+        },
+        {
+          "id": 6,
+          "raw": "PickupObject('ItemsOnDesk')",
+          "func": "clear_desk"
+        },
+        {
+          "id": 7,
+          "raw": "PutObject('ItemsOnDesk', 'Drawer')",
+          "func": "clear_desk"
+        },
+        {
+          "id": 8,
+          "raw": "GoToObject('Drink')",
+          "func": "bring_drink"
+        },
+        {
+          "id": 9,
+          "raw": "PickupObject('Drink')",
+          "func": "bring_drink"
+        },
+        {
+          "id": 10,
+          "raw": "GoToObject('Desk')",
+          "func": "bring_drink"
+        },
+        {
+          "id": 11,
+          "raw": "PutObject('Drink', 'Desk')",
+          "func": "bring_drink"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"ensure_good_lighting\": [\"robot2\"], \"ensure_no_disturbances\": [\"robot2\"], \"clear_desk\": [\"robot2\"], \"bring_drink\": [\"robot1\"]}, \"action_robots\": {\"1\": \"robot2\", \"2\": \"robot2\", \"3\": \"robot2\", \"4\": \"robot2\", \"5\": \"robot2\", \"6\": \"robot2\", \"7\": \"robot2\", \"8\": \"robot1\", \"9\": \"robot1\", \"10\": \"robot1\", \"11\": \"robot1\"}, \"sentences\": {\"1\": \"Go to the lamp.\", \"2\": \"Switch on the lamp.\", \"3\": \"Go to the door.\", \"4\": \"Close the door.\", \"5\": \"Go to the desk.\", \"6\": \"Pick up the items on the desk.\", \"7\": \"Put the items on the desk in the drawer.\", \"8\": \"Go to the kitchen.\", \"9\": \"Pick up the drink.\", \"10\": \"Go to the desk.\", \"11\": \"Put the drink on the desk.\"}}"
+      ],
+      "n_actions": 11,
+      "n_steps": 11
+    }
+  },
+  "llm_judge": null
+}

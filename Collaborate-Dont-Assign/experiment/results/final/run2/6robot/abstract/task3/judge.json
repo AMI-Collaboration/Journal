@@ -1,0 +1,63 @@
+{
+ "abstract|3|0": {
+  "labels": {
+   "PLAN_A": "baseline_smart_llm",
+   "PLAN_B": "baseline_lamma_p",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_independent",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to address the goals but fails to reflect most of them properly due to the use of hallucinated objects ('drink' in the fridge, 'light switch') and underspecified actions ('Clean the living room', 'Clean the desk').",
+    "GF_reason": "There are major errors: R2 places the drink on the desk at [t=4] without ever navigating out of the kitchen. Additionally, 'light switch' and a specific 'drink' in the fridge are hallucinated, and the cleaning actions are underspecified.",
+    "SC_reason": "The action order lacks necessary spatial prerequisites, as R2 fails to navigate to the room with the desk before placing the drink down.",
+    "CQ_reason": "There is very little collaboration. R2 works independently but fails to navigate, while R3 and R5 perform underspecified actions that do not meaningfully contribute to a shared goal."
+   },
+   "baseline_lamma_p": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan mentions the goals of the Task Instruction, but there is no concrete action at all that is valid for achieving them.",
+    "GF_reason": "Every action in the plan ('Prepare the drink', 'Ensure the lighting', 'Clean the desk', 'Clean the background') is completely underspecified and lacks target objects.",
+    "SC_reason": "Because all actions are underspecified, there is no meaningful action order, prerequisites, or state changes that can be evaluated.",
+    "CQ_reason": "The necessary collaboration does not take place at all, as the plan only assigns vague, underspecified roles without any concrete interaction."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects some goals (turning on the lamp, getting a drink), but 'Organize the desk' is underspecified, and cleaning the background is missing.",
+    "GF_reason": "There are major physical feasibility issues: at [t=0] R2 picks up the coffee maker, and at [t=1] R2 makes coffee with it while presumably holding it. 'Organize the desk' is underspecified.",
+    "SC_reason": "The sequence is inconsistent: R1 and R2 both attempt to make coffee, and R2 picks up the coffee maker before making coffee. R3 is asked to bring the coffee, but R2 also brings the mug, leading to duplicated and conflicting state changes.",
+    "CQ_reason": "Collaboration is poorly executed due to conflicting actions (R1 and R2 both making coffee) and duplicated roles (R2 and R3 both bringing the drink/mug to the bedroom)."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan fails to reflect most goals properly due to underspecified actions ('Tidy up the desk area', 'Ensure the couch area is neat') and misses the 5-minute deadline by taking 8 minutes (ending at [t=7]).",
+    "GF_reason": "There are many hallucinated objects (a 'sink' in the kitchen, 'glass', 'light switch', 'cup' in the bedroom). Most cleaning actions are underspecified or verification-only, making the plan hard to execute.",
+    "SC_reason": "The temporal dependencies are chaotic: R1 pours coffee at [t=5], but R2 already placed a glass of water at [t=4]. Multiple robots (R3, R4, R5, R6) all decide to go get drinks at various times.",
+    "CQ_reason": "The collaboration is highly inefficient and conflicting, with extreme duplication of roles as almost all robots attempt to get a drink, causing chaos rather than teamwork."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to make coffee and tidy up, but relies heavily on underspecified and verification-only actions ('Ensure the living room is well-lit', 'Ensure the bed is neatly made').",
+    "GF_reason": "There is a major physical violation: R2 moves to the living room at [t=0], but at [t=1] picks up coffee from the kitchen counter without navigating back. Most cleaning and lighting actions are underspecified.",
+    "SC_reason": "The action order ignores spatial prerequisites, as R2's location is inconsistent (teleporting from the living room to the kitchen).",
+    "CQ_reason": "Role division is inconsistent: R2 is assigned to assist with lighting in the living room but abandons this to get coffee from the kitchen. R4 is assigned to lighting but performs no concrete action."
+   }
+  }
+ }
+}
