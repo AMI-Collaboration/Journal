@@ -1,0 +1,160 @@
+{
+  "method": "lamma_p",
+  "task_n": "task9_simple",
+  "raw_result": {
+    "task_n": "task9_simple",
+    "method": "lamma_p",
+    "task_text": "Wash the dirty dishes and utensils, make the bed",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task9_simple_n3_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Wash_the_dirty_dishes_and_utensils,_make_the_bed_plans_12-25-2026-16-27-38",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 62.82300400733948,
+      "prompt_tokens": 29176,
+      "completion_tokens": 4031,
+      "llm_calls": 8,
+      "llm_calls_with_images": 5,
+      "convert_wall_time_sec": 1.1678721904754639,
+      "convert_prompt_tokens": 305,
+      "convert_completion_tokens": 106,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Wash the dirty dishes and utensils, make the bed\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Lettuce (in Fridge)', 'DishSponge (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Lettuce (in Fridge)', 'DishSponge (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot3': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 1",
+    "decomposed_plan_py": "To accomplish the task of washing the dirty dishes and utensils, and making the bed, we can decompose and parallelize the subtasks as follows:\n\n### Task Description: Wash the dirty dishes and utensils, make the bed\n\n### SubTask 1: Wash the Dirty Dishes and Utensils\n**Skills Required:** GoToObject, PickupObject, CleanObject, PutObject\n\n**Robot:** robot1 (kitchen)\n\n#### Steps:\n1. **GoToObject:** Robot goes to the sink.\n   - **Parameters:** `robot1`, `sink`\n   - **Preconditions:** `(not (inaction robot1))`\n   - **Effects:** `(at robot1 sink)`, `(not (inaction robot1))`\n\n2. **PickupObject:** Robot picks up the dirty dish.\n   - **Parameters:** `robot1`, `dish`, `sink`\n   - **Preconditions:** `(at-location dish sink)`, `(at robot1 sink)`, `(not (inaction robot1))`\n   - **Effects:** `(holding robot1 dish)`, `(not (inaction robot1))`\n\n3. **CleanObject:** Robot cleans the dish.\n   - **Parameters:** `robot1`, `dish`\n   - **Preconditions:** `(holding robot1 dish)`, `(not (inaction robot1))`\n   - **Effects:** `(cleaned robot1 dish)`, `(not (inaction robot1))`\n\n4. **PutObject:** Robot places the clean dish on the drying rack.\n   - **Parameters:** `robot1`, `dish`, `drying rack`\n   - **Preconditions:** `(holding robot1 dish)`, `(at robot1 drying rack)`, `(not (inaction robot1))`\n   - **Effects:** `(at-location dish drying rack)`, `(not (holding robot1 dish))`, `(not (inaction robot1))`\n\n5. **Repeat** for other utensils.\n\n### SubTask 2: Make the Bed\n**Skills Required:** GoToObject, AdjustObject\n\n**Robot:** robot3 (bedroom)\n\n#### Steps:\n1. **GoToObject:** Robot goes to the bed.\n   - **Parameters:** `robot3`, `bed`\n   - **Preconditions:** `(not (inaction robot3))`\n   - **Effects:** `(at robot3 bed)`, `(not (inaction robot3))`\n\n2. **AdjustObject:** Robot adjusts the blanket and pillows on the bed.\n   - **Parameters:** `robot3`, `blanket`, `pillows`\n   - **Preconditions:** `(at robot3 bed)`, `(not (inaction robot3))`\n   - **Effects:** `(adjusted robot3 blanket)`, `(adjusted robot3 pillows)`, `(not (inaction robot3))`\n\n### Parallel Execution\n- **robot1** can handle the washing of dishes and utensils in the kitchen.\n- **robot3** can make the bed in the bedroom simultaneously.\n\n### Conclusion\nBy decomposing the tasks into subtasks that can be executed in parallel, we efficiently utilize the capabilities of each robot to complete the overall task.",
+    "allocated_plan_py": "To accomplish the tasks of washing the dirty dishes and utensils, and making the bed, we can allocate the robots as follows:\n\n### Task Description: Wash the Dirty Dishes and Utensils, Make the Bed\n\n### SubTask 1: Wash the Dirty Dishes and Utensils\n**Skills Required:** GoToObject, PickupObject, CleanObject, PutObject\n\n**Robot Assigned:** robot1 (Kitchen)\n\n#### Steps:\n1. **GoToObject:** Robot goes to the sink.\n2. **PickupObject:** Robot picks up each dirty dish or utensil.\n3. **CleanObject:** Robot cleans each dish or utensil.\n4. **PutObject:** Robot places each cleaned item on the drying rack.\n\n**Reasoning:**\n- **robot1** is stationary but has all necessary skills to perform tasks within its view in the kitchen.\n\n### SubTask 2: Make the Bed\n**Skills Required:** GoToObject, AdjustObject\n\n**Robot Assigned:** robot3 (Bedroom)\n\n#### Steps:\n1. **GoToObject:** Robot goes to the bed.\n2. **AdjustObject:** Robot adjusts blankets and pillows on the bed.\n\n**Reasoning:**\n- **robot3** is mobile within rooms and located in the bedroom with all necessary skills for making a bed.\n\n### Parallel Execution\n- Both subtasks can be executed in parallel since they occur in different locations with separate robots.\n\n### Conclusion\n- By assigning robot1 to wash dishes in its fixed location within view of kitchen objects and robot3 to make a bed in its current room, we efficiently utilize their capabilities without needing additional movements or complex coordination between rooms.",
+    "combined_plan_py": "To create a plan in PDDL (Planning Domain Definition Language) format using timed durative actions, we need to adjust the initial plan to ensure all location variables are corrected to their respective objects. Then, we'll merge the subtasks into a single plan where tasks can be executed in parallel.\n\n### Corrected Subplans\n\n#### SubTask 1: Wash the Dirty Dishes and Utensils\n- **GoToObject:** `robot1` goes to the sink.\n- **PickupObject:** `robot1` picks up the dirty dish.\n- **CleanObject:** `robot1` cleans the dish.\n- **PutObject:** `robot1` places the clean dish on the drying rack.\n- Repeat for other utensils.\n\n#### SubTask 2: Make the Bed\n- **GoToObject:** `robot3` goes to the bed.\n- **AdjustObject:** `robot3` adjusts the blanket and pillows on the bed.\n\n### Merged Plan in Timed Durative Actions Format\n\n```pddl\n; PDDL Plan with Timed Durative Actions\n\n0.0: (GoToObject robot1 sink)\n0.0: (GoToObject robot3 bed)\n\n; Parallel execution starts here\n1.0: (PickupObject robot1 dish)\n2.0: (CleanObject robot1 dish)\n3.0: (PutObject robot1 dish drying_rack)\n\n; Repeat for other utensils\n4.0: (PickupObject robot1 utensil1)\n5.0: (CleanObject robot1 utensil1)\n6.0: (PutObject robot1 utensil1 drying_rack)\n\n; Continue for additional utensils as needed\n\n1.0: (AdjustObject robot3 blanket)\n2.0: (AdjustObject robot3 pillows)\n\n; End of parallel execution\n\n```\n\n### Explanation\n\n- The plan starts with both robots moving to their respective locations (`sink` and `bed`) at time `0.0`.\n- The actions for washing dishes and making the bed are executed in parallel.\n- The `GoToObject` actions are assumed to take negligible time and are executed at `0.0`.\n- The `PickupObject`, `CleanObject`, and `PutObject` actions for `robot1` are sequential and repeated for each dirty dish or utensil.\n- The `AdjustObject` actions for `robot3` are executed in sequence but can start as soon as `robot3` reaches the bed.\n- The plan assumes that each action takes a unit time (1.0) for simplicity, but this can be adjusted according to real task durations.\n\nThis PDDL plan format allows for parallel execution of tasks, maximizing efficiency by utilizing both robots simultaneously.",
+    "code_planpddl_py": "Certainly! Here's the corrected PDDL plan with the variable locations replaced by the objects themselves:\n\n```pddl\n; PDDL Plan with Timed Durative Actions\n\n0.0: (GoToObject robot1 sink)\n0.0: (GoToObject robot3 bed)\n\n; Parallel execution starts here\n1.0: (PickupObject robot1 dirty_dish)\n2.0: (CleanObject robot1 dirty_dish)\n3.0: (PutObject robot1 dirty_dish drying_rack)\n\n; Repeat for other utensils\n4.0: (PickupObject robot1 utensil1)\n5.0: (CleanObject robot1 utensil1)\n6.0: (PutObject robot1 utensil1 drying_rack)\n\n; Continue for additional utensils as needed\n\n1.0: (AdjustObject robot3 blanket)\n2.0: (AdjustObject robot3 pillows)\n\n; End of parallel execution\n\n```\n\n### Explanation\n\n- The actions are now directly associated with the specific objects rather than their locations.\n- The sequence and timing remain the same, allowing for efficient parallel execution.\n- Each action is assumed to take a unit time for simplicity.",
+    "validated_plan_py": "The problem file needs to be validated against the domain file to ensure that all preconditions and objects are correctly defined and used. Let's go through the problem file step by step:\n\n1. **Objects**: All objects (`robot1`, `sink`, `dryingRack`, `dish1`, `dish2`, `utensil1`) are declared, which is consistent with the domain's types (`robot` and `object`).\n\n2. **Initial State**:\n   - `(at robot1 sink)`: Valid, as both `robot1` and `sink` are defined.\n   - `(at-location dish1 sink)`: Valid, as `dish1` and `sink` are defined.\n   - `(at-location dish2 sink)`: Valid, as `dish2` and `sink` are defined.\n   - `(at-location utensil1 sink)`: Valid, as `utensil1` and `sink` are defined.\n   - `(inaction robot1)`: Valid, as `robot1` is defined.\n\n3. **Goal State**:\n   - `(cleaned robot1 dish1)`: Valid, as both `robot1` and `dish1` are defined.\n   - `(cleaned robot1 dish2)`: Valid, as both `robot1` and `dish2` are defined.\n   - `(cleaned robot1 utensil1)`: Valid, as both `robot1` and `utensil1` are defined.\n   - `(at-location dish1 dryingRack)`: Valid, as both `dish1` and `dryingRack` are defined.\n   - `(at-location dish2 dryingRack)`: Valid, as both `dish2` and `dryingRack` are defined.\n   - `(at-location utensil1 dryingRack)`: Valid, as both `utensil1` and `dryingRack` are defined.\n\nThe preconditions listed in the problem file match those required by the actions in the domain. The syntax for predicates (e.g., use of hyphens in types), objects declaration, initial state conditions, goal conditions, and overall structure appears correct. The parentheses seem balanced.\n\nHere is the validated problem file:\n\n```lisp\n(define (problem wash_dishes_problem)\n  (:domain robot1)\n  (:objects\n    robot1 - robot\n    sink - object\n    dryingRack - object\n    dish1 - object\n    dish2 - object\n    utensil1 - object\n  )\n  (:init\n    (at robot1 sink)\n    (at-location dish1 sink)\n    (at-location dish2 sink)\n    (at-location utensil1 sink)\n    (inaction robot1)\n  )\n  (:goal\n    (and\n      (cleaned robot1 dish1)\n      (cleaned robot1 dish2)\n      (cleaned robot1 utensil1)\n      (at-location dish1 dryingRack)\n      (at-location dish2 dryingRack)\n      (at-location utensil1 dryingRack)\n    )\n  )\n)\n```\n\nThis problem file is correctly structured according to the provided domain definition.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the sink.\n- R3: Go to the bed.\n\n[t=1]\n- R1: Pick up the dirty dish.\n- R3: Adjust the blanket.\n\n[t=2]\n- R1: Clean the dirty dish.\n- R3: Adjust the pillows.\n\n[t=3]\n- R1: Put the dirty dish on the drying rack.\n\n[t=4]\n- R1: Pick up the utensil1.\n\n[t=5]\n- R1: Clean the utensil1.\n\n[t=6]\n- R1: Put the utensil1 on the drying rack.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the sink.",
+        "source": "(GoToObject robot1 sink)"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "(GoToObject robot3 bed)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the dirty dish.",
+        "source": "(PickupObject robot1 dirty_dish)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Adjust the blanket.",
+        "source": "(AdjustObject robot3 blanket)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Clean the dirty dish.",
+        "source": "(CleanObject robot1 dirty_dish)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Adjust the pillows.",
+        "source": "(AdjustObject robot3 pillows)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the dirty dish on the drying rack.",
+        "source": "(PutObject robot1 dirty_dish drying_rack)"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the utensil1.",
+        "source": "(PickupObject robot1 utensil1)"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Clean the utensil1.",
+        "source": "(CleanObject robot1 utensil1)"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the utensil1 on the drying rack.",
+        "source": "(PutObject robot1 utensil1 drying_rack)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject robot1 sink)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject robot3 bed)"
+        },
+        {
+          "id": 3,
+          "raw": "(PickupObject robot1 dirty_dish)"
+        },
+        {
+          "id": 4,
+          "raw": "(AdjustObject robot3 blanket)"
+        },
+        {
+          "id": 5,
+          "raw": "(CleanObject robot1 dirty_dish)"
+        },
+        {
+          "id": 6,
+          "raw": "(AdjustObject robot3 pillows)"
+        },
+        {
+          "id": 7,
+          "raw": "(PutObject robot1 dirty_dish drying_rack)"
+        },
+        {
+          "id": 8,
+          "raw": "(PickupObject robot1 utensil1)"
+        },
+        {
+          "id": 9,
+          "raw": "(CleanObject robot1 utensil1)"
+        },
+        {
+          "id": 10,
+          "raw": "(PutObject robot1 utensil1 drying_rack)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the sink.\", \"2\": \"Go to the bed.\", \"3\": \"Pick up the dirty dish.\", \"4\": \"Adjust the blanket.\", \"5\": \"Clean the dirty dish.\", \"6\": \"Adjust the pillows.\", \"7\": \"Put the dirty dish on the drying rack.\", \"8\": \"Pick up the utensil1.\", \"9\": \"Clean the utensil1.\", \"10\": \"Put the utensil1 on the drying rack.\"}}"
+      ],
+      "n_actions": 10,
+      "n_steps": 10
+    }
+  },
+  "llm_judge": null
+}

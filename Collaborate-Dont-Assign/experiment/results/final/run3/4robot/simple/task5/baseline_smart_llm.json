@@ -1,0 +1,351 @@
+{
+  "method": "smart_llm",
+  "task_n": "task5_simple",
+  "raw_result": {
+    "task_n": "task5_simple",
+    "method": "smart_llm",
+    "task_text": "Heat bread, put away statue, put away ball, clean mirror",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task5_simple_n4_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task5_simple_12-25-2026-16-35-02-779574",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 31.13740348815918,
+      "prompt_tokens": 18415,
+      "completion_tokens": 1961,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 2.3243653774261475,
+      "convert_prompt_tokens": 1526,
+      "convert_completion_tokens": 408,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Heat bread, put away statue, put away ball, clean mirror\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Egg (in Fridge)', 'Lettuce (in Fridge)', 'Cup (in SinkBasin)', 'Knife (in SinkBasin)', 'Plate (in SinkBasin)'], 'robot2': [], 'robot3': [], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'living room', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'bathroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "To complete the task \"Heat bread, put away statue, put away ball, clean mirror,\" we can decompose it into the following subtasks:\n\n### GENERAL TASK DECOMPOSITION\n\n**SubTask 1:** Heat the Bread  \n(Skills Required: GoToObject, PickupObject, OpenObject, PutObject, CloseObject, SwitchOn, SwitchOff)\n\n**SubTask 2:** Put Away Statue  \n(Skills Required: GoToObject, PickupObject, PutObject)\n\n**SubTask 3:** Put Away Ball  \n(Skills Required: GoToObject, PickupObject, PutObject)\n\n**SubTask 4:** Clean Mirror  \n(Skills Required: GoToObject, CleanObject)\n\n### CODE\n\n```python\ndef heat_bread():\n    # 0: SubTask 1: Heat the Bread\n    # 1: Go to the Bread.\n    GoToObject('Bread')\n    # 2: Pick up the Bread.\n    PickupObject('Bread')\n    # 3: Go to the Microwave.\n    GoToObject('Microwave')\n    # 4: Open the Microwave.\n    OpenObject('Microwave')\n    # 5: Put the Bread in the Microwave.\n    PutObject('Bread', 'Microwave')\n    # 6: Close the Microwave.\n    CloseObject('Microwave')\n    # 7: Switch on the Microwave.\n    SwitchOn('Microwave')\n    # 8: Wait for a while to heat the bread.\n    time.sleep(5)\n    # 9: Switch off the Microwave.\n    SwitchOff('Microwave')\n    # 10: Open the Microwave.\n    OpenObject('Microwave')\n    # 11: Take the Bread out.\n    PickupObject('Bread')\n    # 12: Close the Microwave.\n    CloseObject('Microwave')\n    # 13: Put the Bread back on the Counter.\n    PutObject('Bread', 'CounterTop')\n\ndef put_away_statue():\n    # 0: SubTask 2: Put Away Statue\n    # 1: Go to the Statue.\n    GoToObject('Statue')\n    # 2: Pick up the Statue.\n    PickupObject('Statue')\n    # 3: Go to the Shelf.\n    GoToObject('Shelf')\n    # 4: Put the Statue on the Shelf.\n    PutObject('Statue', 'Shelf')\n\ndef put_away_ball():\n    # 0: SubTask 3: Put Away Ball\n    # 1: Go to the Ball.\n    GoToObject('Ball')\n    # 2: Pick up the Ball.\n    PickupObject('Ball')\n    # 3: Go to the Storage.\n    GoToObject('Storage')\n    # 4: Put the Ball in the Storage.\n    PutObject('Ball', 'Storage')\n\ndef clean_mirror():\n    # 0: SubTask 4: Clean Mirror\n    # 1: Go to the Mirror.\n    GoToObject('Mirror')\n    # 2: Clean the Mirror.\n    CleanObject('Mirror')\n\n# Execute tasks\ntask1_thread = threading.Thread(target=heat_bread)\ntask2_thread = threading.Thread(target=put_away_statue)\ntask3_thread = threading.Thread(target=put_away_ball)\ntask4_thread = threading.Thread(target=clean_mirror)\n\n# Start executing tasks in parallel\ntask1_thread.start()\ntask2_thread.start()\ntask3_thread.start()\ntask4_thread.start()\n\n# Wait for all tasks to finish\ntask1_thread.join()\ntask2_thread.join()\ntask3_thread.join()\ntask4_thread.join()\n\n# Task \"Heat bread, put away statue, put away ball, clean mirror\" is done\n```\n\nThis code will execute the tasks in parallel where possible, ensuring efficient completion.",
+    "allocated_plan_py": "To allocate tasks among the robots efficiently, we need to consider their skills, locations, and the visibility of objects. Here's how we can assign the tasks:\n\n### Task Allocation\n\n1. **SubTask 1: Heat the Bread**\n   - **Skills Required:** GoToObject, PickupObject, OpenObject, PutObject, CloseObject, SwitchOn, SwitchOff\n   - **Location:** Kitchen\n   - **Assigned Robot:** Robot 1 (located in the kitchen and has all required skills)\n\n2. **SubTask 2: Put Away Statue**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Location:** Living Room (statues are visible here)\n   - **Assigned Robot:** Robot 2 (located in the living room and has all required skills)\n\n3. **SubTask 3: Put Away Ball**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Location:** Bedroom (ball is visible here)\n   - **Assigned Robot:** Robot 3 (located in the bedroom and has all required skills)\n\n4. **SubTask 4: Clean Mirror**\n   - **Skills Required:** GoToObject, CleanObject\n   - **Location:** Bathroom (mirror is visible here)\n   - **Assigned Robot:** Robot 4 (located in the bathroom and has all required skills)\n\n### Execution Plan\n\n- Execute tasks in parallel since they are independent:\n  ```python\n  import threading\n\n  def execute_tasks():\n      task1_thread = threading.Thread(target=heat_bread)\n      task2_thread = threading.Thread(target=put_away_statue)\n      task3_thread = threading.Thread(target=put_away_ball)\n      task4_thread = threading.Thread(target=clean_mirror)\n\n      # Start executing tasks in parallel\n      task1_thread.start()\n      task2_thread.start()\n      task3_thread.start()\n      task4_thread.start()\n\n      # Wait for all tasks to finish\n      task1_thread.join()\n      task2_thread.join()\n      task3_thread.join()\n      task4_thread.join()\n\n  execute_tasks()\n  ```\n\nEach robot performs a subtask within its room or area where it can access necessary objects directly. This allocation ensures efficiency by minimizing unnecessary movement between rooms.",
+    "code_plan_py": "To complete the task \"Heat bread, put away statue, put away ball, clean mirror,\" we can decompose it into subtasks and allocate them to the appropriate robots based on their location and skills.\n\n### Task Allocation\n\n1. **SubTask 1: Heat the Bread**\n   - **Skills Required:** GoToObject, PickupObject, OpenObject, PutObject, CloseObject, SwitchOn, SwitchOff\n   - **Location:** Kitchen\n   - **Assigned Robot:** Robot 1\n\n2. **SubTask 2: Put Away Statue**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Location:** Living Room\n   - **Assigned Robot:** Robot 2\n\n3. **SubTask 3: Put Away Ball**\n   - **Skills Required:** GoToObject, PickupObject, PutObject\n   - **Location:** Bedroom\n   - **Assigned Robot:** Robot 3\n\n4. **SubTask 4: Clean Mirror**\n   - **Skills Required:** GoToObject, CleanObject\n   - **Location:** Bathroom\n   - **Assigned Robot:** Robot 4\n\n### Code Implementation\n\n```python\nimport threading\nimport time\n\ndef heat_bread():\n    # SubTask 1: Heat the Bread in the kitchen using robot1.\n    GoToObject('robot1', 'Bread')\n    PickupObject('robot1', 'Bread')\n    GoToObject('robot1', 'Microwave')\n    OpenObject('robot1', 'Microwave')\n    PutObject('robot1', 'Bread', 'Microwave')\n    CloseObject('robot1', 'Microwave')\n    SwitchOn('robot1', 'Microwave')\n    time.sleep(5)  # Simulate heating time\n    SwitchOff('robot1', 'Microwave')\n    OpenObject('robot1', 'Microwave')\n    PickupObject('robot1', 'Bread')\n    CloseObject('robot1', 'Microwave')\n    PutObject('robot1', 'Bread', 'CounterTop')\n\ndef put_away_statue():\n    # SubTask 2: Put Away Statue in the living room using robot2.\n    GoToObject('robot2', 'Statue')\n    PickupObject('robot2', 'Statue')\n    GoToObject('robot2', 'Shelf')\n    PutObject('robot2', 'Statue', 'Shelf')\n\ndef put_away_ball():\n    # SubTask 3: Put Away Ball in the bedroom using robot3.\n    GoToObject('robot3', 'Ball')\n    PickupObject('robot3', 'Ball')\n    GoToObject('robot3', 'Storage')\n    PutObject('robot3', 'Ball', 'Storage')\n\ndef clean_mirror():\n    # SubTask 4: Clean Mirror in the bathroom using robot4.\n    GoToObject('robot4', 'Mirror')\n    CleanObject('robot4', 'Mirror')\n\n# Execute tasks in parallel\ntask_threads = [\n    threading.Thread(target=heat_bread),\n    threading.Thread(target=put_away_statue),\n    threading.Thread(target=put_away_ball),\n    threading.Thread(target=clean_mirror)\n]\n\nfor thread in task_threads:\n    thread.start()\n\nfor thread in task_threads:\n    thread.join()\n\n# Task \"Heat bread, put away statue, put away ball, clean mirror\" is done\n```\n\nThis code assigns each subtask to a specific robot based on its location and capabilities and executes them concurrently for efficiency.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Give the bread to R1.\n- R2: Give the statue to R2.\n- R3: Give the ball to R3.\n- R4: Give the mirror to R4.\n\n[t=1]\n- R1: Give the bread to R1.\n- R2: Give the statue to R2.\n- R3: Give the ball to R3.\n- R4: Give the mirror to R4.\n\n[t=2]\n- R1: Give the microwave to R1.\n- R2: Give the shelf to R2.\n- R3: Give the storage to R3.\n\n[t=3]\n- R1: Give the microwave to R1.\n- R2: Give the statue to R2.\n- R3: Give the ball to R3.\n\n[t=4]\n- R1: Give the bread to R1.\n\n[t=5]\n- R1: Give the microwave to R1.\n\n[t=6]\n- R1: Give the microwave to R1.\n\n[t=7]\n- R1: Give the microwave to R1.\n\n[t=8]\n- R1: Give the microwave to R1.\n\n[t=9]\n- R1: Give the bread to R1.\n\n[t=10]\n- R1: Give the microwave to R1.\n\n[t=11]\n- R1: Give the bread to R1.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the bread to R1.",
+        "source": "GoToObject('robot1', 'Bread')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the bread to R1.",
+        "source": "PickupObject('robot1', 'Bread')"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the microwave to R1.",
+        "source": "GoToObject('robot1', 'Microwave')"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the microwave to R1.",
+        "source": "OpenObject('robot1', 'Microwave')"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the bread to R1.",
+        "source": "PutObject('robot1', 'Bread', 'Microwave')"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the microwave to R1.",
+        "source": "CloseObject('robot1', 'Microwave')"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the microwave to R1.",
+        "source": "SwitchOn('robot1', 'Microwave')"
+      },
+      {
+        "t": 7,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the microwave to R1.",
+        "source": "SwitchOff('robot1', 'Microwave')"
+      },
+      {
+        "t": 8,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the microwave to R1.",
+        "source": "OpenObject('robot1', 'Microwave')"
+      },
+      {
+        "t": 9,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the bread to R1.",
+        "source": "PickupObject('robot1', 'Bread')"
+      },
+      {
+        "t": 10,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the microwave to R1.",
+        "source": "CloseObject('robot1', 'Microwave')"
+      },
+      {
+        "t": 11,
+        "robot": "R1",
+        "tag": null,
+        "text": "Give the bread to R1.",
+        "source": "PutObject('robot1', 'Bread', 'CounterTop')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Give the statue to R2.",
+        "source": "GoToObject('robot2', 'Statue')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Give the statue to R2.",
+        "source": "PickupObject('robot2', 'Statue')"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Give the shelf to R2.",
+        "source": "GoToObject('robot2', 'Shelf')"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Give the statue to R2.",
+        "source": "PutObject('robot2', 'Statue', 'Shelf')"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the ball to R3.",
+        "source": "GoToObject('robot3', 'Ball')"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the ball to R3.",
+        "source": "PickupObject('robot3', 'Ball')"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the storage to R3.",
+        "source": "GoToObject('robot3', 'Storage')"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Give the ball to R3.",
+        "source": "PutObject('robot3', 'Ball', 'Storage')"
+      },
+      {
+        "t": 0,
+        "robot": "R4",
+        "tag": null,
+        "text": "Give the mirror to R4.",
+        "source": "GoToObject('robot4', 'Mirror')"
+      },
+      {
+        "t": 1,
+        "robot": "R4",
+        "tag": null,
+        "text": "Give the mirror to R4.",
+        "source": "CleanObject('robot4', 'Mirror')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [
+        "the code never starts its functions; all functions are taken as starting together"
+      ],
+      "function_robots": {
+        "heat_bread": [
+          "robot1"
+        ],
+        "put_away_statue": [
+          "robot2"
+        ],
+        "put_away_ball": [
+          "robot3"
+        ],
+        "clean_mirror": [
+          "robot4"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot1",
+        "4": "robot1",
+        "5": "robot1",
+        "6": "robot1",
+        "7": "robot1",
+        "8": "robot1",
+        "9": "robot1",
+        "10": "robot1",
+        "11": "robot1",
+        "12": "robot1",
+        "13": "robot2",
+        "14": "robot2",
+        "15": "robot2",
+        "16": "robot2",
+        "17": "robot3",
+        "18": "robot3",
+        "19": "robot3",
+        "20": "robot3",
+        "21": "robot4",
+        "22": "robot4"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('robot1', 'Bread')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 2,
+          "raw": "PickupObject('robot1', 'Bread')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('robot1', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 4,
+          "raw": "OpenObject('robot1', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 5,
+          "raw": "PutObject('robot1', 'Bread', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 6,
+          "raw": "CloseObject('robot1', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 7,
+          "raw": "SwitchOn('robot1', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 8,
+          "raw": "SwitchOff('robot1', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 9,
+          "raw": "OpenObject('robot1', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 10,
+          "raw": "PickupObject('robot1', 'Bread')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 11,
+          "raw": "CloseObject('robot1', 'Microwave')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 12,
+          "raw": "PutObject('robot1', 'Bread', 'CounterTop')",
+          "func": "heat_bread"
+        },
+        {
+          "id": 13,
+          "raw": "GoToObject('robot2', 'Statue')",
+          "func": "put_away_statue"
+        },
+        {
+          "id": 14,
+          "raw": "PickupObject('robot2', 'Statue')",
+          "func": "put_away_statue"
+        },
+        {
+          "id": 15,
+          "raw": "GoToObject('robot2', 'Shelf')",
+          "func": "put_away_statue"
+        },
+        {
+          "id": 16,
+          "raw": "PutObject('robot2', 'Statue', 'Shelf')",
+          "func": "put_away_statue"
+        },
+        {
+          "id": 17,
+          "raw": "GoToObject('robot3', 'Ball')",
+          "func": "put_away_ball"
+        },
+        {
+          "id": 18,
+          "raw": "PickupObject('robot3', 'Ball')",
+          "func": "put_away_ball"
+        },
+        {
+          "id": 19,
+          "raw": "GoToObject('robot3', 'Storage')",
+          "func": "put_away_ball"
+        },
+        {
+          "id": 20,
+          "raw": "PutObject('robot3', 'Ball', 'Storage')",
+          "func": "put_away_ball"
+        },
+        {
+          "id": 21,
+          "raw": "GoToObject('robot4', 'Mirror')",
+          "func": "clean_mirror"
+        },
+        {
+          "id": 22,
+          "raw": "CleanObject('robot4', 'Mirror')",
+          "func": "clean_mirror"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"heat_bread\": [\"robot1\"], \"put_away_statue\": [\"robot2\"], \"put_away_ball\": [\"robot3\"], \"clean_mirror\": [\"robot4\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot1\", \"4\": \"robot1\", \"5\": \"robot1\", \"6\": \"robot1\", \"7\": \"robot1\", \"8\": \"robot1\", \"9\": \"robot1\", \"10\": \"robot1\", \"11\": \"robot1\", \"12\": \"robot1\", \"13\": \"robot2\", \"14\": \"robot2\", \"15\": \"robot2\", \"16\": \"robot2\", \"17\": \"robot3\", \"18\": \"robot3\", \"19\": \"robot3\", \"20\": \"robot3\", \"21\": \"robot4\", \"22\": \"robot4\"}, \"sentences\": {\"1\": \"Go to the bread.\", \"2\": \"Pick up the bread.\", \"3\": \"Go to the microwave.\", \"4\": \"Open the microwave.\", \"5\": \"Put the bread in the microwave.\", \"6\": \"Close the microwave.\", \"7\": \"Switch on the microwave.\", \"8\": \"Switch off the microwave.\", \"9\": \"Open the microwave.\", \"10\": \"Pick up the bread.\", \"11\": \"Close the microwave.\", \"12\": \"Put the bread on the countertop.\", \"13\": \"Go to the statue.\", \"14\": \"Pick up the statue.\", \"15\": \"Go to the shelf.\", \"16\": \"Put the statue on the shelf.\", \"17\": \"Go to the ball.\", \"18\": \"Pick up the ball.\", \"19\": \"Go to the storage.\", \"20\": \"Put the ball in the storage.\", \"21\": \"Go to the mirror.\", \"22\": \"Clean the mirror.\"}}"
+      ],
+      "n_actions": 22,
+      "n_steps": 22
+    }
+  },
+  "llm_judge": null
+}

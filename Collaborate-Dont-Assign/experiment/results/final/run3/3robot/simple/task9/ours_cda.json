@@ -1,0 +1,1122 @@
+{
+  "method": "cda",
+  "task_n": "task9_simple",
+  "raw_result": {
+    "task_n": "task9_simple",
+    "mode": "multi_room",
+    "model": "gpt-4o",
+    "task_text": "Wash the dirty dishes and utensils, make the bed",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Pick up the dish sponge in the sink basin.\n- R2 [LOCAL] Pick up the mug in the sink basin.\n\n[t=1]\n- R1 [LOCAL] Wash the utensil in the sink basin.\n- R2 [LOCAL] Wash the mug in the sink basin.\n\n[t=2]\n- R1 [ASK_HELP] Ask R3 to make the bed.\n- R2 [LOCAL] Put down the mug on the counter.\n- R3 [HELP] Make the bed for R1 in the bedroom.\n\n[t=3]\n- R2 [LOCAL] Pick up the spoon on the counter.\n\n[t=4]\n- R2 [LOCAL] Wash the spoon in the sink basin.\n\n[t=5]\n- R2 [LOCAL] Put down the spoon on the counter.",
+    "joint_plan_full": "### Joint Plan\n\n[t=0]\n- R1 [LOCAL] Pick up the dish sponge in the sink basin.\n- R2 [LOCAL] Pick up the mug in the sink basin.\n\n[t=1]\n- R1 [LOCAL] Wash the utensil in the sink basin.\n- R2 [LOCAL] Wash the mug in the sink basin.\n\n[t=2]\n- R1 [ASK_HELP] Ask R3 to make the bed.\n- R2 [LOCAL] Put down the mug on the counter.\n- R3 [HELP] Make the bed for R1 in the bedroom.\n\n[t=3]\n- R2 [LOCAL] Pick up the spoon on the counter.\n\n[t=4]\n- R2 [LOCAL] Wash the spoon in the sink basin.\n\n[t=5]\n- R2 [LOCAL] Put down the spoon on the counter.\n\n### Provenance\n\n#### Collaborations\n- R1-4 ASK_HELP make bed from R1 (target R3): candidates R3-2 by R3 (targeted); selected R3-2 [graph_llm] R3 can move between rooms and make the bed, and this choice results in a makespan of 7, which is within the deadline.\n\n#### Proposals (without a request)\n(none)\n\n#### Order checks\n(none)\n\n#### Hand-over orders added by code\n(none)\n\n#### Batches (same action on several objects in one time step)\n- B1 R2 R2-1, R2-2: steps dropped R2 can pick up the dish sponge and mug together, reducing the makespan to 6.\n\n#### Candidates not selected\n(none)\n\n#### Dropped\n- R2-1 (R2) LOCAL pick_up dish sponge: dropped (one is enough) - The task requires washing dishes and utensils, and R1's sponge is already in the kitchen where the task is focused.\n- R1-2 (R1) LOCAL wash mug: dropped (one is enough) - The task requires washing dishes and utensils in the kitchen, and R2's mug ends on the kitchen counter, which aligns with the main room.\n- R3-1 (R3) LOCAL make bed: dropped (duplicate) (covered by R3-2) - R3-2 is an answer to R1's request and duplicates R3-1's work.\n\n#### Unresolved\n- rejected drop {'step': 'R1-1', 'kind': 'unneeded', 'duplicate_of': None}: R1-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead\n- rejected drop {'step': 'R2-1', 'kind': 'unneeded', 'duplicate_of': None}: not an existing step\n- rejected order {'before': 'R1-3', 'after': 'R1-4'}: order is for steps of different robots\n- R1 still holds dish_sponge at the end (picked up in R1-1)\n\n#### Uncovered goals\n(none)",
+    "offers": {
+      "R1": {
+        "robot": "R1",
+        "room": "kitchen",
+        "mobile": false,
+        "capability": "Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.",
+        "can_do": [
+          "pick up dish sponge",
+          "wash mug",
+          "wash utensils"
+        ],
+        "need_from_others": [
+          "make bed"
+        ],
+        "has_items": [
+          "dish sponge",
+          "mug",
+          "utensil"
+        ],
+        "reasoning": "I can wash the dishes and utensils using the dish sponge and sink, but making the bed requires assistance from another robot as it is in a different room.",
+        "item_places": {
+          "dish sponge": "sink basin",
+          "mug": "sink basin",
+          "utensil": "sink basin"
+        },
+        "out_of_reach": []
+      },
+      "R2": {
+        "robot": "R2",
+        "room": "kitchen",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "pick up dish sponge",
+          "pick up mug",
+          "wash mug",
+          "wash spoon"
+        ],
+        "need_from_others": [
+          "make the bed"
+        ],
+        "has_items": [
+          "dish sponge",
+          "mug",
+          "spoon"
+        ],
+        "reasoning": "I can wash the dishes and utensils in the kitchen, but I cannot help with making the bed as it is in another room.",
+        "item_places": {
+          "dish sponge": "sink basin",
+          "mug": "sink basin",
+          "spoon": "counter"
+        },
+        "out_of_reach": []
+      },
+      "R3": {
+        "robot": "R3",
+        "room": "bedroom",
+        "mobile": true,
+        "capability": "Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.",
+        "can_do": [
+          "make bed"
+        ],
+        "need_from_others": [],
+        "has_items": [
+          "bed"
+        ],
+        "reasoning": "My room contains a bed that I can make, which directly contributes to the task.",
+        "item_places": {
+          "bed": "bedroom"
+        },
+        "out_of_reach": []
+      }
+    },
+    "local_plans": {
+      "R1": {
+        "robot": "R1",
+        "goals": [
+          "wash the dirty dishes and utensils"
+        ],
+        "steps": [
+          {
+            "id": "R1-1",
+            "robot": "R1",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "dish sponge",
+            "room": "kitchen",
+            "place": "sink_basin",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "dish sponge"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R1-2",
+            "robot": "R1",
+            "type": "LOCAL",
+            "verb": "wash",
+            "object": "mug",
+            "room": "kitchen",
+            "place": "sink_basin",
+            "target": null,
+            "after": [
+              "R1-1"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "mug"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R1-3",
+            "robot": "R1",
+            "type": "LOCAL",
+            "verb": "wash",
+            "object": "utensil",
+            "room": "kitchen",
+            "place": "sink_basin",
+            "target": null,
+            "after": [
+              "R1-1"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "utensil"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R1-4",
+            "robot": "R1",
+            "type": "ASK_HELP",
+            "verb": "make",
+            "object": "bed",
+            "room": "bedroom",
+            "place": "bed",
+            "target": "R3",
+            "after": [],
+            "enables": null,
+            "serves": null,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "work in another room (bedroom) by a fixed robot: its objects must be carried there (\"bring\"), but the verb is \"make\"",
+              "serves=1 is not a goal index; ignored"
+            ],
+            "objects": [
+              "bed"
+            ],
+            "from_room": "bedroom"
+          }
+        ],
+        "answers": []
+      },
+      "R2": {
+        "robot": "R2",
+        "goals": [
+          "wash the dirty dishes and utensils"
+        ],
+        "steps": [
+          {
+            "id": "R2-1",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "dish sponge",
+            "room": "kitchen",
+            "place": "sink_basin",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "enables on a LOCAL step; ignored"
+            ],
+            "objects": [
+              "dish sponge"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R2-2",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "mug",
+            "room": "kitchen",
+            "place": "sink_basin",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "enables on a LOCAL step; ignored"
+            ],
+            "objects": [
+              "mug"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R2-3",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "wash",
+            "object": "mug",
+            "room": "kitchen",
+            "place": "sink_basin",
+            "target": null,
+            "after": [
+              "R2-1",
+              "R2-2"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "enables on a LOCAL step; ignored"
+            ],
+            "objects": [
+              "mug"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R2-4",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "put_down",
+            "object": "mug",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [
+              "R2-3"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "mug"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R2-5",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "pick_up",
+            "object": "spoon",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [
+              "R2-3"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "enables on a LOCAL step; ignored"
+            ],
+            "objects": [
+              "spoon"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R2-6",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "wash",
+            "object": "spoon",
+            "room": "kitchen",
+            "place": "sink_basin",
+            "target": null,
+            "after": [
+              "R2-5"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [
+              "enables on a LOCAL step; ignored"
+            ],
+            "objects": [
+              "spoon"
+            ],
+            "from_room": "kitchen"
+          },
+          {
+            "id": "R2-7",
+            "robot": "R2",
+            "type": "LOCAL",
+            "verb": "put_down",
+            "object": "spoon",
+            "room": "kitchen",
+            "place": "counter",
+            "target": null,
+            "after": [
+              "R2-6"
+            ],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "spoon"
+            ],
+            "from_room": "kitchen"
+          }
+        ],
+        "answers": []
+      },
+      "R3": {
+        "robot": "R3",
+        "goals": [
+          "make the bed"
+        ],
+        "steps": [
+          {
+            "id": "R3-1",
+            "robot": "R3",
+            "type": "LOCAL",
+            "verb": "make",
+            "object": "bed",
+            "room": "bedroom",
+            "place": "bedroom",
+            "target": null,
+            "after": [],
+            "enables": null,
+            "serves": 0,
+            "origin": "plan",
+            "answers": null,
+            "reason": "",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "bed"
+            ],
+            "from_room": "bedroom"
+          }
+        ],
+        "answers": [
+          {
+            "id": "R3-2",
+            "robot": "R3",
+            "type": "HELP",
+            "verb": "make",
+            "object": "bed",
+            "room": "bedroom",
+            "place": "bed",
+            "target": "R1",
+            "after": [
+              "R3-1"
+            ],
+            "enables": null,
+            "serves": null,
+            "origin": "stage3",
+            "answers": "R1-4",
+            "reason": "I can move between rooms and make the bed.",
+            "proposal": false,
+            "for_goal": null,
+            "flags": [],
+            "objects": [
+              "bed"
+            ],
+            "from_room": null
+          }
+        ]
+      }
+    },
+    "proposal": {
+      "decisions": [
+        {
+          "request": "R1-4",
+          "robot": "R3",
+          "source": "targeted",
+          "decision": "YES",
+          "reason": "I can move between rooms and make the bed.",
+          "status": "accepted",
+          "answer": "R3-2"
+        }
+      ],
+      "candidates": [
+        {
+          "request": "R1-4",
+          "answer": "R3-2",
+          "provider": "R3",
+          "targeted": true,
+          "reason": "I can move between rooms and make the bed."
+        }
+      ]
+    },
+    "graph": {
+      "summary": "MAIN ROOM: kitchen (the user is in this room: \"me\", \"the room\" and places the TASK does not put in a room mean the kitchen)\n\nDEADLINE: 20 minutes = time steps t=0..19\n\nROBOTS\nR1 | kitchen | FIXED | Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.\nR2 | kitchen | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\nR3 | bedroom | MOBILE | Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.\n\nSTEPS (in each robot's order; * = answer added in Stage 3; @a->b = the step starts in room a and ends in room b)\nR1 goals: [0] wash the dirty dishes and utensils\n  R1-1 LOCAL pick_up dish sponge @kitchen/sink_basin (goal 0)\n  R1-2 LOCAL wash mug @kitchen/sink_basin (after R1-1; goal 0)\n  R1-3 LOCAL wash utensil @kitchen/sink_basin (after R1-1; goal 0)\n  R1-4 ASK_HELP make bed @bedroom/bed (target R3)\n    ! work in another room (bedroom) by a fixed robot: its objects must be carried there (\"bring\"), but the verb is \"make\"\n    ! serves=1 is not a goal index; ignored\nR2 goals: [0] wash the dirty dishes and utensils\n  R2-1 LOCAL pick_up dish sponge @kitchen/sink_basin (goal 0)\n    ! enables on a LOCAL step; ignored\n  R2-2 LOCAL pick_up mug @kitchen/sink_basin (goal 0)\n    ! enables on a LOCAL step; ignored\n  R2-3 LOCAL wash mug @kitchen/sink_basin (after R2-1, R2-2; goal 0)\n    ! enables on a LOCAL step; ignored\n  R2-4 LOCAL put_down mug @kitchen/counter (after R2-3; goal 0)\n  R2-5 LOCAL pick_up spoon @kitchen/counter (after R2-3; goal 0)\n    ! enables on a LOCAL step; ignored\n  R2-6 LOCAL wash spoon @kitchen/sink_basin (after R2-5; goal 0)\n    ! enables on a LOCAL step; ignored\n  R2-7 LOCAL put_down spoon @kitchen/counter (after R2-6; goal 0)\nR3 goals: [0] make the bed\n  R3-1 LOCAL make bed @bedroom/bedroom (goal 0)\n  R3-2* HELP make bed -> R1 @bedroom/bed (answers R1-4; after R3-1)\n\nREQUESTS\nR1-4 ASK_HELP make bed @bedroom/bed | from R1 | target R3 | if unmet, also lost: - | makespan if left unmet: 7\n  - R3-2 by R3 | targeted | cycle: no | makespan if chosen: 7 | R3 load: 2 steps | \"I can move between rooms and make the bed.\"\n\nDEFAULT CHOICES (requests spread over the robots that offered help): R1-4 -> R3-2 (R3) | makespan 7 (in time)\n\nPROPOSALS (+ = proposed without a request; adopt or not)\n(none)\n\nBATCH CANDIDATES (answer every one: true = this robot does these steps together in one time step, false = keep them separate)\nB1: R2-1, R2-2 (R2 pick_up dish sponge / mug @kitchen/sink_basin) | cycle: no | makespan if batched: 6\n\nMATCH CANDIDATES (requests nobody answered; these steps may already do the same work, even when the object names differ, e.g. \"snacks\" and the bread being carried; use match when they do)\n(none)\n\nHANDS OVER THE LIMIT (a robot holds more than two objects at once in the default plan)\n(none)\n\nOBJECTS STILL HELD AT THE END (a robot picks them up and never puts them down, carries them or gives them away; drop the pick-up step if it is not needed)\n- R1 still holds dish sponge (picked up in R1-1)\n- R2 still holds dish sponge (picked up in R2-1)\n\nSEVERAL ROBOTS ASKING FOR HELP IN THE SAME ROOM (check that the collaborations do not overlap; drop what is not needed)\n(none)\n\nSAME KIND OF OBJECT IN DIFFERENT PLACES (different physical objects, each robot handles its own. Read the TASK and answer every one: need = \"all\" when the task needs every one of them, \"one\" when one is enough; then keep = the robot whose object stays)\nK1: dish sponge | R1: kitchen/sink_basin -> kitchen/sink_basin (R1-1) | R2: kitchen/sink_basin -> kitchen/sink_basin (R2-1)\nK2: mug | R1: kitchen/sink_basin -> kitchen/sink_basin (R1-2) | R2: kitchen/sink_basin -> kitchen/counter (R2-2, R2-3, R2-4)\n\nPOSSIBLE DUPLICATES\nD1: R1-4 (make bed) | R3-1 (make bed)\nD2: R3-1 (make bed) | R3-2 (make bed, answer to R1-4) - same robot, same work\n\nORDER CHECKS (answer every one: \"first\" = the delivery must finish before the step, \"independent\" = no order needed)\n(none)\n\nCONFLICTS\n- cycle: none\n\nDEFAULT SCHEDULE (default choices, no merges)\nmakespan 7 | R1 ends t=3 | R2 ends t=6 | R3 ends t=3",
+      "llm_output": {
+        "select": [
+          {
+            "request": "R1-4",
+            "candidate": "R3-2",
+            "reason": "R3 can move between rooms and make the bed, and this choice results in a makespan of 7, which is within the deadline."
+          }
+        ],
+        "adopt": [],
+        "merge": [],
+        "drop": [
+          {
+            "step": "R3-1",
+            "kind": "duplicate",
+            "duplicate_of": "R3-2",
+            "reason": "R3-2 is an answer to R1's request and duplicates R3-1's work."
+          },
+          {
+            "step": "R1-1",
+            "kind": "unneeded",
+            "duplicate_of": null,
+            "reason": "R1 still holds the dish sponge at the end, and it is not needed for any other step."
+          },
+          {
+            "step": "R2-1",
+            "kind": "unneeded",
+            "duplicate_of": null,
+            "reason": "R2 still holds the dish sponge at the end, and it is not needed for any other step."
+          }
+        ],
+        "order": [],
+        "order_check": [],
+        "copies": [
+          {
+            "check": "K1",
+            "need": "one",
+            "keep": "R1",
+            "reason": "The task requires washing dishes and utensils, and R1's sponge is already in the kitchen where the task is focused."
+          },
+          {
+            "check": "K2",
+            "need": "one",
+            "keep": "R2",
+            "reason": "The task requires washing dishes and utensils in the kitchen, and R2's mug ends on the kitchen counter, which aligns with the main room."
+          }
+        ],
+        "batch": [
+          {
+            "batch": "B1",
+            "together": true,
+            "reason": "R2 can pick up the dish sponge and mug together, reducing the makespan to 6."
+          }
+        ],
+        "match": []
+      },
+      "applied_ops": [
+        {
+          "op": "select",
+          "request": "R1-4",
+          "candidate": "R3-2",
+          "by": "graph_llm",
+          "reason": "R3 can move between rooms and make the bed, and this choice results in a makespan of 7, which is within the deadline."
+        },
+        {
+          "op": "copies",
+          "check": "K1",
+          "need": "one",
+          "keep": "R1",
+          "removed": [
+            "R2-1"
+          ],
+          "reason": "The task requires washing dishes and utensils, and R1's sponge is already in the kitchen where the task is focused."
+        },
+        {
+          "op": "copies",
+          "check": "K2",
+          "need": "one",
+          "keep": "R2",
+          "removed": [
+            "R1-2"
+          ],
+          "reason": "The task requires washing dishes and utensils in the kitchen, and R2's mug ends on the kitchen counter, which aligns with the main room."
+        },
+        {
+          "op": "drop",
+          "step": "R3-1",
+          "kind": "duplicate",
+          "duplicate_of": "R3-2",
+          "reason": "R3-2 is an answer to R1's request and duplicates R3-1's work."
+        }
+      ],
+      "rejected_ops": [
+        {
+          "op": "drop",
+          "input": {
+            "step": "R1-1",
+            "kind": "unneeded",
+            "duplicate_of": null
+          },
+          "why": "R1-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+        },
+        {
+          "op": "drop",
+          "input": {
+            "step": "R2-1",
+            "kind": "unneeded",
+            "duplicate_of": null
+          },
+          "why": "not an existing step"
+        },
+        {
+          "op": "order",
+          "input": {
+            "before": "R1-3",
+            "after": "R1-4"
+          },
+          "why": "order is for steps of different robots"
+        }
+      ],
+      "orders": [],
+      "selection": {
+        "R1-4": "R3-2"
+      },
+      "final": {
+        "makespan": 6,
+        "times": {
+          "R1-1": 0,
+          "R1-3": 1,
+          "R1-4": 2,
+          "R2-2": 0,
+          "R2-3": 1,
+          "R2-4": 2,
+          "R2-5": 3,
+          "R2-6": 4,
+          "R2-7": 5,
+          "R3-2": 2
+        },
+        "pairs": [
+          [
+            "R1-4",
+            "R3-2"
+          ]
+        ],
+        "removed": {
+          "R2-1": {
+            "why": "dropped (one is enough)",
+            "root": "R2-1",
+            "covered_by": null,
+            "bridge": true
+          },
+          "R1-2": {
+            "why": "dropped (one is enough)",
+            "root": "R1-2",
+            "covered_by": null,
+            "bridge": true
+          },
+          "R3-1": {
+            "why": "dropped (duplicate)",
+            "root": "R3-1",
+            "covered_by": "R3-2",
+            "bridge": false
+          }
+        }
+      },
+      "repair": {
+        "problems": [
+          {
+            "kind": "held",
+            "steps": [
+              "R1-1"
+            ],
+            "text": "R1 still holds dish sponge at the end (picked up in R1-1)"
+          }
+        ],
+        "llm_output": {
+          "select": [],
+          "drop": [],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": [
+            {
+              "before": "R1-3",
+              "after": "R1-4",
+              "reason": "R1 needs to put down the dish sponge before asking for help with the bed."
+            }
+          ]
+        },
+        "left": [
+          {
+            "kind": "held",
+            "steps": [
+              "R1-1"
+            ],
+            "text": "R1 still holds dish sponge at the end (picked up in R1-1)"
+          }
+        ]
+      }
+    },
+    "report": {
+      "copies": [
+        {
+          "id": "K1",
+          "object": "dish_sponge",
+          "chains": [
+            {
+              "robot": "R1",
+              "steps": [
+                "R1-1"
+              ],
+              "from": "kitchen/sink_basin",
+              "to": "kitchen/sink_basin"
+            },
+            {
+              "robot": "R2",
+              "steps": [
+                "R2-1"
+              ],
+              "from": "kitchen/sink_basin",
+              "to": "kitchen/sink_basin"
+            }
+          ],
+          "need": "one",
+          "keep": "R1",
+          "reason": "The task requires washing dishes and utensils, and R1's sponge is already in the kitchen where the task is focused.",
+          "status": "applied",
+          "removed": [
+            "R2-1"
+          ]
+        },
+        {
+          "id": "K2",
+          "object": "mug",
+          "chains": [
+            {
+              "robot": "R1",
+              "steps": [
+                "R1-2"
+              ],
+              "from": "kitchen/sink_basin",
+              "to": "kitchen/sink_basin"
+            },
+            {
+              "robot": "R2",
+              "steps": [
+                "R2-2",
+                "R2-3",
+                "R2-4"
+              ],
+              "from": "kitchen/sink_basin",
+              "to": "kitchen/counter"
+            }
+          ],
+          "need": "one",
+          "keep": "R2",
+          "reason": "The task requires washing dishes and utensils in the kitchen, and R2's mug ends on the kitchen counter, which aligns with the main room.",
+          "status": "applied",
+          "removed": [
+            "R1-2"
+          ]
+        }
+      ],
+      "collaborations": [
+        {
+          "request": "R1-4",
+          "requester": "R1",
+          "type": "ASK_HELP",
+          "verb": "make",
+          "object": "bed",
+          "target": "R3",
+          "candidates": [
+            {
+              "answer": "R3-2",
+              "robot": "R3",
+              "targeted": true,
+              "reason": "I can move between rooms and make the bed."
+            }
+          ],
+          "stage3_no": [],
+          "selected": "R3-2",
+          "decided_by": "graph_llm",
+          "reason": "R3 can move between rooms and make the bed, and this choice results in a makespan of 7, which is within the deadline.",
+          "in_plan": true,
+          "merged_into": null
+        }
+      ],
+      "proposals": [],
+      "order_checks": [],
+      "auto_orders": [],
+      "batches": [
+        {
+          "batch": "B1",
+          "robot": "R2",
+          "steps": [
+            "R2-1",
+            "R2-2"
+          ],
+          "batched": [],
+          "together": true,
+          "reason": "R2 can pick up the dish sponge and mug together, reducing the makespan to 6.",
+          "status": "steps dropped"
+        }
+      ],
+      "handovers": {},
+      "held": [
+        {
+          "robot": "R1",
+          "step": "R1-1",
+          "objects": [
+            "dish_sponge"
+          ]
+        }
+      ],
+      "over_hands": [],
+      "repair": {
+        "problems": [
+          {
+            "kind": "held",
+            "steps": [
+              "R1-1"
+            ],
+            "text": "R1 still holds dish sponge at the end (picked up in R1-1)"
+          }
+        ],
+        "llm_output": {
+          "select": [],
+          "drop": [],
+          "merge": [],
+          "unselect": [],
+          "match": [],
+          "order": [
+            {
+              "before": "R1-3",
+              "after": "R1-4",
+              "reason": "R1 needs to put down the dish sponge before asking for help with the bed."
+            }
+          ]
+        },
+        "left": [
+          {
+            "kind": "held",
+            "steps": [
+              "R1-1"
+            ],
+            "text": "R1 still holds dish sponge at the end (picked up in R1-1)"
+          }
+        ]
+      },
+      "not_selected": [],
+      "dropped": [
+        {
+          "step": "R2-1",
+          "robot": "R2",
+          "text": "LOCAL pick_up dish sponge",
+          "why": "dropped (one is enough)",
+          "covered_by": null,
+          "reason": "The task requires washing dishes and utensils, and R1's sponge is already in the kitchen where the task is focused."
+        },
+        {
+          "step": "R1-2",
+          "robot": "R1",
+          "text": "LOCAL wash mug",
+          "why": "dropped (one is enough)",
+          "covered_by": null,
+          "reason": "The task requires washing dishes and utensils in the kitchen, and R2's mug ends on the kitchen counter, which aligns with the main room."
+        },
+        {
+          "step": "R3-1",
+          "robot": "R3",
+          "text": "LOCAL make bed",
+          "why": "dropped (duplicate)",
+          "covered_by": "R3-2",
+          "reason": "R3-2 is an answer to R1's request and duplicates R3-1's work."
+        }
+      ],
+      "unresolved": [
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R1-1",
+            "kind": "unneeded",
+            "duplicate_of": null
+          },
+          "why": "R1-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+        },
+        {
+          "kind": "rejected_op",
+          "op": "drop",
+          "input": {
+            "step": "R2-1",
+            "kind": "unneeded",
+            "duplicate_of": null
+          },
+          "why": "not an existing step"
+        },
+        {
+          "kind": "rejected_op",
+          "op": "order",
+          "input": {
+            "before": "R1-3",
+            "after": "R1-4"
+          },
+          "why": "order is for steps of different robots"
+        },
+        {
+          "kind": "held",
+          "step": "R1-1",
+          "robot": "R1",
+          "objects": [
+            "dish_sponge"
+          ],
+          "why": "picked up and never put down, carried or given"
+        }
+      ],
+      "coverage": [
+        {
+          "robot": "R1",
+          "goal": 0,
+          "text": "wash the dirty dishes and utensils",
+          "status": "covered"
+        },
+        {
+          "robot": "R2",
+          "goal": 0,
+          "text": "wash the dirty dishes and utensils",
+          "status": "covered"
+        },
+        {
+          "robot": "R3",
+          "goal": 0,
+          "text": "make the bed",
+          "status": "covered",
+          "covered_by": "R3-2"
+        }
+      ],
+      "uncovered": []
+    },
+    "events": [
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R1",
+        "step": "R1-4",
+        "flags": [
+          "work in another room (bedroom) by a fixed robot: its objects must be carried there (\"bring\"), but the verb is \"make\"",
+          "serves=1 is not a goal index; ignored"
+        ]
+      },
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R2",
+        "step": "R2-1",
+        "flags": [
+          "enables on a LOCAL step; ignored"
+        ]
+      },
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R2",
+        "step": "R2-2",
+        "flags": [
+          "enables on a LOCAL step; ignored"
+        ]
+      },
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R2",
+        "step": "R2-3",
+        "flags": [
+          "enables on a LOCAL step; ignored"
+        ]
+      },
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R2",
+        "step": "R2-5",
+        "flags": [
+          "enables on a LOCAL step; ignored"
+        ]
+      },
+      {
+        "stage": "stage2",
+        "kind": "flagged",
+        "robot": "R2",
+        "step": "R2-6",
+        "flags": [
+          "enables on a LOCAL step; ignored"
+        ]
+      },
+      {
+        "stage": "stage4",
+        "kind": "copies",
+        "check": "K1",
+        "object": "dish_sponge",
+        "keep": "R1",
+        "removed": [
+          "R2-1"
+        ],
+        "reason": "The task requires washing dishes and utensils, and R1's sponge is already in the kitchen where the task is focused."
+      },
+      {
+        "stage": "stage4",
+        "kind": "copies",
+        "check": "K2",
+        "object": "mug",
+        "keep": "R2",
+        "removed": [
+          "R1-2"
+        ],
+        "reason": "The task requires washing dishes and utensils in the kitchen, and R2's mug ends on the kitchen counter, which aligns with the main room."
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R1-1",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "R1-1 handles one of several objects of the same kind in different places: they are different objects. Answer copies check K1 instead"
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "drop",
+        "input": {
+          "step": "R2-1",
+          "kind": "unneeded",
+          "duplicate_of": null
+        },
+        "why": "not an existing step"
+      },
+      {
+        "stage": "stage4",
+        "kind": "batch_skipped",
+        "batch": "B1",
+        "why": "fewer than two of its steps are still in the plan"
+      },
+      {
+        "stage": "stage4",
+        "kind": "op_rejected",
+        "op": "order",
+        "input": {
+          "before": "R1-3",
+          "after": "R1-4"
+        },
+        "why": "order is for steps of different robots"
+      },
+      {
+        "stage": "stage4",
+        "kind": "repair",
+        "found": 1
+      }
+    ],
+    "metrics": {
+      "llm_calls": 11,
+      "prompt_tokens": 21033,
+      "completion_tokens": 1376,
+      "total_tokens": 22409,
+      "by_stage": {
+        "stage1": {
+          "llm_calls": 3,
+          "prompt_tokens": 4672,
+          "completion_tokens": 264,
+          "api_sec": 6.35
+        },
+        "stage2": {
+          "llm_calls": 3,
+          "prompt_tokens": 7335,
+          "completion_tokens": 651,
+          "api_sec": 5.43
+        },
+        "stage3": {
+          "llm_calls": 3,
+          "prompt_tokens": 4460,
+          "completion_tokens": 81,
+          "api_sec": 3.33
+        },
+        "stage4": {
+          "llm_calls": 1,
+          "prompt_tokens": 3314,
+          "completion_tokens": 325,
+          "api_sec": 2.17
+        },
+        "repair": {
+          "llm_calls": 1,
+          "prompt_tokens": 1252,
+          "completion_tokens": 55,
+          "api_sec": 1.43
+        }
+      },
+      "stage_time_sec": {
+        "stage1": 2.61,
+        "stage2": 2.39,
+        "stage3": 1.3,
+        "stage4": 3.62
+      },
+      "makespan": 6,
+      "steps_per_robot": {
+        "R1": 3,
+        "R2": 6,
+        "R3": 1
+      },
+      "n_requests": 1,
+      "n_collaborations": 1,
+      "graph_llm_ops_applied": 4,
+      "graph_llm_ops_rejected": 3,
+      "selected_by_graph_llm": 1,
+      "selected_by_rule_default": 0,
+      "selected_by_rules_only": 0,
+      "unresolved_requests": 0,
+      "stage3_yes": 1,
+      "stage3_no": 0,
+      "stage3_rejected": 0,
+      "uncovered_goals": 0,
+      "n_proposals": 0,
+      "proposals_adopted": 0,
+      "order_checks": 0,
+      "order_checks_first": 0,
+      "order_checks_unanswered": 0,
+      "auto_orders": 0,
+      "batch_candidates": 1,
+      "batches_applied": 0,
+      "batched_steps_saved": 0,
+      "stage2_flagged_steps": 6,
+      "handovers": 0,
+      "held_at_end": 1,
+      "over_hands": 0,
+      "matches": 0,
+      "repair_found": 1,
+      "repair_left": 1,
+      "repair_ops": 0,
+      "stage2_rule_checks": 0,
+      "stage2_rewrites": 0,
+      "wall_time_sec": 9.9
+    },
+    "config": {
+      "share_offers": true,
+      "use_edge_proposal": true,
+      "use_graph_llm": true,
+      "deadline_min": 20
+    },
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    }
+  },
+  "llm_judge": null
+}

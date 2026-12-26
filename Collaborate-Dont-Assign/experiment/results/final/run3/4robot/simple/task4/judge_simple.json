@@ -1,0 +1,63 @@
+{
+ "simple|4|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "baseline_lamma_p",
+   "PLAN_D": "baseline_central",
+   "PLAN_E": "baseline_smart_llm"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan reflects the main goals of washing the lettuce, clearing the ottoman, storing the CD, and filling the bathtub. However, the execution is highly chaotic and redundant, with multiple robots repeating the same tasks (e.g., R1, R2, R3, and R4 all attempt to wash the lettuce and clear the ottoman at different times).",
+    "GF_reason": "There are major errors in environment information and object tracking. For example, at [t=4], R2 attempts to pick up the CD from the living room, but the CD is located in the bedroom. Furthermore, R1, R2, and R4 all attempt to store the CD without having picked it up first.",
+    "SC_reason": "The action order and state changes are insufficiently considered. Prerequisites are frequently violated, such as robots attempting to store the CD without holding it, and tasks being repeated after they should have already been completed.",
+    "CQ_reason": "There is a severe lack of role division. The robots duplicate each other's roles and conflict with one another by repeatedly attempting to perform the exact same tasks, making the collaboration highly inefficient."
+   },
+   "ours_cda": {
+    "TF": 5,
+    "GF": 3,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "The plan successfully meets the main goals and intent. R1 washes the lettuce, R2 clears the remote from the ottoman, R3 and R2 collaborate to store the CD, and R4 fills the bathtub.",
+    "GF_reason": "The plan considers the environment overall, but the feasibility of some actions is ambiguous. Specifically, at [t=2], R2's action 'Store the CD for R3 in the living room' is underspecified because it does not state which receptacle the CD is being stored in.",
+    "SC_reason": "Most actions consistently reflect prerequisites and state changes. The handovers and sequential dependencies (e.g., R3 bringing the CD to the living room before R2 stores it, and R1 putting down the lettuce before R2 picks it up) are logically ordered.",
+    "CQ_reason": "The main collaborative relationships are formed, such as R3 asking R2 for help with the CD. However, the division of roles is slightly inefficient, as R2 unnecessarily brings the washed lettuce to the living room at [t=5]."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 3,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan reflects some goals (washing lettuce, storing CD, filling bathtub), but the goal to 'clear the ottoman' is not explicitly completed, as R2 only picks up the remote without any mention of the ottoman.",
+    "GF_reason": "The plan is mostly executable, but at [t=2], R2's action 'Go to the storage' refers to an ungrounded and underspecified location, as there is no generic 'storage' object listed in the living room.",
+    "SC_reason": "The overall action order is reasonable, with robots first navigating to objects, picking them up, and then performing the required state changes.",
+    "CQ_reason": "The plan effectively utilizes Parallel Execution, allowing all four robots to work independently on separate tasks at the same time, which improves the efficiency of the overall work, though explicit collaboration is absent."
+   },
+   "baseline_central": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 3,
+    "TF_reason": "The plan reflects the main goals overall, with R1 washing the lettuce, R3 clearing the ottoman, R2 storing the CD, and R4 filling the bathtub.",
+    "GF_reason": "There are major errors in environment information and underspecified actions. At [t=2], R3's action 'Store the items from the ottoman appropriately' is underspecified. At [t=3], R2 attempts to store the CD in the 'living room cabinet', but there is no cabinet in the living room.",
+    "SC_reason": "The overall action order is reasonable and prerequisites are generally respected, with robots moving to the correct rooms before interacting with objects.",
+    "CQ_reason": "Some collaboration exists in the form of task division, but the effect is insufficient and inefficient. R2 and R3 unnecessarily swap rooms (R2 goes to the bedroom to get the CD, while R3 goes to the living room to clear the ottoman), which ignores their starting locations."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The Task Instruction is mentioned through the names of the objects (lettuce, ottoman, cd, bathtub), but there is no valid action presented to actually achieve any of the goals.",
+    "GF_reason": "Most of the plan is impossible to execute. Actions like 'Give the sink to R1' or 'Give the bathtub to R4' violate physical constraints, as these are heavy, fixed fixtures that cannot be picked up or handed over.",
+    "SC_reason": "The action order is nonsensical, and prerequisites and state changes are completely ignored, making it impossible to execute the plan.",
+    "CQ_reason": "The necessary collaboration does not take place at all. The interactions described (robots giving objects to themselves) are illogical and do not contribute to achieving the shared goal."
+   }
+  }
+ }
+}

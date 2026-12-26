@@ -1,0 +1,72 @@
+{
+  "method": "lamma_p",
+  "task_n": "task3_simple",
+  "raw_result": {
+    "task_n": "task3_simple",
+    "method": "lamma_p",
+    "task_text": "Take cabbage out of the fridge and put it in the bowl, open laptop",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task3_simple_n2_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Take_cabbage_out_of_the_fridge_and_put_it_in_the_bowl,_open_laptop_plans_12-25-2026-22-37-33",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 46.605695724487305,
+      "prompt_tokens": 23556,
+      "completion_tokens": 4080,
+      "llm_calls": 6,
+      "llm_calls_with_images": 4,
+      "convert_wall_time_sec": 1.4229769706726074,
+      "convert_prompt_tokens": 215,
+      "convert_completion_tokens": 23,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Take cabbage out of the fridge and put it in the bowl, open laptop\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Cup (in Cabinet)', 'Plate (in Cabinet)', 'ButterKnife (in Drawer)', 'Apple (in Fridge)', 'Lettuce (in Fridge)'], 'robot2': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To accomplish the task of taking cabbage out of the fridge and putting it in a bowl, and opening a laptop, we can decompose the task as follows:\n\n### Task 1: Take Cabbage Out of the Fridge and Put It in a Bowl\n\n#### Subtask 1.1: Retrieve Cabbage from the Fridge\n1. **GoToObject**: Move robot to the fridge.\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?fridge)`, `(not (inaction ?robot))`\n\n2. **OpenFridge**: Open the fridge.\n   - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?fridge)`, `(is-fridge ?fridge)`\n   - Effects: `(object-open ?robot ?fridge)`, `(increase (fridge-state ?fridge) 1)`, `(not (inaction ?robot))`\n\n3. **PickupObject**: Pick up the cabbage from the fridge.\n   - Preconditions: `(at-location ?cabbage ?fridge)`, `(at ?robot ?fridge)`, `(not (inaction ?robot))`\n   - Effects: `(holding ?robot ?cabbage)`, `(not (inaction ?robot))`\n\n4. **CloseFridge**: Close the fridge.\n   - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?fridge)`, `(object-open ?robot ?fridge)`, `(is-fridge ?fridge)`\n   - Effects: `(object-close ?robot ?fridge)`, `(decrease (fridge-state ?fridge) 1)`, `(not (inaction ?robot))`\n\n#### Subtask 1.2: Place Cabbage in the Bowl\n1. **GoToObject**: Move robot to the bowl.\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?bowl)`, `(not (inaction ?robot))`\n\n2. **PutObject**: Place the cabbage in the bowl.\n   - Preconditions: `(holding ?robot ?cabbage)`, `(at ?robot ?bowl)`, `(not (inaction ?robot))`\n   - Effects: `(at-location ?cabbage ?bowl)`, `(not (holding ?robot ?cabbage))`, `(not (inaction ?robot))`\n\n### Task 2: Open Laptop\n\n#### Subtask 2.1: Open Laptop\n1. **GoToObject**: Move robot to the laptop.\n   - Preconditions: `(not (inaction ?robot))`\n   - Effects: `(at ?robot ?laptop)`, `(not (inaction ?robot))`\n\n2. **OpenObject**: Open the laptop.\n   - Preconditions: `(not (inaction ?robot))`, `(at ?robot ?laptop)`\n   - Effects: `(object-open ?robot ?laptop)`, `(not (inaction ?robot))`\n\n### Parallel Execution\n- **Robot 1** can handle the task of retrieving and placing the cabbage.\n- **Robot 2** can open the laptop.\n\nBy executing these tasks in parallel, both objectives can be efficiently achieved.",
+    "allocated_plan_py": "To achieve the tasks efficiently, we can allocate the robots based on their location and skills:\n\n### Task Allocation\n\n#### Task 1: Take Cabbage Out of the Fridge and Put It in a Bowl\n\n- **Robot 1** (located in the kitchen) will handle this task.\n  - **Subtask 1.1: Retrieve Cabbage from the Fridge**\n    - **GoToObject**: Move to fridge.\n    - **OpenFridge**: Open the fridge.\n    - **PickupObject**: Pick up cabbage (Lettuce is inside).\n    - **CloseFridge**: Close the fridge.\n\n  - **Subtask 1.2: Place Cabbage in the Bowl**\n    - **GoToObject**: Move to bowl.\n    - **PutObject**: Place cabbage in bowl.\n\n#### Task 2: Open Laptop\n\n- **Robot 2** (located in the bedroom) will handle this task.\n  - **Subtask 2.1: Open Laptop**\n    - **GoToObject**: Move to laptop.\n    - **OpenObject**: Open the laptop.\n\n### Execution Plan\n- Both tasks can be executed in parallel since they are independent and located in different rooms.\n\n### Considerations\n- Ensure both robots have all necessary skills for their respective tasks:\n  - Robot 1 has skills like `GoToObject`, `PickupObject`, `PutObject`, and `Open/Close Object`.\n  - Robot 2 has similar skills suitable for opening a laptop.\n\nBy leveraging each robot's location and skill set, we optimize task execution without unnecessary movement between rooms.",
+    "combined_plan_py": "To convert the task plan into a PDDL plan format with timed durative actions, we need to ensure that the tasks are correctly defined and synchronized for parallel execution. Below is the corrected and merged plan using PDDL-style durative actions:\n\n```lisp\n; PDDL Plan with Timed Durative Actions\n\n; Task 1: Take Cabbage Out of the Fridge and Put It in a Bowl\n; Subtask 1.1: Retrieve Cabbage from the Fridge\n\n0.0: (GoToObject ?robot1 ?fridge)\n    :duration (time-to-move ?robot1 ?fridge)\n    :precondition (and (not (inaction ?robot1)))\n    :effect (and (at ?robot1 ?fridge) (not (inaction ?robot1)))\n\n(time-to-move ?robot1 ?fridge): (OpenFridge ?robot1 ?fridge)\n    :duration (time-to-open ?fridge)\n    :precondition (and (not (inaction ?robot1)) (at ?robot1 ?fridge) (is-fridge ?fridge))\n    :effect (and (object-open ?robot1 ?fridge) (increase (fridge-state ?fridge) 1) (not (inaction ?robot1)))\n\n(time-to-open ?fridge): (PickupObject ?robot1 ?cabbage)\n    :duration (time-to-pickup ?cabbage)\n    :precondition (and (at-location ?cabbage ?fridge) (at ?robot1 ?fridge) (not (inaction ?robot1)))\n    :effect (and (holding ?robot1 ?cabbage) (not (inaction ?robot1)))\n\n(time-to-pickup ?cabbage): (CloseFridge ?robot1 ?fridge)\n    :duration (time-to-close ?fridge)\n    :precondition (and (not (inaction ?robot1)) (at ?robot1 ?fridge) (object-open ?robot1 ?fridge) (is-fridge ?fridge))\n    :effect (and (object-close ?robot1 ?fridge) (decrease (fridge-state ?fridge) 1) (not (inaction ?robot1)))\n\n; Subtask 1.2: Place Cabbage in the Bowl\n\n(time-to-close ?fridge): (GoToObject ?robot1 ?bowl)\n    :duration (time-to-move ?robot1 ?bowl)\n    :precondition (and (not (inaction ?robot1)))\n    :effect (and (at ?robot1 ?bowl) (not (inaction ?robot1)))\n\n(time-to-move ?robot1 ?bowl): (PutObject ?robot1 ?cabbage ?bowl)\n    :duration (time-to-put ?cabbage ?bowl)\n    :precondition (and (holding ?robot1 ?cabbage) (at ?robot1 ?bowl) (not (inaction ?robot1)))\n    :effect (and (at-location ?cabbage ?bowl) (not (holding ?robot1 ?cabbage)) (not (inaction ?robot1)))\n\n; Task 2: Open Laptop\n; Subtask 2.1: Open Laptop\n\n0.0: (GoToObject ?robot2 ?laptop)\n    :duration (time-to-move ?robot2 ?laptop)\n    :precondition (and (not (inaction ?robot2)))\n    :effect (and (at ?robot2 ?laptop) (not (inaction ?robot2)))\n\n(time-to-move ?robot2 ?laptop): (OpenObject ?robot2 ?laptop)\n    :duration (time-to-open ?laptop)\n    :precondition (and (not (inaction ?robot2)) (at ?robot2 ?laptop))\n    :effect (and (object-open ?robot2 ?laptop) (not (inaction ?robot2)))\n```\n\n### Explanation:\n- **Timed Durative Actions**: Each action has a duration, and the actions are sequenced based on the time required to complete them.\n- **Parallel Execution**: The tasks for Robot 1 and Robot 2 start at time 0.0, allowing them to be executed in parallel.\n- **Variable Locations**: The variable names are corrected to reflect their locations directly, ensuring clarity in the plan.\n- **Synchronization**: The actions are chained based on their dependencies, ensuring that each action starts only after its prerequisites are met.",
+    "code_planpddl_py": "```lisp\n; PDDL Plan with Timed Durative Actions\n\n; Task 1: Take Cabbage Out of the Fridge and Put It in a Bowl\n; Subtask 1.1: Retrieve Cabbage from the Fridge\n\n0.0: (GoToObject robot1 fridge)\n    :duration (time-to-move robot1 fridge)\n    :precondition (and (not (inaction robot1)))\n    :effect (and (at robot1 fridge) (not (inaction robot1)))\n\n(time-to-move robot1 fridge): (OpenFridge robot1 fridge)\n    :duration (time-to-open fridge)\n    :precondition (and (not (inaction robot1)) (at robot1 fridge) (is-fridge fridge))\n    :effect (and (object-open robot1 fridge) (increase (fridge-state fridge) 1) (not (inaction robot1)))\n\n(time-to-open fridge): (PickupObject robot1 cabbage)\n    :duration (time-to-pickup cabbage)\n    :precondition (and (at-location cabbage fridge) (at robot1 fridge) (not (inaction robot1)))\n    :effect (and (holding robot1 cabbage) (not (inaction robot1)))\n\n(time-to-pickup cabbage): (CloseFridge robot1 fridge)\n    :duration (time-to-close fridge)\n    :precondition (and (not (inaction robot1)) (at robot1 fridge) (object-open robot1 fridge) (is-fridge fridge))\n    :effect (and (object-close robot1 fridge) (decrease (fridge-state fridge) 1) (not (inaction robot1)))\n\n; Subtask 1.2: Place Cabbage in the Bowl\n\n(time-to-close fridge): (GoToObject robot1 bowl)\n    :duration (time-to-move robot1 bowl)\n    :precondition (and (not (inaction robot1)))\n    :effect (and (at robot1 bowl) (not (inaction robot1)))\n\n(time-to-move robot1 bowl): (PutObject robot1 cabbage bowl)\n    :duration (time-to-put cabbage bowl)\n    :precondition (and (holding robot1 cabbage) (at robot1 bowl) (not (inaction robot1)))\n    :effect (and (at-location cabbage bowl) (not (holding robot1 cabbage)) (not (inaction robot1)))\n\n; Task 2: Open Laptop\n; Subtask 2.1: Open Laptop\n\n0.0: (GoToObject robot2 laptop)\n    :duration (time-to-move robot2 laptop)\n    :precondition (and (not (inaction robot2)))\n    :effect (and (at robot2 laptop) (not (inaction robot2)))\n\n(time-to-move robot2 laptop): (OpenObject robot2 laptop)\n    :duration (time-to-open laptop)\n    :precondition (and (not (inaction robot2)) (at robot2 laptop))\n    :effect (and (object-open robot2 laptop) (not (inaction robot2)))\n```",
+    "validated_plan_py": "",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the fridge.\n- R2: Go to the laptop.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the fridge.",
+        "source": "(GoToObject robot1 fridge)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the laptop.",
+        "source": "(GoToObject robot2 laptop)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject robot1 fridge)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject robot2 laptop)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the fridge.\", \"2\": \"Go to the laptop.\"}}"
+      ],
+      "n_actions": 2,
+      "n_steps": 2
+    }
+  },
+  "llm_judge": null
+}

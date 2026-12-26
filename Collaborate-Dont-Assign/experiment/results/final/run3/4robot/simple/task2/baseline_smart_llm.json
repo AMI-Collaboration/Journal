@@ -1,0 +1,111 @@
+{
+  "method": "smart_llm",
+  "task_n": "task2_simple",
+  "raw_result": {
+    "task_n": "task2_simple",
+    "method": "smart_llm",
+    "task_text": "Turn off the room light, turn on faucet",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task2_simple_n4_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task2_simple_12-25-2026-23-22-30-549494",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 26.603844165802002,
+      "prompt_tokens": 17426,
+      "completion_tokens": 1142,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 1.275744915008545,
+      "convert_prompt_tokens": 949,
+      "convert_completion_tokens": 108,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Turn off the room light, turn on faucet\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': [], 'robot2': ['Cloth (in BathtubBasin)'], 'robot3': [], 'robot4': ['Cloth (in BathtubBasin)']}\nrobots = [{'name': 'robot1', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bathroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot4', 'room': 'bathroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "To execute the task of turning off the room light and turning on the faucet, we can decompose it into two subtasks. Based on the images, it seems that the light switch is in the bedroom and the faucet is in the bathroom. We can parallelize these tasks using two robots.\n\n### Task Description: Turn off the room light, turn on faucet\n\n#### GENERAL TASK DECOMPOSITION\n- **SubTask 1:** Turn off the room light (Skills Required: GoToObject, SwitchOff)\n- **SubTask 2:** Turn on the faucet (Skills Required: GoToObject, SwitchOn)\n\n#### CODE\n\n```python\ndef turn_off_light():\n    # 0: SubTask 1: Turn off the room light\n    # 1: Go to the light switch.\n    GoToObject('LightSwitch')\n    # 2: Turn off the light.\n    SwitchOff('LightSwitch')\n\ndef turn_on_faucet():\n    # 0: SubTask 2: Turn on the faucet\n    # 1: Go to the faucet.\n    GoToObject('Faucet')\n    # 2: Turn on the faucet.\n    SwitchOn('Faucet')\n\n# Parallelize SubTask 1 and SubTask 2\ntask1_thread = threading.Thread(target=turn_off_light)\ntask2_thread = threading.Thread(target=turn_on_faucet)\n\n# Start executing SubTask 1 and SubTask 2 in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both SubTask 1 and SubTask 2 to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Task Turn off the room light, turn on faucet is done\n```\n\nThis code will allow the robots to perform the tasks concurrently, using two separate threads.",
+    "allocated_plan_py": "To execute the task of turning off the room light and turning on the faucet, we can allocate robots based on their location and skills. Here's how we can proceed:\n\n### Task Description: Turn off the room light, turn on faucet\n\n#### GENERAL TASK DECOMPOSITION\n- **SubTask 1:** Turn off the room light (Skills Required: GoToObject, SwitchOff)\n- **SubTask 2:** Turn on the faucet (Skills Required: GoToObject, SwitchOn)\n\n#### TASK ALLOCATION\n\nGiven that each robot is mobile and has all necessary skills:\n\n- **SubTask 1 (Turn off the room light):**\n  - Assign to **Robot1** or **Robot3**, as they are in the bedroom where the light switch is located.\n\n- **SubTask 2 (Turn on the faucet):**\n  - Assign to **Robot2** or **Robot4**, as they are in the bathroom where the faucet is located.\n\nBoth subtasks can be performed in parallel since there are no dependencies between them.\n\n#### CODE IMPLEMENTATION\n\n```python\nimport threading\n\ndef turn_off_light():\n    # SubTask 1: Turn off the room light\n    GoToObject('LightSwitch')\n    SwitchOff('LightSwitch')\n\ndef turn_on_faucet():\n    # SubTask 2: Turn on the faucet\n    GoToObject('Faucet')\n    SwitchOn('Faucet')\n\n# Parallel execution of subtasks\ntask1_thread = threading.Thread(target=turn_off_light)\ntask2_thread = threading.Thread(target=turn_on_faucet)\n\n# Start executing SubTasks in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to complete\ntask1_thread.join()\ntask2_thread.join()\n\nprint(\"Tasks completed.\")\n```\n\nThis setup ensures efficient use of resources by leveraging robots' current locations and capabilities to perform tasks simultaneously.",
+    "code_plan_py": "To execute the task of turning off the room light and turning on the faucet, we can allocate robots based on their location and skills. Here's how we can proceed:\n\n### Task Description: Turn off the room light, turn on faucet\n\n#### GENERAL TASK DECOMPOSITION\n- **SubTask 1:** Turn off the room light (Skills Required: GoToObject, SwitchOff)\n- **SubTask 2:** Turn on the faucet (Skills Required: GoToObject, SwitchOn)\n\n#### TASK ALLOCATION\n\nGiven that each robot is mobile and has all necessary skills:\n\n- **SubTask 1 (Turn off the room light):**\n  - Assign to **Robot1** or **Robot3**, as they are in the bedroom where the light switch is located.\n\n- **SubTask 2 (Turn on the faucet):**\n  - Assign to **Robot2** or **Robot4**, as they are in the bathroom where the faucet is located.\n\nBoth subtasks can be performed in parallel since there are no dependencies between them.\n\n#### CODE IMPLEMENTATION\n\n```python\nimport threading\n\ndef turn_off_light():\n    # SubTask 1: Turn off the room light\n    GoToObject('LightSwitch')\n    SwitchOff('LightSwitch')\n\ndef turn_on_faucet():\n    # SubTask 2: Turn on the faucet\n    GoToObject('Faucet')\n    SwitchOn('Faucet')\n\n# Parallel execution of subtasks\ntask1_thread = threading.Thread(target=turn_off_light)\ntask2_thread = threading.Thread(target=turn_on_faucet)\n\n# Start executing SubTasks in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to complete\ntask1_thread.join()\ntask2_thread.join()\n\nprint(\"Tasks completed.\")\n```\n\nThis setup ensures efficient use of resources by leveraging robots' current locations and capabilities to perform tasks simultaneously.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the light switch (together with R3).\n- R2: Go to the faucet (together with R4).\n\n[t=1]\n- R1: Switch off the light switch (together with R3).\n- R2: Switch on the faucet (together with R4).",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the light switch (together with R3).",
+        "source": "GoToObject('LightSwitch')"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch off the light switch (together with R3).",
+        "source": "SwitchOff('LightSwitch')"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the faucet (together with R4).",
+        "source": "GoToObject('Faucet')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the faucet (together with R4).",
+        "source": "SwitchOn('Faucet')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "turn_off_light": [
+          "robot1",
+          "robot3"
+        ],
+        "turn_on_faucet": [
+          "robot2",
+          "robot4"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot1",
+        "2": "robot1",
+        "3": "robot2",
+        "4": "robot2"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('LightSwitch')",
+          "func": "turn_off_light"
+        },
+        {
+          "id": 2,
+          "raw": "SwitchOff('LightSwitch')",
+          "func": "turn_off_light"
+        },
+        {
+          "id": 3,
+          "raw": "GoToObject('Faucet')",
+          "func": "turn_on_faucet"
+        },
+        {
+          "id": 4,
+          "raw": "SwitchOn('Faucet')",
+          "func": "turn_on_faucet"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"turn_off_light\": [\"robot1\", \"robot3\"], \"turn_on_faucet\": [\"robot2\", \"robot4\"]}, \"action_robots\": {\"1\": \"robot1\", \"2\": \"robot1\", \"3\": \"robot2\", \"4\": \"robot2\"}, \"sentences\": {\"1\": \"Go to the light switch.\", \"2\": \"Switch off the light switch.\", \"3\": \"Go to the faucet.\", \"4\": \"Switch on the faucet.\"}}"
+      ],
+      "n_actions": 4,
+      "n_steps": 4
+    }
+  },
+  "llm_judge": null
+}

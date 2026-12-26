@@ -1,0 +1,63 @@
+{
+ "simple|6|0": {
+  "labels": {
+   "PLAN_A": "baseline_smart_llm",
+   "PLAN_B": "baseline_lamma_p",
+   "PLAN_C": "ours_cda",
+   "PLAN_D": "baseline_independent",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "baseline_smart_llm": {
+    "TF": 5,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 5,
+    "TF_reason": "The plan successfully achieves all four main goals: storing the tomato, turning on the TV, setting the alarm, and closing the shower curtain.",
+    "GF_reason": "All actions are grounded in the environment. The tomato and fridge are in the kitchen, the TV is in the living room, the alarm clock is in the bedroom, and the shower curtain is in the bathroom. The robots' capabilities are respected.",
+    "SC_reason": "The sequence of actions is logical and consistent, with R1 properly opening the fridge before storing the tomato and closing it afterwards.",
+    "CQ_reason": "The robots work in parallel, efficiently dividing the tasks based on their starting locations without any unnecessary delays, demonstrating excellent collaboration."
+   },
+   "baseline_lamma_p": {
+    "TF": 5,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "All four tasks are successfully addressed and completed by the robots.",
+    "GF_reason": "All objects and locations referenced in the plan exist in the respective rooms, and the actions are within the robots' capabilities.",
+    "SC_reason": "The action order is consistent and logical for each robot's task, respecting prerequisites.",
+    "CQ_reason": "While the tasks are divided appropriately, there is an unexplained delay where R2, R3, and R4 wait until t=3 to execute their single-step actions, showing inefficiency in parallel execution."
+   },
+   "ours_cda": {
+    "TF": 5,
+    "GF": 5,
+    "SC": 5,
+    "CQ": 5,
+    "TF_reason": "The plan successfully completes all assigned tasks: storing the tomato, turning on the TV, setting the alarm, and closing the shower curtain.",
+    "GF_reason": "All objects (tomato, TV, alarm clock, shower curtain) and locations (counter, fridge, nightstand, bathtub) are grounded in the environment and match the robots' rooms.",
+    "SC_reason": "The sequence of actions is logical, with robots picking up objects before interacting with them where necessary, and state changes are consistent.",
+    "CQ_reason": "The plan demonstrates excellent parallel execution, with all robots simultaneously working on tasks in their respective rooms to maximize efficiency."
+   },
+   "baseline_independent": {
+    "TF": 4,
+    "GF": 4,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts all goals and technically achieves them at t=0, but the subsequent redundant actions make the final state ambiguous.",
+    "GF_reason": "The objects exist in the environment, but robots move to rooms to interact with objects that have already been handled, leading to some ambiguities in execution.",
+    "SC_reason": "There are major inconsistencies in state changes, as robots attempt to store an already stored tomato and turn on an already turned-on TV in later time steps.",
+    "CQ_reason": "There is a complete lack of role division, resulting in duplicated roles and conflicts as every robot tries to complete every task independently, making the shared goal difficult to manage."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan achieves three of the four goals, but fails to complete the main goal of storing the tomato properly due to an ungrounded location.",
+    "GF_reason": "R1 attempts to store the tomato in a 'cabinet', but there is no cabinet in the kitchen (FP5), making this action physically infeasible. This is a major error in environment information.",
+    "SC_reason": "The temporal dependencies and action order are generally reasonable for the executable actions, despite the ungrounded location for R1.",
+    "CQ_reason": "The robots divide the tasks based on their locations and execute them in parallel, but the failure of R1's task slightly reduces the overall effectiveness of the collaboration."
+   }
+  }
+ }
+}

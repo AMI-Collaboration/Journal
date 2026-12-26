@@ -1,0 +1,63 @@
+{
+ "simple|7|0": {
+  "labels": {
+   "PLAN_A": "ours_cda",
+   "PLAN_B": "baseline_independent",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_central"
+  },
+  "scores": {
+   "ours_cda": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan only clears a few items (apple, bread, pan, spoon, plate, bowl, knife) and ignores the living room entirely. Furthermore, placing items 'in the kitchen' is underspecified and does not validly achieve the goal.",
+    "GF_reason": "The plan includes a hallucinated object ('muffin'). Additionally, placing objects 'in the kitchen' is an underspecified location, making those actions unexecutable.",
+    "SC_reason": "The sequence of picking up and putting down is logically ordered, but the underspecified placement locations ('in the kitchen') result in invalid state changes.",
+    "CQ_reason": "Robot R3 is completely omitted from the plan. R1 and R2 work in parallel but without meaningful collaboration or coordination to achieve the full task."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan attempts to clear some items but misses many objects on the counters and coffee table. Many actions are invalid due to hallucinations and conflicts.",
+    "GF_reason": "The plan includes multiple hallucinated objects and locations ('muffin', 'paper', 'desk', 'magazine'). Furthermore, R1 and R2 both attempt to pick up the same 'apple' at [t=0].",
+    "SC_reason": "There are major state inconsistencies: R1 and R2 pick up the same apple at [t=0], and R1 picks up the bowl at [t=6] that R2 already placed in the cabinet at [t=5].",
+    "CQ_reason": "R1 and R2 have conflicting actions (picking up the same apple and bowl). R3 operates independently on hallucinated objects, showing a lack of effective collaboration."
+   },
+   "baseline_smart_llm": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan consists entirely of underspecified actions ('the object') and fails to achieve any specific goals of clearing tables and counters.",
+    "GF_reason": "Every action is underspecified ('the object'), making them unexecutable as they do not refer to any specific objects in the environment.",
+    "SC_reason": "While the abstract sequence of going, picking up, and putting down is ordered, the lack of specific objects makes the state changes invalid and unexecutable.",
+    "CQ_reason": "R1's actions claim to be 'together with R2', but R2 is not assigned any actions in the plan, making the proposed collaboration impossible."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan clears a few items (pot, pan, apple, toaster, remote, vase, bread) but misses many others on the counters and coffee table.",
+    "GF_reason": "The plan includes hallucinated objects and locations ('books', 'storage', 'display').",
+    "SC_reason": "Major state inconsistencies exist: R2 attempts to pick up the apple at [t=10] after R1 already put it in the fridge at [t=8], and R2 attempts to pick up the trash at [t=16] after R3 picked it up at [t=15].",
+    "CQ_reason": "The robots operate with conflicting actions (R2 trying to interact with objects already handled by R1 and R3), showing a lack of coordination and duplicated roles."
+   },
+   "baseline_central": {
+    "TF": 1,
+    "GF": 1,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan consists entirely of underspecified actions ('Clear the main kitchen table', 'Put items') and verification steps, with no valid actions to achieve the goals.",
+    "GF_reason": "All actions are underspecified, failing to target any specific objects in the environment, making the plan unexecutable.",
+    "SC_reason": "The action order is abstract and lacks concrete state changes, relying heavily on underspecified and verification-only steps.",
+    "CQ_reason": "The plan includes verification-only steps ('Ensure', 'Double-check') that do not change the state, and the collaboration is based on underspecified actions rather than concrete task sharing."
+   }
+  }
+ }
+}

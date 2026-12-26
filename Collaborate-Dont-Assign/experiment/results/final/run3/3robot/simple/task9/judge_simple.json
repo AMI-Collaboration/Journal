@@ -1,0 +1,63 @@
+{
+ "simple|9|0": {
+  "labels": {
+   "PLAN_A": "baseline_smart_llm",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "baseline_central",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most of the goals because R2 only washes an underspecified 'item' instead of the specific dirty dishes and utensils present in the kitchen. R3 makes the bed by interacting with the pillow, but overall task completion is very low.",
+    "GF_reason": "R2 interacts with 'the item', which is an underspecified object not found in the environment list. This makes the main washing actions unexecutable.",
+    "SC_reason": "The sequence of washing is somewhat logical (putting the item in the sink, turning the faucet on and off), but R2 picks up the dish sponge and then 'the item' without putting the sponge down, potentially violating capacity constraints.",
+    "CQ_reason": "R1 is completely idle. R2 and R3 work entirely independently in separate rooms without any collaboration or capability complementarity."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan addresses washing the mug and the spoon, and making the bed, reflecting some of the main goals. However, it misses washing several other dishes and utensils in the kitchen.",
+    "GF_reason": "R1 washes 'the utensil', which is an underspecified object. R3's action 'Make the bed for R1' points to the goal itself without specifying the target objects, making it an underspecified action.",
+    "SC_reason": "There are major prerequisite violations: R1 washes a utensil without picking it up first, and R2 washes the mug and spoon without having the dish sponge, which was picked up by R1.",
+    "CQ_reason": "R1 asks R3 to make the bed, but there is no physical collaboration. Furthermore, R1 and R2 do not collaborate on washing despite R1 holding the sponge and R2 handling the dishes, leading to inefficient and disconnected work."
+   },
+   "baseline_central": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "R1 washes the Mug and R3 arranges pillows on the bed, but the utensils and other dishes are completely ignored. Many goals are missing or only addressed through underspecified actions.",
+    "GF_reason": "The plan contains multiple underspecified actions that point to a whole space or another robot's work rather than specific objects, such as 'Assist R3', 'Tidy up the bedside table', 'Clean the sink area', and 'Organize the desk'.",
+    "SC_reason": "R1 washes the Mug without picking it up first, and later puts it on the counter, showing insufficient consideration for prerequisites and state changes.",
+    "CQ_reason": "R2 moves to the bedroom to 'assist' and returns to the kitchen to 'help', but these are underspecified actions that do not constitute valid or effective collaboration."
+   },
+   "baseline_lamma_p": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 1,
+    "TF_reason": "R1 cleans a 'dirty dish' and 'utensil1', and R3 adjusts the pillows. The plan fails to reflect most goals properly because it relies on generic terms instead of the actual objects in the environment.",
+    "GF_reason": "'dirty dish', 'utensil1', and 'drying rack' are ungrounded or underspecified objects not present in the environment list, making the core actions unexecutable.",
+    "SC_reason": "The general order of cleaning and placing items is appropriate, but R1 cleans the items without ever picking up a sponge, violating a logical prerequisite for washing.",
+    "CQ_reason": "R2 is completely omitted from the plan. R1 and R3 work independently with no collaboration, and the necessary division of roles to handle the kitchen tasks efficiently does not take place at all."
+   },
+   "baseline_independent": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 1,
+    "CQ": 1,
+    "TF_reason": "The plan attempts to wash the mug, spoon, and fork, and make the bed, reflecting several of the main goals, but the execution is highly chaotic and contradictory.",
+    "GF_reason": "Both R1 and R2 pick up the single 'DishSponge' from the sink basin, which is a physical impossibility. Additionally, 'drying rack' is an ungrounded object.",
+    "SC_reason": "The action order is highly inconsistent and jumbled: R2 washes the mug and puts it away, but later R1 rinses and washes the exact same mug. R3 makes the bed at t=0, and R2 makes it again at t=4. Both robots use the same sponge simultaneously.",
+    "CQ_reason": "There are severe conflicts and duplicated work between R1 and R2 regarding the sponge and the mug. R2 and R3 also duplicate the bed-making task, showing a complete lack of effective collaboration."
+   }
+  }
+ }
+}

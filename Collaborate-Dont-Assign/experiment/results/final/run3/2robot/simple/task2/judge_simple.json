@@ -1,0 +1,63 @@
+{
+ "simple|2|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_central",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan achieves the main goals overall, as R1 turns off the room light (mapped to DeskLamp) and R2 turns on the faucet. However, there are redundant and ungrounded actions that detract from the plan.",
+    "GF_reason": "R2 attempts to turn off a room light using a switch in the bathroom, but there is no light or switch in the bathroom's object list.",
+    "SC_reason": "There is a state inconsistency: R1 turns on the faucet at t=2, but R2 already turned it on at t=1, ignoring the state change.",
+    "CQ_reason": "There is duplicated work and poor role division, as both robots attempt to turn on the faucet and turn off the light."
+   },
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "R2 successfully turns on the faucet, but R1 fails to turn off the bedroom light due to being in the wrong room, leaving a main goal incomplete.",
+    "GF_reason": "R1 attempts to turn off the bedroom light at t=1 while it is located in the bathroom, which is a physically infeasible action.",
+    "SC_reason": "R2's action is appropriate, but R1 has a major prerequisite violation by moving away from the bedroom before attempting to turn off the bedroom light.",
+    "CQ_reason": "Roles are divided between the robots, but R1's unnecessary movement prevents it from completing its task, reducing the effectiveness of the collaboration."
+   },
+   "baseline_smart_llm": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "R2 turns on the faucet, but R1 interacts with an ungrounded object, meaning the light goal is not validly achieved.",
+    "GF_reason": "R1 interacts with a 'room light switch', but there is no switch in the bedroom (FP301 only has a DeskLamp). This is an ungrounded object.",
+    "SC_reason": "The sequence of navigating to the objects and then interacting with them is logically ordered and consistent.",
+    "CQ_reason": "The robots successfully divide the tasks based on their starting locations for parallel execution, though R1's ungrounded action limits the actual success."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "R2 turns on the faucet, but R1 interacts with an ungrounded object, leaving the light goal unachieved.",
+    "GF_reason": "R1 interacts with a 'light switch', which does not exist in the bedroom's object list (only a DeskLamp is present).",
+    "SC_reason": "The action order of moving to the objects and then interacting is consistent and logical.",
+    "CQ_reason": "Parallel execution is planned with a good division of roles, even though R1's action is ungrounded."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 5,
+    "CQ": 2,
+    "TF_reason": "R2 turns on the faucet, but attempts to turn off a light in the bathroom instead of the bedroom, leaving the main light goal unachieved.",
+    "GF_reason": "R2 attempts to turn off the 'light in the bathroom', but there is no light object in the bathroom (only a Candle).",
+    "SC_reason": "The sequence of actions for R2 is logically ordered.",
+    "CQ_reason": "R1 is completely idle, forcing R2 to attempt all tasks. This fails to utilize the available robots and creates a bottleneck."
+   }
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "simple|10|0": {
+  "labels": {
+   "PLAN_A": "baseline_central",
+   "PLAN_B": "ours_cda",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "baseline_independent"
+  },
+  "scores": {
+   "baseline_central": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan reflects the main goal of emptying the trash cans, but relies on an ungrounded 'main trash bin', meaning the final disposal is not properly achieved in the known environment.",
+    "GF_reason": "The 'main trash bin' does not exist in the environment list. Since the main goal depends on this ungrounded object, GF is 2.",
+    "SC_reason": "The sequence of picking up, moving, and emptying is logical and temporal dependencies are respected, though it lacks returning the trash cans to their original places.",
+    "CQ_reason": "The robots work in parallel efficiently to handle their respective rooms, which reduces bottlenecks and improves overall efficiency."
+   },
+   "ours_cda": {
+    "TF": 2,
+    "GF": 4,
+    "SC": 3,
+    "CQ": 3,
+    "TF_reason": "The plan fails to reflect most goals properly. R1, R2, and R4 'Empty the trash can on the floor' or 'corner', which does not achieve the goal of properly disposing of the trash.",
+    "GF_reason": "Most actions conform to the environment information and the robots' physical capabilities, though there are some minor ambiguities such as putting the bag 'on the outside in the outside'.",
+    "SC_reason": "R1 receives the bag from R3 and takes it outside consistently, but R1, R2, and R4 emptying trash on the floor at [t=0] is an inappropriate state change for the task.",
+    "CQ_reason": "R1 and R3 collaborate to take the bedroom trash out, but R2 and R4 are isolated and perform incorrect actions, showing insufficient collaboration effect."
+   },
+   "baseline_smart_llm": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 1,
+    "TF_reason": "The plan only addresses one trash can (presumably the bathroom one, as R4 is the main actor), completely missing the trash cans in the kitchen, living room, and bedroom.",
+    "GF_reason": "The plan assumes all robots can act 'together' on a single trash can without navigating to the same room first, which is physically infeasible.",
+    "SC_reason": "The plan involves dropping the trash can outside at [t=3] and then 'Put the trash can back' at [t=5] without picking it up again, which is a major state inconsistency.",
+    "CQ_reason": "The collaboration is forced and nonsensical ('together with R1 and R2 and R3' for every step), providing no actual division of roles or efficiency."
+   },
+   "baseline_lamma_p": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 4,
+    "TF_reason": "The plan reflects the goals of emptying all trash cans, but relies on an ungrounded 'large bin' for disposal.",
+    "GF_reason": "The 'large bin' does not exist in the environment. Since the main goal depends on this ungrounded object, GF is 2.",
+    "SC_reason": "There is a state inconsistency: the robots 'Return the [room] trash can' at [t=3], but they only picked up the 'trash' at [t=1], not the cans themselves.",
+    "CQ_reason": "The robots execute their tasks in parallel, which is efficient and reduces bottlenecks, though there is no cross-robot collaboration."
+   },
+   "baseline_independent": {
+    "TF": 2,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan fails to reflect most goals properly due to chaotic and conflicting actions, such as R3 placing a trash bag into the kitchen bin.",
+    "GF_reason": "The plan uses ungrounded objects like 'larger trash bag' for R4 and 'main trash bin' for R2. Since main goals depend on these, GF is 2.",
+    "SC_reason": "State changes are highly inconsistent. R1 lifts the bag out of the kitchen bin at [t=1], then R3 puts a bag into it at [t=2], and R2 empties it at [t=6].",
+    "CQ_reason": "There is some attempted collaboration (R2 opening the door for R1), but overall the roles are duplicated and actions conflict with each other, making achieving the shared goal difficult."
+   }
+  }
+ }
+}

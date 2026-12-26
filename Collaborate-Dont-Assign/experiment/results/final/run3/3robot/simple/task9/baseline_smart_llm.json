@@ -1,0 +1,239 @@
+{
+  "method": "smart_llm",
+  "task_n": "task9_simple",
+  "raw_result": {
+    "task_n": "task9_simple",
+    "method": "smart_llm",
+    "task_text": "Wash the dirty dishes and utensils, make the bed",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/data/cda_inputs/task9_simple_n3_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/SMART-LLM/logs/cda_task9_simple_12-25-2026-17-14-37-976746",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 28.01475763320923,
+      "prompt_tokens": 17534,
+      "completion_tokens": 1663,
+      "llm_calls": 3,
+      "convert_wall_time_sec": 2.003135919570923,
+      "convert_prompt_tokens": 1160,
+      "convert_completion_tokens": 272,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Wash the dirty dishes and utensils, make the bed\n\nGPT Version: gpt-4o\nTemperature: 0.5\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Lettuce (in Fridge)', 'DishSponge (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot2': ['Knife (in Drawer)', 'Egg (in Fridge)', 'Lettuce (in Fridge)', 'DishSponge (in SinkBasin)', 'Mug (in SinkBasin)'], 'robot3': []}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]",
+    "decomposed_plan_py": "Sure, let's break down the tasks and implement the code for washing the dishes and making the bed.\n\n### Task Description: Wash the dirty dishes and utensils, make the bed\n\n#### GENERAL TASK DECOMPOSITION\n- **SubTask 1**: Wash the Dishes and Utensils. (Skills Required: GoToObject, PickupObject, PutObject, SwitchOn, SwitchOff)\n- **SubTask 2**: Make the Bed. (Skills Required: GoToObject, PickupObject, PutObject)\n\nThese subtasks can be executed independently and in parallel.\n\n#### CODE\n\n```python\ndef wash_dishes_and_utensils():\n    # 0: SubTask 1: Wash the Dishes and Utensils\n    # 1: Go to the Sink.\n    GoToObject('Sink')\n    # 2: Pick up the DishSponge.\n    PickupObject('DishSponge')\n    # 3: Go to each dirty dish or utensil.\n    for item in ['Plate', 'Fork', 'Spoon']:\n        # 4: Pick up the item.\n        PickupObject(item)\n        # 5: Put the item in the Sink.\n        PutObject(item, 'Sink')\n        # 6: Switch on the Faucet to clean the item.\n        SwitchOn('Faucet')\n        # 7: Wait for a while to let the item clean.\n        time.sleep(5)\n        # 8: Switch off the Faucet.\n        SwitchOff('Faucet')\n        # 9: Pick up the cleaned item.\n        PickupObject(item)\n        # 10: Place the cleaned item back on the CounterTop.\n        PutObject(item, 'CounterTop')\n    # 11: Put the DishSponge back on the CounterTop.\n    PutObject('DishSponge', 'CounterTop')\n\ndef make_bed():\n    # 0: SubTask 2: Make the Bed\n    # 1: Go to the Bed.\n    GoToObject('Bed')\n    # 2: Pick up the Blanket.\n    PickupObject('Blanket')\n    # 3: Spread the Blanket neatly on the Bed.\n    PutObject('Blanket', 'Bed')\n    # 4: Pick up the Pillow.\n    PickupObject('Pillow')\n    # 5: Place the Pillow neatly on the Bed.\n    PutObject('Pillow', 'Bed')\n\n# Parallelize SubTask 1 and SubTask 2\ntask1_thread = threading.Thread(target=wash_dishes_and_utensils)\ntask2_thread = threading.Thread(target=make_bed)\n\n# Start executing SubTask 1 and SubTask 2 in parallel\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both SubTask 1 and SubTask 2 to finish\ntask1_thread.join()\ntask2_thread.join()\n\n# Task wash the dirty dishes and utensils, make the bed is done\n```\n\nThis code will handle the washing of dishes and making the bed simultaneously. Each subtask is executed on a separate thread to allow parallel processing.",
+    "allocated_plan_py": "### Task Allocation\n\n#### SubTask 1: Wash the Dishes and Utensils\n- **Skills Required**: GoToObject, PickupObject, PutObject, SwitchOn, SwitchOff\n- **Robots Available**: Robot 1 (fixed in kitchen), Robot 2 (mobile in kitchen)\n\n**Allocation**:\n- Assign **Robot 2** to this task. It is mobile and can access all necessary objects in the kitchen.\n\n#### SubTask 2: Make the Bed\n- **Skills Required**: GoToObject, PickupObject, PutObject\n- **Robots Available**: Robot 3 (mobile in bedroom)\n\n**Allocation**:\n- Assign **Robot 3** to this task. It is already located in the bedroom and has all necessary skills.\n\n### Execution Plan\n\nBoth tasks can be executed independently and in parallel since they do not depend on each other.\n\n```python\nimport threading\n\ndef wash_dishes_and_utensils():\n    # Task for Robot 2\n    GoToObject('Sink')\n    PickupObject('DishSponge')\n    for item in ['Plate', 'Fork', 'Spoon']:\n        PickupObject(item)\n        PutObject(item, 'Sink')\n        SwitchOn('Faucet')\n        time.sleep(5) # Simulate washing time\n        SwitchOff('Faucet')\n        PickupObject(item)\n        PutObject(item, 'CounterTop')\n    PutObject('DishSponge', 'CounterTop')\n\ndef make_bed():\n    # Task for Robot 3\n    GoToObject('Bed')\n    PickupObject('Blanket')\n    PutObject('Blanket', 'Bed')\n    PickupObject('Pillow')\n    PutObject('Pillow', 'Bed')\n\n# Create threads for parallel execution of tasks\ntask1_thread = threading.Thread(target=wash_dishes_and_utensils)\ntask2_thread = threading.Thread(target=make_bed)\n\n# Start threads\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to finish\ntask1_thread.join()\ntask2_thread.join()\n\nprint(\"Tasks completed.\")\n```\n\nThis setup ensures that each robot performs its assigned task efficiently without interference.",
+    "code_plan_py": "Sure, let's break down the tasks and implement the code for washing the dishes and making the bed.\n\n### Task Description: Wash the dirty dishes and utensils, make the bed\n\n#### GENERAL TASK DECOMPOSITION\n- **SubTask 1**: Wash the Dishes and Utensils. (Skills Required: GoToObject, PickupObject, PutObject, SwitchOn, SwitchOff)\n- **SubTask 2**: Make the Bed. (Skills Required: GoToObject, PickupObject, PutObject)\n\nThese subtasks can be executed independently and in parallel.\n\n### TASK ALLOCATION\n\n#### SubTask 1: Wash the Dishes and Utensils\n- **Skills Required**: GoToObject, PickupObject, PutObject, SwitchOn, SwitchOff\n- **Robots Available**: Robot 2 (mobile in kitchen)\n\n**Allocation**:\n- Assign **Robot 2** to this task. It is mobile and can access all necessary objects in the kitchen.\n\n#### SubTask 2: Make the Bed\n- **Skills Required**: GoToObject, PickupObject, PutObject\n- **Robots Available**: Robot 3 (mobile in bedroom)\n\n**Allocation**:\n- Assign **Robot 3** to this task. It is already located in the bedroom and has all necessary skills.\n\n### CODE Solution\n\n```python\nimport threading\nimport time\n\n# Define robot functions\ndef wash_dishes_and_utensils():\n    # Task for Robot 2\n    print(\"Robot 2 starts washing dishes.\")\n    GoToObject('Sink')\n    PickupObject('DishSponge')\n    for item in ['Plate', 'Fork', 'Spoon']:\n        PickupObject(item)\n        PutObject(item, 'Sink')\n        SwitchOn('Faucet')\n        time.sleep(5) # Simulate washing time\n        SwitchOff('Faucet')\n        PickupObject(item)\n        PutObject(item, 'CounterTop')\n    PutObject('DishSponge', 'CounterTop')\n    print(\"Robot 2 finished washing dishes.\")\n\ndef make_bed():\n    # Task for Robot 3\n    print(\"Robot 3 starts making bed.\")\n    GoToObject('Bed')\n    PickupObject('Blanket')\n    PutObject('Blanket', 'Bed')\n    PickupObject('Pillow')\n    PutObject('Pillow', 'Bed')\n    print(\"Robot 3 finished making bed.\")\n\n# Create threads for parallel execution of tasks\ntask1_thread = threading.Thread(target=wash_dishes_and_utensils)\ntask2_thread = threading.Thread(target=make_bed)\n\n# Start threads\ntask1_thread.start()\ntask2_thread.start()\n\n# Wait for both tasks to finish\ntask1_thread.join()\ntask2_thread.join()\n\nprint(\"Tasks completed.\")\n```\n\nThis setup ensures that each robot performs its assigned task efficiently without interference.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R2: Go to the sink.\n- R3: Go to the bed.\n\n[t=1]\n- R2: Pick up the dish sponge.\n- R3: Pick up the blanket.\n\n[t=2]\n- R2: Pick up the item.\n- R3: Put the blanket on the bed.\n\n[t=3]\n- R2: Put the item in the sink.\n- R3: Pick up the pillow.\n\n[t=4]\n- R2: Switch on the faucet.\n- R3: Put the pillow on the bed.\n\n[t=5]\n- R2: Switch off the faucet.\n\n[t=6]\n- R2: Pick up the item.\n\n[t=7]\n- R2: Put the item on the countertop.\n\n[t=8]\n- R2: Put the dish sponge on the countertop.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the sink.",
+        "source": "GoToObject('Sink')"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the dish sponge.",
+        "source": "PickupObject('DishSponge')"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the item.",
+        "source": "PickupObject('item')"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the item in the sink.",
+        "source": "PutObject('item', 'Sink')"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the faucet.",
+        "source": "SwitchOn('Faucet')"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch off the faucet.",
+        "source": "SwitchOff('Faucet')"
+      },
+      {
+        "t": 6,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the item.",
+        "source": "PickupObject('item')"
+      },
+      {
+        "t": 7,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the item on the countertop.",
+        "source": "PutObject('item', 'CounterTop')"
+      },
+      {
+        "t": 8,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the dish sponge on the countertop.",
+        "source": "PutObject('DishSponge', 'CounterTop')"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "GoToObject('Bed')"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the blanket.",
+        "source": "PickupObject('Blanket')"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put the blanket on the bed.",
+        "source": "PutObject('Blanket', 'Bed')"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the pillow.",
+        "source": "PickupObject('Pillow')"
+      },
+      {
+        "t": 4,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put the pillow on the bed.",
+        "source": "PutObject('Pillow', 'Bed')"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "smart_llm",
+      "issues": [],
+      "function_robots": {
+        "wash_dishes_and_utensils": [
+          "robot2"
+        ],
+        "make_bed": [
+          "robot3"
+        ]
+      },
+      "team_action_robots": {
+        "1": "robot2",
+        "2": "robot2",
+        "3": "robot2",
+        "4": "robot2",
+        "5": "robot2",
+        "6": "robot2",
+        "7": "robot2",
+        "8": "robot2",
+        "9": "robot2",
+        "10": "robot3",
+        "11": "robot3",
+        "12": "robot3",
+        "13": "robot3",
+        "14": "robot3"
+      },
+      "actions": [
+        {
+          "id": 1,
+          "raw": "GoToObject('Sink')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 2,
+          "raw": "PickupObject('DishSponge')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 3,
+          "raw": "PickupObject('item')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 4,
+          "raw": "PutObject('item', 'Sink')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 5,
+          "raw": "SwitchOn('Faucet')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 6,
+          "raw": "SwitchOff('Faucet')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 7,
+          "raw": "PickupObject('item')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 8,
+          "raw": "PutObject('item', 'CounterTop')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 9,
+          "raw": "PutObject('DishSponge', 'CounterTop')",
+          "func": "wash_dishes_and_utensils"
+        },
+        {
+          "id": 10,
+          "raw": "GoToObject('Bed')",
+          "func": "make_bed"
+        },
+        {
+          "id": 11,
+          "raw": "PickupObject('Blanket')",
+          "func": "make_bed"
+        },
+        {
+          "id": 12,
+          "raw": "PutObject('Blanket', 'Bed')",
+          "func": "make_bed"
+        },
+        {
+          "id": 13,
+          "raw": "PickupObject('Pillow')",
+          "func": "make_bed"
+        },
+        {
+          "id": 14,
+          "raw": "PutObject('Pillow', 'Bed')",
+          "func": "make_bed"
+        }
+      ],
+      "llm_outputs": [
+        "{\"robots\": {\"wash_dishes_and_utensils\": [\"robot2\"], \"make_bed\": [\"robot3\"]}, \"action_robots\": {\"1\": \"robot2\", \"2\": \"robot2\", \"3\": \"robot2\", \"4\": \"robot2\", \"5\": \"robot2\", \"6\": \"robot2\", \"7\": \"robot2\", \"8\": \"robot2\", \"9\": \"robot2\", \"10\": \"robot3\", \"11\": \"robot3\", \"12\": \"robot3\", \"13\": \"robot3\", \"14\": \"robot3\"}, \"sentences\": {\"1\": \"Go to the sink.\", \"2\": \"Pick up the dish sponge.\", \"3\": \"Pick up the item.\", \"4\": \"Put the item in the sink.\", \"5\": \"Switch on the faucet.\", \"6\": \"Switch off the faucet.\", \"7\": \"Pick up the item.\", \"8\": \"Put the item on the countertop.\", \"9\": \"Put the dish sponge on the countertop.\", \"10\": \"Go to the bed.\", \"11\": \"Pick up the blanket.\", \"12\": \"Put the blanket on the bed.\", \"13\": \"Pick up the pillow.\", \"14\": \"Put the pillow on the bed.\"}}"
+      ],
+      "n_actions": 14,
+      "n_steps": 14
+    }
+  },
+  "llm_judge": null
+}

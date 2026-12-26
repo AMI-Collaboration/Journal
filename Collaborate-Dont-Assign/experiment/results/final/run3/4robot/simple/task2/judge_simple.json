@@ -1,0 +1,63 @@
+{
+ "simple|2|0": {
+  "labels": {
+   "PLAN_A": "baseline_independent",
+   "PLAN_B": "baseline_central",
+   "PLAN_C": "baseline_smart_llm",
+   "PLAN_D": "baseline_lamma_p",
+   "PLAN_E": "ours_cda"
+  },
+  "scores": {
+   "baseline_independent": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 2,
+    "CQ": 2,
+    "TF_reason": "The plan achieves the main goals of turning off the light and turning on the faucet, but includes many redundant and ungrounded actions.",
+    "GF_reason": "R2 and R4 attempt to turn off a light/switch in the bathroom (FP401), but no such object exists in the provided environment list for that room.",
+    "SC_reason": "The faucet is turned on four separate times by different robots across t=1 and t=2, and the light is turned off multiple times, showing a severe lack of consideration for state changes.",
+    "CQ_reason": "All four robots attempt to perform the exact same tasks, leading to duplicated roles and highly inefficient collaboration without proper division of labor."
+   },
+   "baseline_central": {
+    "TF": 5,
+    "GF": 5,
+    "SC": 4,
+    "CQ": 4,
+    "TF_reason": "The plan successfully achieves both goals of the task instruction.",
+    "GF_reason": "The actions use plausible natural language descriptions ('bedroom light' for DeskLamp, 'bathroom faucet' for Faucet) that match the environment.",
+    "SC_reason": "The overall order is reasonable, but R3 turns off the bedroom light at t=1 after R1 has already turned it off at t=0, which is a minor state inconsistency.",
+    "CQ_reason": "R1 and R2 demonstrate parallel execution by handling tasks in different rooms simultaneously. However, R3's redundant action shows slight inefficiency in role division."
+   },
+   "baseline_smart_llm": {
+    "TF": 5,
+    "GF": 4,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "The plan successfully achieves the main goals of the task.",
+    "GF_reason": "The objects 'light switch' and 'faucet' are plausible matches for the DeskLamp and Faucet. There are minor ambiguities in object naming but they are executable.",
+    "SC_reason": "The sequence of navigating to the objects at t=0 and then interacting with them at t=1 is logically consistent and respects prerequisites.",
+    "CQ_reason": "The plan includes explicit collaboration ('together with'), but assigning two robots to flip a single switch or turn a single faucet is an inefficient division of roles."
+   },
+   "baseline_lamma_p": {
+    "TF": 4,
+    "GF": 2,
+    "SC": 5,
+    "CQ": 4,
+    "TF_reason": "The plan reflects the main goals, but relies on ungrounded programmatic object names rather than natural language.",
+    "GF_reason": "The plan uses programmatic IDs ('lightswitch1_bedroom', 'faucet1_bathroom') instead of natural language descriptions matching the provided object list, making them ungrounded.",
+    "SC_reason": "The action order (go to the objects, then switch them) is logically consistent and respects prerequisites.",
+    "CQ_reason": "R1 and R2 efficiently divide the tasks and execute them in parallel, though the overall plan suffers from the ungrounded object references."
+   },
+   "ours_cda": {
+    "TF": 3,
+    "GF": 2,
+    "SC": 3,
+    "CQ": 2,
+    "TF_reason": "The plan fails to turn off the actual room light in the bedroom, only attempting to turn off a non-existent light in the bathroom.",
+    "GF_reason": "R4 attempts to turn off a light in the bathroom (FP401), which does not exist in the environment list.",
+    "SC_reason": "R2 turns on the faucet at t=0 and then redundantly attempts to turn it on again at t=1, showing a state inconsistency.",
+    "CQ_reason": "The collaboration is poorly planned, with R2 providing unnecessary help for an action it already completed, and R4 assigned to an impossible task."
+   }
+  }
+ }
+}

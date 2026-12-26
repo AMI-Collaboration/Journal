@@ -1,0 +1,94 @@
+{
+  "method": "lamma_p",
+  "task_n": "task2_simple",
+  "raw_result": {
+    "task_n": "task2_simple",
+    "method": "lamma_p",
+    "task_text": "Turn off the room light, turn on faucet",
+    "input_file": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/task2_simple_n2_run3.json",
+    "log_folder": "/home/woorikk0077/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Turn_off_the_room_light,_turn_on_faucet_plans_12-25-2026-22-53-52",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 145.25682163238525,
+      "prompt_tokens": 28159,
+      "completion_tokens": 3241,
+      "llm_calls": 9,
+      "llm_calls_with_images": 5,
+      "convert_wall_time_sec": 1.1123771667480469,
+      "convert_prompt_tokens": 235,
+      "convert_completion_tokens": 43,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Turn off the room light, turn on faucet\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': [], 'robot2': ['Cloth (in BathtubBasin)']}\nrobots = [{'name': 'robot1', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bathroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 2\nTotalsubtask = 2",
+    "decomposed_plan_py": "To accomplish the task of turning off the room light and turning on the faucet, we can decompose it into two independent subtasks, as each action is in a different room and can be performed simultaneously by two robots.\n\n### Task Description: Turn off the room light, turn on the faucet\n\n#### SubTask 1: Turn off the room light\n- **Robot**: `robot1`\n- **Location**: Bedroom\n- **Skills Required**: GoToObject, SwitchOff\n\n1. **GoToObject**: Robot goes to the light switch.\n   - **Parameters**: `?robot = robot1`, `?object = lightSwitch`\n   - **Preconditions**: `(not (inaction ?robot))`\n   - **Effects**: `(at ?robot lightSwitch)`, `(not (inaction ?robot))`\n\n2. **SwitchOff**: Robot turns off the light.\n   - **Parameters**: `?robot = robot1`, `?object = lightSwitch`\n   - **Preconditions**: `(not (inaction ?robot))`, `(at ?robot lightSwitch)`\n   - **Effects**: `(switch-off ?robot lightSwitch)`, `(not (inaction ?robot))`\n\n#### SubTask 2: Turn on the faucet\n- **Robot**: `robot2`\n- **Location**: Bathroom\n- **Skills Required**: GoToObject, SwitchOn\n\n1. **GoToObject**: Robot goes to the faucet.\n   - **Parameters**: `?robot = robot2`, `?object = faucet`\n   - **Preconditions**: `(not (inaction ?robot))`\n   - **Effects**: `(at ?robot faucet)`, `(not (inaction ?robot))`\n\n2. **SwitchOn**: Robot turns on the faucet.\n   - **Parameters**: `?robot = robot2`, `?object = faucet`\n   - **Preconditions**: `(not (inaction ?robot))`, `(at ?robot faucet)`\n   - **Effects**: `(switch-on ?robot faucet)`, `(not (inaction ?robot))`\n\n### Execution Plan\n- **Robot1** will execute SubTask 1 in the bedroom.\n- **Robot2** will execute SubTask 2 in the bathroom.\n- These tasks can be executed in parallel since they do not depend on each other.\n\nBy following this plan, both tasks will be completed efficiently using the capabilities of both robots.",
+    "allocated_plan_py": "To achieve the task of turning off the room light and turning on the faucet, we can allocate tasks to each robot based on their location and skills. Here's how we can do it:\n\n### Task Description: Turn off the room light, turn on the faucet\n\n#### SubTask 1: Turn off the room light\n- **Robot**: `robot1`\n- **Location**: Bedroom\n- **Skills Required**: GoToObject, SwitchOff\n\n1. **GoToObject**: Robot goes to the light switch.\n   - **Parameters**: `?robot = robot1`, `?object = lightSwitch`\n   - **Preconditions**: `(not (inaction ?robot))`\n   - **Effects**: `(at ?robot lightSwitch)`, `(not (inaction ?robot))`\n\n2. **SwitchOff**: Robot turns off the light.\n   - **Parameters**: `?robot = robot1`, `?object = lightSwitch`\n   - **Preconditions**: `(at ?robot lightSwitch)`, `(not (inaction ?robot))`\n   - **Effects**: `(switch-off ?robot lightSwitch)`, `(not (inaction ?robot))`\n\n#### SubTask 2: Turn on the faucet\n- **Robot**: `robot2`\n- **Location**: Bathroom\n- **Skills Required**: GoToObject, SwitchOn\n\n1. **GoToObject**: Robot goes to the faucet.\n   - **Parameters**: `?robot = robot2`, `?object = faucet`\n   - **Preconditions**: `(not (inaction ?robot))`\n   - **Effects**: `(at ?robot faucet)`, `(not (inaction ?robot))`\n\n2. **SwitchOn**: Robot turns on the faucet.\n   - **Parameters**: `?robot = robot2`, `?object = faucet`\n   - **Preconditions**:`(at ?robot faucet)`, `(not (inaction ?robot))`\n   - **Effects:**`(switch-on ?robot faucet)`,`(not (inaction ?robot))`\n\n### Execution Plan\n- Assign SubTask 1 to Robot 1 in the bedroom.\n- Assign SubTask 2 to Robot 2 in the bathroom.\n\n### Parallel Execution\nBoth subtasks can be executed in parallel since they are independent of each other and occur in different rooms.\n\nBy utilizing both robots effectively based on their location and skills, we ensure efficient completion of tasks without unnecessary movement or delay.",
+    "combined_plan_py": "To address the task of turning off the room light and turning on the faucet using two robots, we need to correct the subplans and then merge the subtasks using a timed durative actions format. The tasks can be executed in parallel since they are independent and occur in different locations.\n\nBelow is the corrected and merged plan in PDDL format using timed durative actions:\n\n```lisp\n; PDDL Plan for turning off the room light and turning on the faucet\n\n; SubTask 1: Turn off the room light\n; SubTask 2: Turn on the faucet\n\n; Parallel execution using timed durative actions\n\n; Define the start time for both actions\n0.0: (start (go-to-object robot1 lightSwitch))\n0.0: (start (go-to-object robot2 faucet))\n\n; Define the duration for reaching the objects\n; Assuming it takes 1 time unit to reach the light switch and faucet\n1.0: (end (go-to-object robot1 lightSwitch))\n1.0: (end (go-to-object robot2 faucet))\n\n; Define the start time for switching actions after reaching the objects\n1.0: (start (switch-off robot1 lightSwitch))\n1.0: (start (switch-on robot2 faucet))\n\n; Define the duration for switching actions\n; Assuming it takes 1 time unit to switch the light off and the faucet on\n2.0: (end (switch-off robot1 lightSwitch))\n2.0: (end (switch-on robot2 faucet))\n```\n\n### Explanation:\n\n- **GoToObject Actions**: Both robots start moving to their respective objects at time `0.0`. The actions are `(go-to-object robot1 lightSwitch)` and `(go-to-object robot2 faucet)`, and they are completed at time `1.0`.\n\n- **Switch Actions**: At time `1.0`, both robots start their respective switch actions. Robot1 performs `(switch-off robot1 lightSwitch)` and robot2 performs `(switch-on robot2 faucet)`. These actions conclude at time `2.0`.\n\n- **Parallel Execution**: The tasks are designed to be executed in parallel by initiating both `GoToObject` actions at the same start time and completing them simultaneously, followed by the `Switch` actions.\n\nThis PDDL plan format ensures that both tasks are efficiently executed by leveraging the parallel capabilities of the robots.",
+    "code_planpddl_py": "```lisp\n; Corrected PDDL Plan for turning off the room light and turning on the faucet\n\n; SubTask 1: Turn off the room light\n; SubTask 2: Turn on the faucet\n\n; Parallel execution using timed durative actions\n\n; Define the start time for both actions\n0.0: (start (go-to-object robot1 lightSwitch))\n0.0: (start (go-to-object robot2 faucet))\n\n; Define the duration for reaching the objects\n; Assuming it takes 1 time unit to reach the light switch and faucet\n1.0: (end (go-to-object robot1 lightSwitch))\n1.0: (end (go-to-object robot2 faucet))\n\n; Define the start time for switching actions after reaching the objects\n1.0: (start (switch-off robot1 lightSwitch))\n1.0: (start (switch-on robot2 faucet))\n\n; Define the duration for switching actions\n; Assuming it takes 1 time unit to switch the light off and the faucet on\n2.0: (end (switch-off robot1 lightSwitch))\n2.0: (end (switch-on robot2 faucet))\n```",
+    "validated_plan_py": "The provided problem file needs to be validated against the domain file to ensure that all preconditions are met and that the syntax is correct. Let's review the problem file:\n\n1. **Objects**: The problem file defines `robot2` as a robot and `faucet` and `bathroom` as objects. This matches the types defined in the domain.\n\n2. **Initial State**: The initial state includes `(at robot2 bathroom)` and `(inaction robot2)`. These predicates are defined in the domain, so this is correct.\n\n3. **Goal State**: The goal is to have `(switch-on robot2 faucet)`. The `SwitchOn` action in the domain requires:\n   - The robot not be in action (`not(inaction ?robot)`)\n   - The robot must be at the object (`at ?robot ?object`)\n\n   In this case, for `robot2` to switch on `faucet`, it must first go to where `faucet` is located and not be inaction. However, there is no initial information about where the faucet is located, which may cause issues when trying to achieve the goal.\n\n4. **Syntax**: The syntax appears correct with matching parentheses and proper use of keywords.\n\nTo make sure everything aligns with achieving the goal, let's adjust the problem file slightly by ensuring all necessary conditions can be satisfied:\n\n```lisp\n(define (problem turn_on_faucet_problem)\n  (:domain robot2)\n  (:objects\n    robot2 - robot\n    faucet - object\n    bathroom - object\n  )\n  (:init\n    (at robot2 bathroom)\n    (at-location faucet bathroom)\n    (not (inaction robot2))\n  )\n  (:goal\n    (and\n      (switch-on robot2 faucet)\n    )\n  )\n)\n```\n\nIn this version:\n- I added `(at-location faucet bathroom)` to specify where the faucet is located.\n- I changed `(inaction robot2)` to `(not (inaction robot2))` in the initial state because actions require that `robot2` not be inaction according to their preconditions.\n\nThis should allow for successful execution of actions leading up to achieving the goal of switching on the faucet.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the light switch.\n- R2: Go to the faucet.\n\n[t=1]\n- R1: Switch off the light switch.\n- R2: Switch on the faucet.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the light switch.",
+        "source": "(go-to-object robot1 lightSwitch)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the faucet.",
+        "source": "(go-to-object robot2 faucet)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Switch off the light switch.",
+        "source": "(switch-off robot1 lightSwitch)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Switch on the faucet.",
+        "source": "(switch-on robot2 faucet)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(go-to-object robot1 lightSwitch)"
+        },
+        {
+          "id": 2,
+          "raw": "(go-to-object robot2 faucet)"
+        },
+        {
+          "id": 3,
+          "raw": "(switch-off robot1 lightSwitch)"
+        },
+        {
+          "id": 4,
+          "raw": "(switch-on robot2 faucet)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the light switch.\", \"2\": \"Go to the faucet.\", \"3\": \"Switch off the light switch.\", \"4\": \"Switch on the faucet.\"}}"
+      ],
+      "n_actions": 4,
+      "n_steps": 4
+    }
+  },
+  "llm_judge": null
+}
