@@ -1,0 +1,182 @@
+{
+  "method": "lamma_p",
+  "task_n": "mat_vague_8",
+  "raw_result": {
+    "task_n": "mat_vague_8",
+    "method": "lamma_p",
+    "task_text": "Parallely gather up 3 school supplies on the bed",
+    "input_file": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/mat_vague_8_n4_run1.json",
+    "log_folder": "/mnt/c/Users/shin/Desktop/CDA/journal_co/Collaborate-Dont-Assign/LaMMA-P/logs/Parallely_gather_up_3_school_supplies_on_the_bed_plans_12-22-2026-03-20-51",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 144.67029404640198,
+      "prompt_tokens": 31678,
+      "completion_tokens": 4579,
+      "llm_calls": 9,
+      "llm_calls_with_images": 5,
+      "convert_wall_time_sec": 4.500149250030518,
+      "convert_prompt_tokens": 321,
+      "convert_completion_tokens": 119,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Parallely gather up 3 school supplies on the bed\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': [], 'robot2': [], 'robot3': [], 'robot4': []}\nrobots = [{'name': 'robot1', 'room': 'bedroom', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'bedroom', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot3', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'bedroom', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 2",
+    "decomposed_plan_py": "To complete the task of gathering 3 school supplies on the bed, we'll use the capabilities of the robots. Since the task can be parallelized, we can assign different robots to gather different items simultaneously. Here’s a possible approach:\n\n### Task: Gather 3 School Supplies on the Bed\n\n**Subtask 1: Robot1 gathers Item 1**\n- **GoToObject**: Robot1 goes to the location of the first item.\n  - Parameters: `?robot = robot1`, `?object = item1`\n  - Preconditions: `(not (inaction robot1))`\n  - Effects: `(at robot1 item1)`, `(not (inaction robot1))`\n  \n- **PickupObject**: Robot1 picks up the first item.\n  - Parameters: `?robot = robot1`, `?object = item1`, `?location = item1Location`\n  - Preconditions: `(at-location item1 item1Location)`, `(at robot1 item1Location)`, `(not (inaction robot1))`\n  - Effects: `(holding robot1 item1)`, `(not (inaction robot1))`\n\n- **GoToObject**: Robot1 goes to the bed.\n  - Parameters: `?robot = robot1`, `?object = bed`\n  - Preconditions: `(not (inaction robot1))`\n  - Effects: `(at robot1 bed)`, `(not (inaction robot1))`\n\n- **PutObject**: Robot1 places the first item on the bed.\n  - Parameters: `?robot = robot1`, `?object = item1`, `?location = bed`\n  - Preconditions: `(holding robot1 item1)`, `(at robot1 bed)`, `(not (inaction robot1))`\n  - Effects: `(at-location item1 bed)`, `(not (holding robot1 item1))`, `(not (inaction robot1))`\n\n**Subtask 2: Robot2 gathers Item 2**\n- Repeat the same sequence of actions as Subtask 1 for Robot2 and the second item.\n\n**Subtask 3: Robot3 gathers Item 3**\n- Repeat the same sequence of actions as Subtask 1 for Robot3 and the third item.\n\n### Notes:\n- **Robot4** can be used as a backup or to assist if any other robot encounters an issue.\n- Ensure each robot is initialized with `(not (inaction ?robot))` before starting the task.\n- The exact items and their locations would need to be specified based on the visual inputs from the robots.\n\nBy coordinating the actions of the robots in parallel, the task can be completed efficiently.",
+    "allocated_plan_py": "To complete the task of gathering 3 school supplies on the bed, we can use the capabilities of the robots efficiently. Since all robots are in the same room, we can parallelize some tasks. Here’s a possible solution:\n\n### Task: Gather 3 School Supplies on the Bed\n\n**Subtask Allocation:**\n\n1. **Robot1 gathers Item 1**\n   - **Skills Used**: `GoToObject`, `PickupObject`, `PutObject`\n   - **Action Sequence**:\n     - **GoToObject**: Robot1 goes to Item 1.\n     - **PickupObject**: Robot1 picks up Item 1.\n     - **GoToObject**: Robot1 goes to the bed.\n     - **PutObject**: Robot1 places Item 1 on the bed.\n\n2. **Robot2 gathers Item 2**\n   - **Skills Used**: Same as Robot1\n   - **Action Sequence**:\n     - Repeat similar actions for Item 2.\n\n3. **Robot3 gathers Item 3**\n   - **Skills Used**: Same as Robot1\n   - **Action Sequence**:\n     - Repeat similar actions for Item 3.\n\n### Observations and Strategy:\n\n- All robots have similar skills needed for gathering items and placing them on the bed.\n- Since all robots are in proximity to each other and have overlapping fields of view, they can work simultaneously without needing to move between rooms.\n- Given that Robots 3 and 4 are mobile, they could be used if additional movement within or between rooms were required, but this isn’t necessary here.\n\n### Execution Plan:\n\n- Assign each robot a different item visible in their respective images or field of view.\n- Start all tasks in parallel since there is no dependency between them.\n  \nBy utilizing each robot's capabilities effectively, this task can be completed quickly and efficiently with minimal coordination overhead.",
+    "combined_plan_py": "To create a PDDL plan using timed durative actions for the task of gathering three school supplies and placing them on the bed, we'll need to ensure the plan is formatted correctly. The durative actions will reflect the parallel nature of the task. Here's a corrected and merged PDDL plan:\n\n```pddl\n; PDDL Plan for Gathering 3 School Supplies\n\n; Define durative actions for each robot's task\n; Time is in arbitrary units, assuming each action takes 1 time unit for simplicity\n\n0.0: (start (GoToObject robot1 item1))\n0.0: (start (GoToObject robot2 item2))\n0.0: (start (GoToObject robot3 item3))\n\n1.0: (end (GoToObject robot1 item1))\n1.0: (end (GoToObject robot2 item2))\n1.0: (end (GoToObject robot3 item3))\n\n1.0: (start (PickupObject robot1 item1))\n1.0: (start (PickupObject robot2 item2))\n1.0: (start (PickupObject robot3 item3))\n\n2.0: (end (PickupObject robot1 item1))\n2.0: (end (PickupObject robot2 item2))\n2.0: (end (PickupObject robot3 item3))\n\n2.0: (start (GoToObject robot1 bed))\n2.0: (start (GoToObject robot2 bed))\n2.0: (start (GoToObject robot3 bed))\n\n3.0: (end (GoToObject robot1 bed))\n3.0: (end (GoToObject robot2 bed))\n3.0: (end (GoToObject robot3 bed))\n\n3.0: (start (PutObject robot1 item1 bed))\n3.0: (start (PutObject robot2 item2 bed))\n3.0: (start (PutObject robot3 item3 bed))\n\n4.0: (end (PutObject robot1 item1 bed))\n4.0: (end (PutObject robot2 item2 bed))\n4.0: (end (PutObject robot3 item3 bed))\n\n; Durative Action Definitions (for reference)\n\n(:durative-action GoToObject\n  :parameters (?robot - robot ?object - object)\n  :duration (= ?duration 1)\n  :condition (and (at start (not (inaction ?robot))))\n  :effect (and (at end (at ?robot ?object)) (at end (not (inaction ?robot)))))\n\n(:durative-action PickupObject\n  :parameters (?robot - robot ?object - object)\n  :duration (= ?duration 1)\n  :condition (and (at start (at ?robot ?object)) (at start (not (inaction ?robot))))\n  :effect (and (at end (holding ?robot ?object)) (at end (not (inaction ?robot)))))\n\n(:durative-action PutObject\n  :parameters (?robot - robot ?object - object ?location - location)\n  :duration (= ?duration 1)\n  :condition (and (at start (holding ?robot ?object)) (at start (at ?robot ?location)) (at start (not (inaction ?robot))))\n  :effect (and (at end (at-location ?object ?location)) (at end (not (holding ?robot ?object))) (at end (not (inaction ?robot)))))\n```\n\n### Explanation:\n- **Parallel Execution**: The plan uses timed actions to ensure that all robots perform their tasks in parallel.\n- **Corrected Variables**: The variables for locations are corrected to reflect the objects themselves, assuming each object has a known location.\n- **Durative Actions**: Each action has a start and end time, and the conditions and effects are clearly defined.\n- **Time Units**: The time units are arbitrary, and each action is assumed to take 1 time unit for simplicity. Adjust as necessary for actual task durations.\n- **Backup Robot**: Robot4 is not included in this plan but can be added if needed to handle contingencies.",
+    "code_planpddl_py": "Here's the corrected PDDL plan with the variable names adjusted:\n\n```pddl\n; PDDL Plan for Gathering 3 School Supplies\n\n; Define durative actions for each robot's task\n; Time is in arbitrary units, assuming each action takes 1 time unit for simplicity\n\n0.0: (start (GoToObject robot1 item1))\n0.0: (start (GoToObject robot2 item2))\n0.0: (start (GoToObject robot3 item3))\n\n1.0: (end (GoToObject robot1 item1))\n1.0: (end (GoToObject robot2 item2))\n1.0: (end (GoToObject robot3 item3))\n\n1.0: (start (PickupObject robot1 item1))\n1.0: (start (PickupObject robot2 item2))\n1.0: (start (PickupObject robot3 item3))\n\n2.0: (end (PickupObject robot1 item1))\n2.0: (end (PickupObject robot2 item2))\n2.0: (end (PickupObject robot3 item3))\n\n2.0: (start (GoToObject robot1 bed))\n2.0: (start (GoToObject robot2 bed))\n2.0: (start (GoToObject robot3 bed))\n\n3.0: (end (GoToObject robot1 bed))\n3.0: (end (GoToObject robot2 bed))\n3.0: (end (GoToObject robot3 bed))\n\n3.0: (start (PutObject robot1 item1 bed))\n3.0: (start (PutObject robot2 item2 bed))\n3.0: (start (PutObject robot3 item3 bed))\n\n4.0: (end (PutObject robot1 item1 bed))\n4.0: (end (PutObject robot2 item2 bed))\n4.0: (end (PutObject robot3 item3 bed))\n```\n\n### Explanation:\n- **Variable Names**: Adjusted to reflect the items and locations directly without additional location variables.\n- **Parallel Execution**: Actions are timed to execute in parallel for efficiency.\n- **Durative Actions**: Each action has a start and end time, maintaining the structure of timed durative actions.",
+    "validated_plan_py": "The problem file has a few issues that need to be addressed to ensure it aligns with the domain description and is syntactically correct. Let's validate and correct it:\n\n1. The initial state `(inaction robot1)` should not be included because the actions in the domain require `not(inaction ?robot)` as a precondition, meaning the robot must not be in an inactive state to perform any action.\n\n2. The initial location of `robot1` should be specified correctly, but there is no object named `room`. We need to ensure that all objects are defined correctly.\n\n3. The goal condition is correct as it specifies the desired end state for `item1`.\n\nHere's a revised version of the problem file:\n\n```lisp\n(define (problem place_item_on_bed_problem)\n  (:domain robot1)\n  (:objects\n    robot1 - robot\n    item1 - object\n    table bed - object\n  )\n  (:init\n    (at robot1 table) ; Assuming 'table' is where 'robot1' starts since 'room' was undefined.\n    (at-location item1 table)\n  )\n  (:goal\n    (and\n      (at-location item1 bed)\n    )\n  )\n)\n```\n\nChanges made:\n- Added `table` as an object in the problem definition.\n- Removed `(inaction robot1)` from the initial state since actions require the robot not to be inactive.\n- Changed `(at robot1 room)` to `(at robot1 table)` assuming that 'table' is a valid starting point for `robot1` since 'room' was not defined as an object.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to item1.\n- R2: Go to item2.\n- R3: Go to item3.\n\n[t=1]\n- R1: Pick up item1.\n- R2: Pick up item2.\n- R3: Pick up item3.\n\n[t=2]\n- R1: Go to the bed.\n- R2: Go to the bed.\n- R3: Go to the bed.\n\n[t=3]\n- R1: Put item1 on the bed.\n- R2: Put item2 on the bed.\n- R3: Put item3 on the bed.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to item1.",
+        "source": "(GoToObject robot1 item1)"
+      },
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to item2.",
+        "source": "(GoToObject robot2 item2)"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to item3.",
+        "source": "(GoToObject robot3 item3)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up item1.",
+        "source": "(PickupObject robot1 item1)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up item2.",
+        "source": "(PickupObject robot2 item2)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up item3.",
+        "source": "(PickupObject robot3 item3)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "(GoToObject robot1 bed)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "(GoToObject robot2 bed)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the bed.",
+        "source": "(GoToObject robot3 bed)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put item1 on the bed.",
+        "source": "(PutObject robot1 item1 bed)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put item2 on the bed.",
+        "source": "(PutObject robot2 item2 bed)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Put item3 on the bed.",
+        "source": "(PutObject robot3 item3 bed)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(GoToObject robot1 item1)"
+        },
+        {
+          "id": 2,
+          "raw": "(GoToObject robot2 item2)"
+        },
+        {
+          "id": 3,
+          "raw": "(GoToObject robot3 item3)"
+        },
+        {
+          "id": 4,
+          "raw": "(PickupObject robot1 item1)"
+        },
+        {
+          "id": 5,
+          "raw": "(PickupObject robot2 item2)"
+        },
+        {
+          "id": 6,
+          "raw": "(PickupObject robot3 item3)"
+        },
+        {
+          "id": 7,
+          "raw": "(GoToObject robot1 bed)"
+        },
+        {
+          "id": 8,
+          "raw": "(GoToObject robot2 bed)"
+        },
+        {
+          "id": 9,
+          "raw": "(GoToObject robot3 bed)"
+        },
+        {
+          "id": 10,
+          "raw": "(PutObject robot1 item1 bed)"
+        },
+        {
+          "id": 11,
+          "raw": "(PutObject robot2 item2 bed)"
+        },
+        {
+          "id": 12,
+          "raw": "(PutObject robot3 item3 bed)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to item1.\", \"2\": \"Go to item2.\", \"3\": \"Go to item3.\", \"4\": \"Pick up item1.\", \"5\": \"Pick up item2.\", \"6\": \"Pick up item3.\", \"7\": \"Go to the bed.\", \"8\": \"Go to the bed.\", \"9\": \"Go to the bed.\", \"10\": \"Put item1 on the bed.\", \"11\": \"Put item2 on the bed.\", \"12\": \"Put item3 on the bed.\"}}"
+      ],
+      "n_actions": 12,
+      "n_steps": 12
+    }
+  },
+  "llm_judge": null
+}
