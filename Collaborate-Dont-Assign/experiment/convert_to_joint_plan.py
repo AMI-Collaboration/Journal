@@ -153,7 +153,8 @@ def extract_smart(code_text: str):
     return functions, order, issues
 
 
-_PDDL_LINE = re.compile(r"^\s*\(?\s*(\d+(?:\.\d+)?)\s*:\s*\(\s*(?:(start|end)\s+)?\(?\s*([A-Za-z_][\w-]*)([^()]*)\)", re.I)
+# 시간 뒤의 ":"는 없어도 된다: "(0.0 (goto robot1 desk))" 형식 (mat_vague_7, run10)
+_PDDL_LINE = re.compile(r"^\s*\(?\s*(\d+(?:\.\d+)?)\s*:?\s*\(\s*(?:(start|end)\s+)?\(?\s*([A-Za-z_][\w-]*)([^()]*)\)", re.I)
 
 
 def extract_lamma(plan_text: str):

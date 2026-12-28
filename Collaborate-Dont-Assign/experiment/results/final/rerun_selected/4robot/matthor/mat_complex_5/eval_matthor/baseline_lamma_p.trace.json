@@ -83,9 +83,20 @@
     "agent": 2,
     "tag": null,
     "text": "Start slicing the potato with the knife.",
-    "kind": "unsupported",
-    "why": "verb has no official skill",
-    "calls": []
+    "kind": "interaction",
+    "why": null,
+    "calls": [
+     {
+      "skill": "SliceObject",
+      "phrases": [
+       "potato"
+      ],
+      "args": [
+       "Potato"
+      ],
+      "unresolved": []
+     }
+    ]
    },
    {
     "t": 0,
@@ -93,9 +104,20 @@
     "agent": 3,
     "tag": null,
     "text": "Start cleaning the plate in the sink.",
-    "kind": "unsupported",
-    "why": "verb has no official skill",
-    "calls": []
+    "kind": "official_noop",
+    "why": "CleanObject is queued but never executed by aithor_connect.py",
+    "calls": [
+     {
+      "skill": "CleanObject",
+      "phrases": [
+       "plate"
+      ],
+      "args": [
+       "Plate"
+      ],
+      "unresolved": []
+     }
+    ]
    },
    {
     "t": 1,
@@ -103,8 +125,8 @@
     "agent": 2,
     "tag": null,
     "text": "Finish slicing the potato with the knife.",
-    "kind": "unsupported",
-    "why": "verb has no official skill",
+    "kind": "end_marker",
+    "why": "end of a durative action (the action is its Start line)",
     "calls": []
    },
    {
@@ -113,8 +135,8 @@
     "agent": 3,
     "tag": null,
     "text": "Finish cleaning the plate in the sink.",
-    "kind": "unsupported",
-    "why": "verb has no official skill",
+    "kind": "end_marker",
+    "why": "end of a durative action (the action is its Start line)",
     "calls": []
    },
    {
@@ -123,9 +145,22 @@
     "agent": 2,
     "tag": null,
     "text": "Start putting the sliced potato on the plate.",
-    "kind": "unsupported",
-    "why": "verb has no official skill",
-    "calls": []
+    "kind": "interaction",
+    "why": null,
+    "calls": [
+     {
+      "skill": "PutObject",
+      "phrases": [
+       "sliced potato",
+       "plate"
+      ],
+      "args": [
+       "Potato",
+       "Plate"
+      ],
+      "unresolved": []
+     }
+    ]
    },
    {
     "t": 4,
@@ -133,8 +168,8 @@
     "agent": 2,
     "tag": null,
     "text": "Finish putting the sliced potato on the plate.",
-    "kind": "unsupported",
-    "why": "verb has no official skill",
+    "kind": "end_marker",
+    "why": "end of a durative action (the action is its Start line)",
     "calls": []
    }
   ],
@@ -145,7 +180,7 @@
      "robot": "R3",
      "t": [
       0,
-      1
+      0
      ]
     },
     {
@@ -160,29 +195,107 @@
    [
     {
      "name": "subtask_3",
-     "robot": "R4",
-     "t": [
-      2,
-      2
-     ]
-    }
-   ],
-   [
-    {
-     "name": "subtask_4",
      "robot": "R3",
      "t": [
       3,
-      4
+      3
      ]
     }
    ]
   ],
-  "code_plan": "def subtask_1(robot):\n    # t=0: Start slicing the potato with the knife.\n    # no official skill (verb has no official skill)\n    # t=1: Finish slicing the potato with the knife.\n    # no official skill (verb has no official skill)\n    pass\n\ndef subtask_2(robot):\n    # t=0: Start cleaning the plate in the sink.\n    # no official skill (verb has no official skill)\n    pass\n\ndef subtask_3(robot):\n    # t=2: Finish cleaning the plate in the sink.\n    # no official skill (verb has no official skill)\n    pass\n\ndef subtask_4(robot):\n    # t=3: Start putting the sliced potato on the plate.\n    # no official skill (verb has no official skill)\n    # t=4: Finish putting the sliced potato on the plate.\n    # no official skill (verb has no official skill)\n    pass\n\ntask1_thread = threading.Thread(target=subtask_1, args=(robots[2],))\ntask2_thread = threading.Thread(target=subtask_2, args=(robots[3],))\n\ntask1_thread.start()\ntask2_thread.start()\n\ntask1_thread.join()\ntask2_thread.join()\n\nsubtask_3(robots[3])\n\nsubtask_4(robots[2])",
-  "action_steps": 6,
+  "code_plan": "def subtask_1(robot):\n    # t=0: Start slicing the potato with the knife.\n    SliceObject(robot, 'Potato')\n\ndef subtask_2(robot):\n    # t=0: Start cleaning the plate in the sink.\n    CleanObject(robot, 'Plate')\n\ndef subtask_3(robot):\n    # t=3: Start putting the sliced potato on the plate.\n    PutObject(robot, 'Potato', 'Plate')\n\ntask1_thread = threading.Thread(target=subtask_1, args=(robots[2],))\ntask2_thread = threading.Thread(target=subtask_2, args=(robots[3],))\n\ntask1_thread.start()\ntask2_thread.start()\n\ntask1_thread.join()\ntask2_thread.join()\n\nsubtask_3(robots[2])",
+  "action_steps": 3,
   "makespan": 5
  },
- "trace": [],
+ "trace": [
+  {
+   "t": 0,
+   "robot": "R3",
+   "agent": 2,
+   "plan_step": "Start slicing the potato with the knife.",
+   "skill": "SliceObject",
+   "skill_args": [
+    "Potato"
+   ],
+   "action": "GoToObject",
+   "counted": false,
+   "success": true,
+   "error": "",
+   "official_would_crash": false,
+   "target": "Potato|-01.80|+00.91|+00.52",
+   "nav_steps": 26,
+   "objectId": "Potato|-01.80|+00.91|+00.52",
+   "reached": true
+  },
+  {
+   "t": 0,
+   "robot": "R3",
+   "agent": 2,
+   "plan_step": "Start slicing the potato with the knife.",
+   "skill": "SliceObject",
+   "skill_args": [
+    "Potato"
+   ],
+   "action": "SliceObject",
+   "counted": true,
+   "success": true,
+   "error": "",
+   "official_would_crash": false,
+   "objectId": "Potato|-01.80|+00.91|+00.52"
+  },
+  {
+   "t": 0,
+   "robot": "R4",
+   "agent": 3,
+   "plan_step": "Start cleaning the plate in the sink.",
+   "skill": "CleanObject",
+   "skill_args": [
+    "Plate"
+   ],
+   "action": "GoToObject",
+   "counted": false,
+   "success": true,
+   "error": "",
+   "official_would_crash": false,
+   "target": "Plate|-03.01|+00.90|+03.68",
+   "nav_steps": 32,
+   "objectId": "Plate|-03.01|+00.90|+03.68",
+   "reached": true
+  },
+  {
+   "t": 0,
+   "robot": "R4",
+   "agent": 3,
+   "plan_step": "Start cleaning the plate in the sink.",
+   "skill": "CleanObject",
+   "skill_args": [
+    "Plate"
+   ],
+   "action": "CleanObject",
+   "counted": false,
+   "success": null,
+   "error": "queued by the official skill; exec_actions has no CleanObject branch",
+   "official_would_crash": false,
+   "objectId": "Plate|-03.01|+00.90|+03.68"
+  },
+  {
+   "t": 3,
+   "robot": "R3",
+   "agent": 2,
+   "plan_step": "Start putting the sliced potato on the plate.",
+   "skill": "PutObject",
+   "skill_args": [
+    "Potato",
+    "Plate"
+   ],
+   "action": "PutObject",
+   "counted": true,
+   "success": false,
+   "error": "Can't place an object if Agent isn't holding anything",
+   "official_would_crash": false,
+   "objectId": "Plate|-03.01|+00.90|+03.68"
+  }
+ ],
  "final_objects": [
   {
    "name": "Apple_8a347234",
@@ -513,7 +626,15 @@
     "Bread|-01.52|+00.96|+00.28",
     "PepperShaker|-01.72|+00.87|+00.40",
     "Lettuce|-01.67|+00.96|+00.10",
-    "Potato|-01.80|+00.91|+00.52"
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_0",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_4",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_3",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_6",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_5",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_2",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_7",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_8",
+    "Potato|-01.80|+00.91|+00.52|PotatoSliced_1"
    ],
    "parentReceptacles": [
     "Floor|-01.72|-00.08|+02.08"
@@ -858,7 +979,7 @@
    "name": "Potato_0d730430",
    "objectId": "Potato|-01.80|+00.91|+00.52",
    "objectType": "Potato",
-   "isSliced": false,
+   "isSliced": true,
    "isToggled": false,
    "temperature": "RoomTemp",
    "isCooked": false,
@@ -866,9 +987,7 @@
    "isPickedUp": false,
    "isBroken": false,
    "receptacleObjectIds": null,
-   "parentReceptacles": [
-    "DiningTable|-01.40|+00.01|+00.24"
-   ]
+   "parentReceptacles": null
   },
   {
    "name": "SaltShaker_9c3648ef",
@@ -1156,6 +1275,150 @@
    "receptacleObjectIds": null,
    "parentReceptacles": [
     "CounterTop|-03.38|+00.95|+03.34"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_1",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_0",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_2",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_1",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_3",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_2",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_4",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_3",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_5",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_4",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_6",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_5",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_7",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_6",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_8",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_7",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
+   ]
+  },
+  {
+   "name": "Potato_15_Slice_9",
+   "objectId": "Potato|-01.80|+00.91|+00.52|PotatoSliced_8",
+   "objectType": "PotatoSliced",
+   "isSliced": false,
+   "isToggled": false,
+   "temperature": "RoomTemp",
+   "isCooked": false,
+   "isOpen": false,
+   "isPickedUp": false,
+   "isBroken": false,
+   "receptacleObjectIds": null,
+   "parentReceptacles": [
+    "DiningTable|-01.40|+00.01|+00.24"
    ]
   }
  ],

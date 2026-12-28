@@ -73,7 +73,7 @@ def score(run, mode, fields, max_trans):
     plan, trace, final = run["plan"], run["trace"], run["final_objects"]
     reasons = {}
     no_trans = M.append_trans_ctr(plan["code_plan"])
-    acting = [s for s in plan["steps"] if s["kind"] != "communication"]
+    acting = [s for s in plan["steps"] if s["kind"] not in adapter.NO_ACTION]
     try:
         g = (M.gcr_original if mode == "original_code" else M.gcr_paper)(final, fields["object_states"])
         if g["GCR"] is None:

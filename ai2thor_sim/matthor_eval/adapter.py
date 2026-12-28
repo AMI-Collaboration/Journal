@@ -59,6 +59,37 @@ _VERBS = [  # (regex on the start of the sentence, skill template)
 _VERBS = [(re.compile("^" + p, re.I), s) for p, s in _VERBS]
 
 
+# A durative action written as two lines ("Start slicing the potato." ... "Finish slicing the potato."),
+# as the PDDL-to-joint-plan conversion of LaMMA-P writes it: the Start line is the action, the Finish
+# line only marks its end. The -ing form is read as the verb itself (same skill, nothing added).
+_DURATIVE = re.compile(r"^(start|begin|finish|end|complete)(?:s|ing)?\s+(?=\w+ing\b)", re.I)
+_GERUND = {
+    "going": "go", "moving": "move", "navigating": "navigate", "walking": "walk",
+    "picking": "pick", "taking": "take", "grabbing": "grab", "getting": "get",
+    "putting": "put", "placing": "place", "storing": "store", "inserting": "insert", "setting": "set",
+    "dropping": "drop", "bringing": "bring", "carrying": "carry", "transporting": "transport",
+    "throwing": "throw", "slicing": "slice", "cutting": "cut", "chopping": "chop",
+    "breaking": "break", "smashing": "smash", "opening": "open", "closing": "close",
+    "switching": "switch", "turning": "turn", "washing": "wash", "cleaning": "clean", "rinsing": "rinse",
+    "giving": "give", "handing": "hand", "passing": "pass", "receiving": "receive",
+    "asking": "ask", "telling": "tell", "requesting": "request",
+}
+NO_ACTION = ("communication", "end_marker")       # step kinds that are not actions of the plan
+
+
+def durative(sentence):
+    """-> (phase, sentence with the plain verb). phase: "start" | "end" | None (not a durative line)."""
+    s = sentence.strip()
+    m = _DURATIVE.match(s)
+    if not m:
+        return None, sentence
+    phase = "start" if m.group(1).lower() in ("start", "begin") else "end"
+    rest = s[m.end():]
+    word = rest.split(None, 1)[0]
+    base = _GERUND.get(word.lower())
+    return phase, (base + rest[len(word):]) if base else rest
+
+
 def _strip_np(s):
     s = re.sub(r"[\[\]\.]", " ", s).strip()
     s = re.sub(r"^(?:the|a|an|some|all(?: the)?)\s+", "", s, flags=re.I)
@@ -69,6 +100,7 @@ def parse_sentence(sentence):
     """-> (template, object phrases, receptacle phrase or None)."""
     s = sentence.strip().rstrip(".").strip()
     s = re.sub(r"\s+for\s+R\d+\b", "", s)                       # "... for R1": who is helped, not an object
+    s = re.sub(r"\s+(?:with|using)\s+(?:the|a|an)\s+[\w ]+$", "", s, flags=re.I)   # "... with the knife": the tool, not the target
     for rx, skill in _VERBS:
         m = rx.match(s)
         if not m:
@@ -115,6 +147,8 @@ def resolve(phrase, scene_types, skill=None):
     for cand in (k, k[:-1] if k.endswith("s") else None, k[:-2] if k.endswith("es") else None):
         if cand and cand in low:
             return low[cand]
+    if k.endswith("location") and len(k) > 8:        # "the apple location" = where the apple is
+        return resolve(k[:-8], scene_types, skill)
     table = dict(SYNONYMS)
     if skill in ("SwitchOn", "SwitchOff"):
         table.update(TOGGLE_SYNONYMS)
@@ -138,7 +172,7 @@ def resolve(phrase, scene_types, skill=None):
 def build(joint_plan_text, scene_types):
     """Joint plan text + object types of the scene -> plan dict used by the executor and the metrics.
 
-    step["kind"]: interaction | navigation | official_noop | unsupported | communication
+    step["kind"]: interaction | navigation | official_noop | unsupported | communication | end_marker
     step["calls"]: [{"skill", "args", "phrases", "unresolved"}]  (official skill calls, in order)
 
     Fixed translation rules that are not one-to-one:
@@ -150,11 +184,16 @@ def build(joint_plan_text, scene_types):
         executor queues and then ignores (no simulator action, not counted in Exe).
       * give / receive between robots, and any other verb -> unsupported (no official skill)
       * "Ask R2 to ..."                  -> communication (a message, not an action)
+      * "Start slicing X" / "Finish slicing X" -> the Start line is read as "Slice X"; the Finish line
+        is an end marker (no action, not counted). Same for every -ing verb in _GERUND.
+      * "... with the knife" (tool) is dropped: official skills take the target only
+      * "the X location" is read as X
     """
     steps = parse_joint_plan(joint_plan_text)
     holding = {}                                   # robot -> set of object keys picked up in the plan text
     for s in sorted(steps, key=lambda x: (x["t"], x["line"])):
-        template, objs, recp = parse_sentence(s["text"])
+        phase, sentence = durative(s["text"])
+        template, objs, recp = parse_sentence(sentence)
         s.update(template=template, calls=[], why=None)
         held = holding.setdefault(s["robot"], set())
 
@@ -168,7 +207,9 @@ def build(joint_plan_text, scene_types):
         def okey(p):
             return resolve(p, scene_types) or _key(p)
 
-        if template == "COMMUNICATION":
+        if phase == "end":
+            s["kind"], s["why"] = "end_marker", "end of a durative action (the action is its Start line)"
+        elif template == "COMMUNICATION":
             s["kind"], s["why"] = "communication", "message to another robot"
         elif template in ("HANDOVER", "UNKNOWN"):
             s["kind"] = "unsupported"
@@ -207,7 +248,7 @@ def build(joint_plan_text, scene_types):
     plan = {"steps": steps}
     plan.update(structure(steps))
     plan["code_plan"] = code_plan(plan)
-    acting = [s for s in steps if s["kind"] != "communication"]
+    acting = [s for s in steps if s["kind"] not in NO_ACTION]
     plan["action_steps"] = sum(max(1, len(s["calls"])) for s in acting)
     plan["makespan"] = (max(s["t"] for s in steps) + 1) if steps else 0
     return plan
@@ -224,7 +265,7 @@ def structure(steps):
            completes their sub-tasks, allowing another group to take over" (Sec. V-A).
     Messages ("Ask R2 to ...") are not actions and do not make a robot active.
     """
-    acting = sorted((s for s in steps if s["kind"] != "communication"), key=lambda x: (x["t"], x["line"]))
+    acting = sorted((s for s in steps if s["kind"] not in NO_ACTION), key=lambda x: (x["t"], x["line"]))
     blocks = []
     last = {}
     for s in acting:

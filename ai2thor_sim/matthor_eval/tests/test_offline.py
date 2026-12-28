@@ -309,6 +309,31 @@ class Adapter(unittest.TestCase):
         self.assertEqual(calls, [("R1", "PickupObject", ["Mug"]), ("R1", "PutObject", ["Mug", "GarbageCan"]),
                                  ("R2", "PickupObject", ["Tomato"]), ("R2", "PutObject", ["Tomato", "CounterTop"])])
 
+    def test_durative_start_finish_lines(self):
+        # the way LaMMA-P's PDDL plan is written as a joint plan: Start = the action, Finish = end marker
+        text = plan((0, "R3", "Start slicing the potato with the knife."), (0, "R4", "Start cleaning the plate in the sink."),
+                    (1, "R3", "Finish slicing the potato with the knife."), (2, "R4", "Finish cleaning the plate in the sink."),
+                    (3, "R3", "Start putting the sliced potato on the plate."), (4, "R3", "Finish putting the sliced potato on the plate."),
+                    (5, "R1", "Start identifying electronics."), (6, "R1", "Finish identifying electronics."))
+        p = adapter.build(text, KITCHEN)
+        self.assertEqual([s["kind"] for s in p["steps"]],
+                         ["interaction", "official_noop", "end_marker", "end_marker", "interaction", "end_marker",
+                          "unsupported", "end_marker"])
+        calls = [(c["skill"], c["args"]) for s in p["steps"] for c in s["calls"]]
+        self.assertEqual(calls, [("SliceObject", ["Potato"]), ("CleanObject", ["Plate"]), ("PutObject", ["Potato", "Plate"])])
+        self.assertEqual(p["action_steps"], 4)                              # end markers are not actions
+        same = adapter.build(plan((0, "R3", "Slice the potato."), (0, "R4", "Clean the plate in the sink."),
+                                  (3, "R3", "Put the sliced potato on the plate."), (5, "R1", "Identify electronics.")), KITCHEN)
+        self.assertEqual(calls, [(c["skill"], c["args"]) for s in same["steps"] for c in s["calls"]])
+        self.assertEqual(p["action_steps"], same["action_steps"])
+
+    def test_tool_phrase_and_location_suffix(self):
+        p = adapter.build(plan((0, "R1", "Slice the lettuce with the knife."), (1, "R1", "Go to the light switch location."),
+                               (2, "R1", "Go to the unicorn location.")), KITCHEN)
+        c = [(c["skill"], c["args"], c["unresolved"]) for s in p["steps"] for c in s["calls"]]
+        self.assertEqual(c, [("SliceObject", ["Lettuce"], []), ("GoToObject", ["LightSwitch"], []),
+                             ("GoToObject", ["unicorn location"], ["unicorn location"])])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
