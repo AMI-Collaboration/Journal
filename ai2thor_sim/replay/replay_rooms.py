@@ -9,8 +9,10 @@ How a house is faked out of single-room iTHOR scenes (ai2thor 2.7.2):
   * Every room runs as its own simulator with one agent slot per robot, so robot Rk is agent k-1
     (same body colour) in every room. A robot that is not in a room is parked far outside it.
   * Going to another room = walk to the door cell of the current room, get parked there, appear at
-    the door cell of the other room. The door cell is where the scene spawns its default agent
-    unless the plan sets "door" for the room. There is no corridor and no travel time.
+    the door cell of the other room. The door cell is the reachable cell next to the real door of
+    the scene (doors.json, made by find_doors.py) unless the plan sets "door" for the room; a scene
+    with no known door falls back to where it spawns its default agent. A scene with two doors
+    uses the first one in doors.json. There is no corridor and no travel time.
   * An object in the hand cannot cross simulators. It stays in the parked agent's hand (so it is
     gone from the room it left) and an object of the same type is created in the hand in the new
     room with CreateObject. It is the same type, not the same instance: its look can differ and
@@ -39,6 +41,8 @@ from replay_plan import ACTION, COLORS, F_BIG, F_SMALL, GRID, CEILING_GAP  # noq
 W, H = 640, 480          # simulator frame
 TW, TH, BAR = 480, 360, 96  # tile in the video
 ABS = "Collaborate-Dont-Assign/experiment/image/downscale/abstract"
+_DOORS_FILE = os.path.join(HERE, "doors.json")
+DOORS = json.load(open(_DOORS_FILE, encoding="utf-8")) if os.path.exists(_DOORS_FILE) else {}
 
 PLANS = {
     # Test of the two cross-room mechanisms. The four steps are R2's steps of the run2 CDA plan for
@@ -132,7 +136,16 @@ class Room:
         cells = self.c.step(action="GetReachablePositions", agentId=0).metadata["actionReturn"]
         self.y = cells[0]["y"]
         self.cells = {(round(p["x"], 2), round(p["z"], 2)) for p in cells}
-        door = spec.get("door") or (a0["x"], a0["z"])
+        # door cell: "door" of the plan, else the real door of the scene (doors.json, made by
+        # find_doors.py), else the default agent's spawn point
+        real = DOORS.get(self.scene) or []
+        if spec.get("door"):
+            door, self.door_source = spec["door"], "plan"
+        elif real:
+            door, self.door_source = real[0]["cell"], "scene door " + real[0]["name"].split("|")[0]
+        else:
+            door, self.door_source = (a0["x"], a0["z"]), "agent spawn point (no door known for this scene)"
+            print(f"WARNING: no door in doors.json for {self.scene}; run find_doors.py {self.scene}")
         self.door = self.nearest_cell(*door)
         self.start = {}
         if spec.get("positions") and os.path.exists(os.path.join(REPO, spec["positions"])):
@@ -488,6 +501,7 @@ class House:
         counted = [r for r in self.log if r["status"] != "SKIP"]
         n_ok = sum(r["status"] == "OK" for r in counted)
         summary = {"task": self.task, "rooms": {n: r.scene for n, r in self.rooms.items()}, "ai2thor": "2.7.2",
+                   "doors": {n: {"cell": list(r.door), "source": r.door_source} for n, r in self.rooms.items()},
                    "actions_tried": len(counted), "actions_ok": n_ok, "Exe": round(n_ok / len(counted), 3) if counted else 0.0,
                    "goals": goals, "GCR": round(sum(goals.values()) / len(goals), 3), "SR": float(all(goals.values())),
                    "init": self.init_log, "action_log": self.log}

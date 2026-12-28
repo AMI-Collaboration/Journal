@@ -1,0 +1,754 @@
+{
+  "method": "lamma_p",
+  "task_n": "mat_compound_11",
+  "raw_result": {
+    "task_n": "mat_compound_11",
+    "method": "lamma_p",
+    "task_text": "Slice the lettuce, trash the mug and switch off the light",
+    "input_file": "/home/user/journal_co_eval/Collaborate-Dont-Assign/LaMMA-P/data/cda_inputs/mat_compound_11_n4_run9.json",
+    "log_folder": "/home/user/journal_co_eval/Collaborate-Dont-Assign/LaMMA-P/logs/Slice_the_lettuce,_trash_the_mug_and_switch_off_the_light_plans_12-28-2026-09-16-03",
+    "settings": {
+      "model": "gpt-4o",
+      "temperature": 0.5,
+      "image_detail": "low"
+    },
+    "missing_images": {},
+    "metrics": {
+      "wall_time_sec": 84.45154857635498,
+      "prompt_tokens": 34755,
+      "completion_tokens": 7118,
+      "llm_calls": 9,
+      "llm_calls_with_images": 4,
+      "convert_wall_time_sec": 2.742783784866333,
+      "convert_prompt_tokens": 871,
+      "convert_completion_tokens": 615,
+      "convert_llm_calls": 1
+    },
+    "log_txt": "Slice the lettuce, trash the mug and switch off the light\n\nGPT Version: gpt-4o\n\n\n# OBSERVATIONS\n# There is no object list. Each robot's room is shown in the attached images\n# (the images are labeled with the robot that sees them).\n# Objects that are not visible in the images (for example inside a closed cabinet), per robot:\nhidden_objects = {'robot1': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)'], 'robot2': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)'], 'robot3': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)'], 'robot4': ['Cup (in Cabinet)', 'Kettle (in Cabinet)', 'Fork (in Drawer)', 'Spoon (in Drawer)', 'Egg (in Fridge)', 'ButterKnife (in SinkBasin)']}\nrobots = [{'name': 'robot1', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}, {'name': 'robot2', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Light. A humanoid robot that can move between rooms. It cannot move furniture.'}, {'name': 'robot3', 'room': 'kitchen', 'mobile': True, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'PushObject', 'PullObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Mobile_Heavy. A humanoid robot that can move between rooms. It can do any household task, including moving furniture.'}, {'name': 'robot4', 'room': 'kitchen', 'mobile': False, 'skills': ['GoToObject', 'PickupObject', 'PutObject', 'DropHandObject', 'SliceObject', 'PourObject', 'OpenObject', 'CloseObject', 'SwitchOn', 'SwitchOff', 'CleanObject', 'CookObject'], 'capability': 'Gripper. A humanoid robot that stands fixed at one spot in its room, like a person who cannot walk. It never leaves that spot or goes to another room, but it can do anything a standing person could do with the objects it can see from there. It cannot move furniture.'}]\nground_truth = \ntrans = 0\nmin_trans = 0\nTotalsuccesssubtask = 0\nTotalsubtask = 0",
+    "decomposed_plan_py": "To complete the tasks using the provided PDDL domain and observations, we need to assign specific robots to each subtask based on their capabilities and the objects they can interact with. Here's how the tasks can be decomposed and assigned:\n\n### Task 1: Put an Egg in the Fridge, and place a pot containing Apple slices into the refrigerator\n\n#### SubTask 1: Put an Egg in the Fridge\n- **Robot Selection**: Choose a mobile robot (e.g., `robot2` or `robot3`) since they can move between locations.\n- **Steps**:\n  1. `GoToObject(robot, egg)`\n  2. `PickupObject(robot, egg, location)`\n  3. `GoToObject(robot, fridge)`\n  4. `OpenObject(robot, fridge)`\n  5. `PutObject(robot, egg, fridge)`\n  6. `CloseObject(robot, fridge)`\n\n#### SubTask 2: Prepare Apple Slices\n- **Robot Selection**: Any robot with slicing capability (e.g., `robot1`, `robot2`, `robot3`, `robot4`).\n- **Steps**:\n  1. `GoToObject(robot, apple)`\n  2. `PickupObject(robot, apple, location)`\n  3. `GoToObject(robot, knife)`\n  4. `PickupObject(robot, knife, location)`\n  5. `SliceObject(robot, apple)`\n  6. `GoToObject(robot, pot)`\n  7. `PutObject(robot, appleSlices, pot)`\n\n#### SubTask 3: Place the Pot with Apple Slices in the Fridge\n- **Robot Selection**: Use the same mobile robot for continuity (e.g., `robot2` or `robot3`).\n- **Steps**:\n  1. `PickupObject(robot, pot, location)`\n  2. `GoToObject(robot, fridge)`\n  3. `OpenObject(robot, fridge)`\n  4. `PutObject(robot, pot, fridge)`\n  5. `CloseObject(robot, fridge)`\n\n### Task 2: Make a sandwich with sliced lettuce, sliced tomato, sliced bread and serve it on a washed plate\n\n#### SubTask 1: Slice the Lettuce, Tomato, and Bread\n- **Robot Selection**: Any robot with slicing capability.\n- **Steps**:\n  - For each item (lettuce, tomato, bread), repeat:\n    1. `GoToObject(robot, item)`\n    2. `PickupObject(robot, item, location)`\n    3. `GoToObject(robot, knife)`\n    4. `PickupObject(robot, knife, location)`\n    5. `SliceObject(robot, item)`\n\n#### SubTask 2: Wash the Plate\n- **Robot Selection**: Any robot.\n- **Steps**:\n  1. `GoToObject(robot, plate)`\n  2. `PickupObject(robot, plate, location)`\n  3. `GoToObject(robot, sink)`\n  4. `CleanObject(robot, plate)`\n\n#### SubTask 3: Assemble the Sandwich\n- **Robot Selection**: Any robot.\n- **Steps**:\n  - For each item (bread, lettuce, tomato, bread), repeat:\n    1. `GoToObject(robot, item)`\n    2. `PickupObject(robot, item, location)`\n    3. `GoToObject(robot, plate)`\n    4. `PutObject(robot, item, plate)`\n\n### Task 3: Slice the lettuce, trash the mug and switch off the light\n\n#### SubTask 1: Slice the Lettuce\n- **Robot Selection**: `robot3` (can see the lettuce).\n- **Steps**:\n  1. `GoToObject(robot3, lettuce)`\n  2. `PickupObject(robot3, lettuce, location)`\n  3. `GoToObject(robot3, knife)`\n  4. `PickupObject(robot3, knife, location)`\n  5. `SliceObject(robot3, lettuce)`\n\n#### SubTask 2: Trash the Mug\n- **Robot Selection**: A mobile robot (e.g., `robot2` or `robot3`).\n- **Steps**:\n  1. `GoToObject(robot, mug)`\n  2. `PickupObject(robot, mug, location)`\n  3. `GoToObject(robot, trash)`\n  4. `PutObject(robot, mug, trash)`\n\n#### SubTask 3: Switch Off the Light\n- **Robot Selection**: Any robot near the light switch.\n- **Steps**:\n  1. `GoToObject(robot, lightSwitch)`\n  2. `SwitchOff(robot, lightSwitch)`\n\nBy following this decomposition and assigning tasks to the appropriate robots, the tasks can be efficiently executed in parallel where possible.",
+    "allocated_plan_py": "To complete the tasks using the provided robots and observations, we need to allocate tasks based on each robot's capabilities and visibility. Here's how the tasks can be decomposed and assigned:\n\n### Task 1: Put an Egg in the Fridge, and place a pot containing Apple slices into the refrigerator\n\n#### SubTask 1: Put an Egg in the Fridge\n- **Robot Selection**: Use `robot2` or `robot3` for mobility.\n- **Steps**:\n  1. `GoToObject(robot, fridge)`\n  2. `OpenObject(robot, fridge)`\n  3. `GoToObject(robot, egg location)`\n  4. `PickupObject(robot, egg)`\n  5. `PutObject(robot, egg, fridge)`\n  6. `CloseObject(robot, fridge)`\n\n#### SubTask 2: Prepare Apple Slices\n- **Robot Selection**: Use any robot with slicing capability (e.g., all robots).\n- **Steps**:\n   - For slicing:\n     - Use a robot that can access apples and knives.\n     - E.g., use visible objects from images.\n\n#### SubTask 3: Place Pot with Apple Slices in Fridge\n- **Robot Selection**: Continue with `robot2` or `robot3`.\n- **Steps**:\n   - After preparing apple slices:\n   - Ensure pot is accessible.\n   - Follow similar steps as putting an egg.\n\n### Task 2: Make a sandwich with sliced lettuce, sliced tomato, sliced bread and serve it on a washed plate\n\n#### SubTask Preparation: Slice Ingredients\n- **Robot Selection**: Use any robot with slicing capability.\n- **Steps for each item (lettuce, tomato)**:\n   - Visible to multiple robots; choose based on accessibility.\n\n#### SubTask Wash Plate & Assemble Sandwich\n- **Robot Selection**: Any mobile robot.\n- **Steps**:\n   - Wash plate using sink access (`robot4` sees sink).\n   - Assemble sandwich using visible ingredients.\n\n### Task 3: Slice Lettuce, Trash Mug and Switch Off Light\n\n#### SubTask Slice Lettuce\n- **Robot Selection**: Use `robot3`, which sees lettuce.\n- **Steps**:\n   - Access knife if needed (seen by multiple robots).\n\n#### SubTask Trash Mug\n- **Robot Selection**: Mobile robot like `robot2`.\n- **Steps**:\n   - Locate mug from images.\n   - Move to trash location.\n\n#### SubTask Switch Off Light\n- **Robot Selection**: Any robot near light switch (`robot4` sees it).\n  \nBy following this allocation strategy based on visibility and mobility capabilities of each robot:\n\n1. Assign mobile tasks to robots like `robot2` or `robot3`.\n2. Utilize fixed-position robots like `robot1` or `robot4` for nearby actions requiring no movement between rooms.\n3. Ensure sequential execution where dependencies exist but parallelize independent subtasks when possible.\n\nThis ensures efficient task completion while adhering to constraints of room visibility and skill requirements per subtask.",
+    "combined_plan_py": "To correct the subplans and merge the subtasks using timed durative actions, we need to ensure that the tasks are logically consistent, and then format them into a PDDL plan. We will also ensure that parallel tasks are executed simultaneously where possible. Here’s how the plan can be structured:\n\n### Corrected and Merged Plan in PDDL Format\n\n```pddl\n; Task 1: Put an Egg in the Fridge and Place a Pot with Apple Slices in the Fridge\n\n0.0: (go-to-object robot2 egg_location)\n1.0: (pickup-object robot2 egg egg_location)\n2.0: (go-to-object robot2 fridge_location)\n3.0: (open-object robot2 fridge)\n4.0: (put-object robot2 egg fridge)\n5.0: (close-object robot2 fridge)\n\n0.0: (go-to-object robot1 apple_location)\n1.0: (pickup-object robot1 apple apple_location)\n2.0: (go-to-object robot1 knife_location)\n3.0: (pickup-object robot1 knife knife_location)\n4.0: (slice-object robot1 apple)\n5.0: (go-to-object robot1 pot_location)\n6.0: (put-object robot1 apple_slices pot)\n\n6.5: (pickup-object robot2 pot pot_location)\n7.5: (go-to-object robot2 fridge_location)\n8.5: (open-object robot2 fridge)\n9.5: (put-object robot2 pot fridge)\n10.5: (close-object robot2 fridge)\n\n; Task 2: Make a Sandwich with Sliced Lettuce, Sliced Tomato, Sliced Bread and Serve it on a Washed Plate\n\n0.0: (go-to-object robot3 lettuce_location)\n1.0: (pickup-object robot3 lettuce lettuce_location)\n2.0: (go-to-object robot3 knife_location)\n3.0: (pickup-object robot3 knife knife_location)\n4.0: (slice-object robot3 lettuce)\n\n0.0: (go-to-object robot4 tomato_location)\n1.0: (pickup-object robot4 tomato tomato_location)\n2.0: (go-to-object robot4 knife_location)\n3.0: (pickup-object robot4 knife knife_location)\n4.0: (slice-object robot4 tomato)\n\n0.0: (go-to-object robot5 bread_location)\n1.0: (pickup-object robot5 bread bread_location)\n2.0: (go-to-object robot5 knife_location)\n3.0: (pickup-object robot5 knife knife_location)\n4.0: (slice-object robot5 bread)\n\n0.0: (go-to-object robot6 plate_location)\n1.0: (pickup-object robot6 plate plate_location)\n2.0: (go-to-object robot6 sink_location)\n3.0: (clean-object robot6 plate)\n\n5.0: (go-to-object robot7 bread_location)\n6.0: (pickup-object robot7 bread bread_location)\n7.0: (go-to-object robot7 plate_location)\n8.0: (put-object robot7 bread plate)\n\n5.0: (go-to-object robot8 lettuce_location)\n6.0: (pickup-object robot8 lettuce lettuce_location)\n7.0: (go-to-object robot8 plate_location)\n8.0: (put-object robot8 lettuce plate)\n\n5.0: (go-to-object robot9 tomato_location)\n6.0: (pickup-object robot9 tomato tomato_location)\n7.0: (go-to-object robot9 plate_location)\n8.0: (put-object robot9 tomato plate)\n\n5.0: (go-to-object robot10 bread_location)\n6.0: (pickup-object robot10 bread bread_location)\n7.0: (go-to-object robot10 plate_location)\n8.0: (put-object robot10 bread plate)\n\n; Task 3: Slice the Lettuce, Trash the Mug and Switch Off the Light\n\n0.0: (go-to-object robot3 lettuce_location)\n1.0: (pickup-object robot3 lettuce lettuce_location)\n2.0: (go-to-object robot3 knife_location)\n3.0: (pickup-object robot3 knife knife_location)\n4.0: (slice-object robot3 lettuce)\n\n0.0: (go-to-object robot2 mug_location)\n1.0: (pickup-object robot2 mug mug_location)\n2.0: (go-to-object robot2 trash_location)\n3.0: (put-object robot2 mug trash)\n\n0.0: (go-to-object robot11 light_switch_location)\n1.0: (switch-off robot11 light_switch)\n```\n\n### Explanation\n\n- **Parallelization**: Tasks that can be done in parallel are scheduled to start at the same time. For example, slicing tasks for lettuce, tomato, and bread are initiated simultaneously.\n- **Location Correction**: Locations are correctly specified with the object interactions, replacing any placeholder text like `variablelocation`.\n- **Durative Actions**: The plan is structured with time annotations to indicate when each action should start, allowing for parallel execution where applicable.\n- **Robot Allocation**: Specific robots are assigned to tasks based on their capabilities, ensuring that tasks are completed efficiently.",
+    "code_planpddl_py": "To correct the PDDL plan, let's replace `variablelocation` with the actual variable names, ensuring the actions include the correct locations. Here's the revised plan:\n\n```pddl\n; Task 1: Put an Egg in the Fridge and Place a Pot with Apple Slices in the Fridge\n\n0.0: (go-to-object robot2 egg_location)\n1.0: (pickup-object robot2 egg egg_location)\n2.0: (go-to-object robot2 fridge)\n3.0: (open-object robot2 fridge)\n4.0: (put-object robot2 egg fridge)\n5.0: (close-object robot2 fridge)\n\n0.0: (go-to-object robot1 apple_location)\n1.0: (pickup-object robot1 apple apple_location)\n2.0: (go-to-object robot1 knife_location)\n3.0: (pickup-object robot1 knife knife_location)\n4.0: (slice-object robot1 apple)\n5.0: (go-to-object robot1 pot_location)\n6.0: (put-object robot1 apple_slices pot)\n\n6.5: (pickup-object robot2 pot pot_location)\n7.5: (go-to-object robot2 fridge)\n8.5: (open-object robot2 fridge)\n9.5: (put-object robot2 pot fridge)\n10.5: (close-object robot2 fridge)\n\n; Task 2: Make a Sandwich with Sliced Lettuce, Sliced Tomato, Sliced Bread and Serve it on a Washed Plate\n\n0.0: (go-to-object robot3 lettuce_location)\n1.0: (pickup-object robot3 lettuce lettuce_location)\n2.0: (go-to-object robot3 knife_location)\n3.0: (pickup-object robot3 knife knife_location)\n4.0: (slice-object robot3 lettuce)\n\n0.0: (go-to-object robot4 tomato_location)\n1.0: (pickup-object robot4 tomato tomato_location)\n2.0: (go-to-object robot4 knife_location)\n3.0: (pickup-object robot4 knife knife_location)\n4.0: (slice-object robot4 tomato)\n\n0.0: (go-to-object robot5 bread_location)\n1.0: (pickup-object robot5 bread bread_location)\n2.0: (go-to-object robot5 knife_location)\n3.0: (pickup-object robot5 knife knife_location)\n4.0: (slice-object robot5 bread)\n\n0.0: (go-to-object robot6 plate_location)\n1.0: (pickup-object robot6 plate plate_location)\n2.0: (go-to-object robot6 sink_location)\n3.0: (clean-object robot6 plate)\n\n5.0: (go-to-object robot7 bread_location)\n6.0: (pickup-object robot7 bread bread_location)\n7.0: (go-to-object robot7 plate_location)\n8.0: (put-object robot7 bread plate)\n\n5.0: (go-to-object robot8 lettuce_location)\n6.0: (pickup-object robot8 lettuce lettuce_location)\n7.0: (go-to-object robot8 plate_location)\n8.0: (put-object robot8 lettuce plate)\n\n5.0: (go-to-object robot9 tomato_location)\n6.0: (pickup-object robot9 tomato tomato_location)\n7.0: (go-to-object robot9 plate_location)\n8.0: (put-object robot9 tomato plate)\n\n5.0: (go-to-object robot10 bread_location)\n6.0: (pickup-object robot10 bread bread_location)\n7.0: (go-to-object robot10 plate_location)\n8.0: (put-object robot10 bread plate)\n\n; Task 3: Slice the Lettuce, Trash the Mug and Switch Off the Light\n\n0.0: (go-to-object robot3 lettuce_location)\n1.0: (pickup-object robot3 lettuce lettuce_location)\n2.0: (go-to-object robot3 knife_location)\n3.0: (pickup-object robot3 knife knife_location)\n4.0: (slice-object robot3 lettuce)\n\n0.0: (go-to-object robot2 mug_location)\n1.0: (pickup-object robot2 mug mug_location)\n2.0: (go-to-object robot2 trash_location)\n3.0: (put-object robot2 mug trash)\n\n0.0: (go-to-object robot11 light_switch_location)\n1.0: (switch-off robot11 light_switch)\n```\n\n### Explanation\n\n- **Replaced `variablelocation`**: Each instance of `variablelocation` has been replaced with the actual variable name, which includes the location context.\n- **Consistent Object Handling**: The plan ensures that objects are interacted with using the correct names and locations.",
+    "validated_plan_py": "Upon reviewing the provided PDDL problem file, I noticed several issues that need addressing:\n\n1. **Initial State**: The initial state mentions `(at-location apple counterTop)`, but `counterTop` is not listed in the objects section.\n2. **Goal State**: The goal condition `(in-fridge potWithAppleSlicesInFridge)` references an object `potWithAppleSlicesInFridge` that is neither defined in the objects section nor mentioned anywhere else in the problem or domain file.\n\nTo correct these issues, we can assume:\n- `counterTop` should be added to the objects list.\n- The goal condition might intend to use an existing object like `pot`, and we will assume `potWithAppleSlicesInFridge` refers to a state where the `pot` contains sliced apples and is in the fridge.\n\nHere's a corrected version of the problem file:\n\n```lisp\n(define (problem prepare_and_place_apple_slices_in_fridge)\n  (:domain robot3)\n  (:objects\n    robot3 - robot\n    apple - object\n    knife - object\n    pot - object\n    cuttingBoard - object\n    fridge - object\n    startingLocation - object\n    counterTop - object ; Added this line to define counterTop\n  )\n  (:init\n    (at robot3 startingLocation)\n    (at-location apple counterTop)\n    (inaction robot3)\n    (not (holding robot3 apple))\n  )\n  (:goal\n    (and \n      ; Assuming 'in-fridge' refers to 'at-location' with fridge as location for pot with sliced apples.\n      (at-location pot fridge) ; Changed this line for clarity and consistency with domain definitions.\n      (sliced apple) ; Assuming we want sliced apples as part of the goal state.\n      (object-close robot3 fridge)\n    )\n  )\n)\n```\n\nThis corrected problem file ensures all preconditions are met and aligns with both the domain's predicates and actions.",
+    "joint_plan_text": "### Joint Plan\n\n[t=0]\n- R1: Go to the apple location.\n- R2: Go to the egg location.\n- R3: Go to the lettuce location.\n- R4: Go to the tomato location.\n- R5: Go to the bread location.\n- R6: Go to the plate location.\n- R11: Go to the light switch location.\n\n[t=1]\n- R1: Pick up the apple.\n- R2: Go to the mug location.\n- R3: Go to the lettuce location.\n- R4: Pick up the tomato.\n- R5: Pick up the bread.\n- R6: Pick up the plate.\n- R11: Switch off the light switch.\n\n[t=2]\n- R1: Go to the knife location.\n- R2: Pick up the egg.\n- R3: Pick up the lettuce.\n- R4: Go to the knife location.\n- R5: Go to the knife location.\n- R6: Go to the sink location.\n\n[t=3]\n- R1: Pick up the knife.\n- R2: Pick up the mug.\n- R3: Pick up the lettuce.\n- R4: Pick up the knife.\n- R5: Pick up the knife.\n- R6: Clean the plate.\n\n[t=4]\n- R1: Slice the apple.\n- R2: Go to the fridge.\n- R3: Go to the knife location.\n- R4: Slice the tomato.\n- R5: Slice the bread.\n\n[t=5]\n- R1: Go to the pot location.\n- R2: Go to the trash location.\n- R3: Go to the knife location.\n- R7: Go to the bread location.\n- R8: Go to the lettuce location.\n- R9: Go to the tomato location.\n- R10: Go to the bread location.\n\n[t=6]\n- R1: Put the apple slices in the pot.\n- R2: Open the fridge.\n- R3: Pick up the knife.\n- R7: Pick up the bread.\n- R8: Pick up the lettuce.\n- R9: Pick up the tomato.\n- R10: Pick up the bread.\n\n[t=7]\n- R2: Put the mug in the trash.\n- R3: Pick up the knife.\n- R7: Go to the plate location.\n- R8: Go to the plate location.\n- R9: Go to the plate location.\n- R10: Go to the plate location.\n\n[t=8]\n- R2: Put the egg in the fridge.\n- R3: Slice the lettuce.\n- R7: Put the bread on the plate.\n- R8: Put the lettuce on the plate.\n- R9: Put the tomato on the plate.\n- R10: Put the bread on the plate.\n\n[t=9]\n- R2: Close the fridge.\n- R3: Slice the lettuce.\n\n[t=10]\n- R2: Pick up the pot.\n\n[t=11]\n- R2: Go to the fridge.\n\n[t=12]\n- R2: Open the fridge.\n\n[t=13]\n- R2: Put the pot in the fridge.\n\n[t=14]\n- R2: Close the fridge.",
+    "parsed_steps": [
+      {
+        "t": 0,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the egg location.",
+        "source": "(go-to-object robot2 egg_location)"
+      },
+      {
+        "t": 0,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the apple location.",
+        "source": "(go-to-object robot1 apple_location)"
+      },
+      {
+        "t": 0,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the lettuce location.",
+        "source": "(go-to-object robot3 lettuce_location)"
+      },
+      {
+        "t": 0,
+        "robot": "R4",
+        "tag": null,
+        "text": "Go to the tomato location.",
+        "source": "(go-to-object robot4 tomato_location)"
+      },
+      {
+        "t": 0,
+        "robot": "R5",
+        "tag": null,
+        "text": "Go to the bread location.",
+        "source": "(go-to-object robot5 bread_location)"
+      },
+      {
+        "t": 0,
+        "robot": "R6",
+        "tag": null,
+        "text": "Go to the plate location.",
+        "source": "(go-to-object robot6 plate_location)"
+      },
+      {
+        "t": 1,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the lettuce location.",
+        "source": "(go-to-object robot3 lettuce_location)"
+      },
+      {
+        "t": 1,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the mug location.",
+        "source": "(go-to-object robot2 mug_location)"
+      },
+      {
+        "t": 0,
+        "robot": "R11",
+        "tag": null,
+        "text": "Go to the light switch location.",
+        "source": "(go-to-object robot11 light_switch_location)"
+      },
+      {
+        "t": 2,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the egg.",
+        "source": "(pickup-object robot2 egg egg_location)"
+      },
+      {
+        "t": 1,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the apple.",
+        "source": "(pickup-object robot1 apple apple_location)"
+      },
+      {
+        "t": 2,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the lettuce.",
+        "source": "(pickup-object robot3 lettuce lettuce_location)"
+      },
+      {
+        "t": 1,
+        "robot": "R4",
+        "tag": null,
+        "text": "Pick up the tomato.",
+        "source": "(pickup-object robot4 tomato tomato_location)"
+      },
+      {
+        "t": 1,
+        "robot": "R5",
+        "tag": null,
+        "text": "Pick up the bread.",
+        "source": "(pickup-object robot5 bread bread_location)"
+      },
+      {
+        "t": 1,
+        "robot": "R6",
+        "tag": null,
+        "text": "Pick up the plate.",
+        "source": "(pickup-object robot6 plate plate_location)"
+      },
+      {
+        "t": 3,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the lettuce.",
+        "source": "(pickup-object robot3 lettuce lettuce_location)"
+      },
+      {
+        "t": 3,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the mug.",
+        "source": "(pickup-object robot2 mug mug_location)"
+      },
+      {
+        "t": 1,
+        "robot": "R11",
+        "tag": null,
+        "text": "Switch off the light switch.",
+        "source": "(switch-off robot11 light_switch)"
+      },
+      {
+        "t": 4,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the fridge.",
+        "source": "(go-to-object robot2 fridge)"
+      },
+      {
+        "t": 2,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the knife location.",
+        "source": "(go-to-object robot1 knife_location)"
+      },
+      {
+        "t": 4,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the knife location.",
+        "source": "(go-to-object robot3 knife_location)"
+      },
+      {
+        "t": 2,
+        "robot": "R4",
+        "tag": null,
+        "text": "Go to the knife location.",
+        "source": "(go-to-object robot4 knife_location)"
+      },
+      {
+        "t": 2,
+        "robot": "R5",
+        "tag": null,
+        "text": "Go to the knife location.",
+        "source": "(go-to-object robot5 knife_location)"
+      },
+      {
+        "t": 2,
+        "robot": "R6",
+        "tag": null,
+        "text": "Go to the sink location.",
+        "source": "(go-to-object robot6 sink_location)"
+      },
+      {
+        "t": 5,
+        "robot": "R3",
+        "tag": null,
+        "text": "Go to the knife location.",
+        "source": "(go-to-object robot3 knife_location)"
+      },
+      {
+        "t": 5,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the trash location.",
+        "source": "(go-to-object robot2 trash_location)"
+      },
+      {
+        "t": 6,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the fridge.",
+        "source": "(open-object robot2 fridge)"
+      },
+      {
+        "t": 3,
+        "robot": "R1",
+        "tag": null,
+        "text": "Pick up the knife.",
+        "source": "(pickup-object robot1 knife knife_location)"
+      },
+      {
+        "t": 6,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the knife.",
+        "source": "(pickup-object robot3 knife knife_location)"
+      },
+      {
+        "t": 3,
+        "robot": "R4",
+        "tag": null,
+        "text": "Pick up the knife.",
+        "source": "(pickup-object robot4 knife knife_location)"
+      },
+      {
+        "t": 3,
+        "robot": "R5",
+        "tag": null,
+        "text": "Pick up the knife.",
+        "source": "(pickup-object robot5 knife knife_location)"
+      },
+      {
+        "t": 3,
+        "robot": "R6",
+        "tag": null,
+        "text": "Clean the plate.",
+        "source": "(clean-object robot6 plate)"
+      },
+      {
+        "t": 7,
+        "robot": "R3",
+        "tag": null,
+        "text": "Pick up the knife.",
+        "source": "(pickup-object robot3 knife knife_location)"
+      },
+      {
+        "t": 7,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the mug in the trash.",
+        "source": "(put-object robot2 mug trash)"
+      },
+      {
+        "t": 8,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the egg in the fridge.",
+        "source": "(put-object robot2 egg fridge)"
+      },
+      {
+        "t": 4,
+        "robot": "R1",
+        "tag": null,
+        "text": "Slice the apple.",
+        "source": "(slice-object robot1 apple)"
+      },
+      {
+        "t": 8,
+        "robot": "R3",
+        "tag": null,
+        "text": "Slice the lettuce.",
+        "source": "(slice-object robot3 lettuce)"
+      },
+      {
+        "t": 4,
+        "robot": "R4",
+        "tag": null,
+        "text": "Slice the tomato.",
+        "source": "(slice-object robot4 tomato)"
+      },
+      {
+        "t": 4,
+        "robot": "R5",
+        "tag": null,
+        "text": "Slice the bread.",
+        "source": "(slice-object robot5 bread)"
+      },
+      {
+        "t": 9,
+        "robot": "R3",
+        "tag": null,
+        "text": "Slice the lettuce.",
+        "source": "(slice-object robot3 lettuce)"
+      },
+      {
+        "t": 9,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the fridge.",
+        "source": "(close-object robot2 fridge)"
+      },
+      {
+        "t": 5,
+        "robot": "R1",
+        "tag": null,
+        "text": "Go to the pot location.",
+        "source": "(go-to-object robot1 pot_location)"
+      },
+      {
+        "t": 5,
+        "robot": "R7",
+        "tag": null,
+        "text": "Go to the bread location.",
+        "source": "(go-to-object robot7 bread_location)"
+      },
+      {
+        "t": 5,
+        "robot": "R8",
+        "tag": null,
+        "text": "Go to the lettuce location.",
+        "source": "(go-to-object robot8 lettuce_location)"
+      },
+      {
+        "t": 5,
+        "robot": "R9",
+        "tag": null,
+        "text": "Go to the tomato location.",
+        "source": "(go-to-object robot9 tomato_location)"
+      },
+      {
+        "t": 5,
+        "robot": "R10",
+        "tag": null,
+        "text": "Go to the bread location.",
+        "source": "(go-to-object robot10 bread_location)"
+      },
+      {
+        "t": 6,
+        "robot": "R1",
+        "tag": null,
+        "text": "Put the apple slices in the pot.",
+        "source": "(put-object robot1 apple_slices pot)"
+      },
+      {
+        "t": 6,
+        "robot": "R7",
+        "tag": null,
+        "text": "Pick up the bread.",
+        "source": "(pickup-object robot7 bread bread_location)"
+      },
+      {
+        "t": 6,
+        "robot": "R8",
+        "tag": null,
+        "text": "Pick up the lettuce.",
+        "source": "(pickup-object robot8 lettuce lettuce_location)"
+      },
+      {
+        "t": 6,
+        "robot": "R9",
+        "tag": null,
+        "text": "Pick up the tomato.",
+        "source": "(pickup-object robot9 tomato tomato_location)"
+      },
+      {
+        "t": 6,
+        "robot": "R10",
+        "tag": null,
+        "text": "Pick up the bread.",
+        "source": "(pickup-object robot10 bread bread_location)"
+      },
+      {
+        "t": 10,
+        "robot": "R2",
+        "tag": null,
+        "text": "Pick up the pot.",
+        "source": "(pickup-object robot2 pot pot_location)"
+      },
+      {
+        "t": 7,
+        "robot": "R7",
+        "tag": null,
+        "text": "Go to the plate location.",
+        "source": "(go-to-object robot7 plate_location)"
+      },
+      {
+        "t": 7,
+        "robot": "R8",
+        "tag": null,
+        "text": "Go to the plate location.",
+        "source": "(go-to-object robot8 plate_location)"
+      },
+      {
+        "t": 7,
+        "robot": "R9",
+        "tag": null,
+        "text": "Go to the plate location.",
+        "source": "(go-to-object robot9 plate_location)"
+      },
+      {
+        "t": 7,
+        "robot": "R10",
+        "tag": null,
+        "text": "Go to the plate location.",
+        "source": "(go-to-object robot10 plate_location)"
+      },
+      {
+        "t": 11,
+        "robot": "R2",
+        "tag": null,
+        "text": "Go to the fridge.",
+        "source": "(go-to-object robot2 fridge)"
+      },
+      {
+        "t": 8,
+        "robot": "R7",
+        "tag": null,
+        "text": "Put the bread on the plate.",
+        "source": "(put-object robot7 bread plate)"
+      },
+      {
+        "t": 8,
+        "robot": "R8",
+        "tag": null,
+        "text": "Put the lettuce on the plate.",
+        "source": "(put-object robot8 lettuce plate)"
+      },
+      {
+        "t": 8,
+        "robot": "R9",
+        "tag": null,
+        "text": "Put the tomato on the plate.",
+        "source": "(put-object robot9 tomato plate)"
+      },
+      {
+        "t": 8,
+        "robot": "R10",
+        "tag": null,
+        "text": "Put the bread on the plate.",
+        "source": "(put-object robot10 bread plate)"
+      },
+      {
+        "t": 12,
+        "robot": "R2",
+        "tag": null,
+        "text": "Open the fridge.",
+        "source": "(open-object robot2 fridge)"
+      },
+      {
+        "t": 13,
+        "robot": "R2",
+        "tag": null,
+        "text": "Put the pot in the fridge.",
+        "source": "(put-object robot2 pot fridge)"
+      },
+      {
+        "t": 14,
+        "robot": "R2",
+        "tag": null,
+        "text": "Close the fridge.",
+        "source": "(close-object robot2 fridge)"
+      }
+    ],
+    "convert_raw_output": {
+      "convert_version": 2,
+      "method": "lamma_p",
+      "issues": [],
+      "actions": [
+        {
+          "id": 1,
+          "raw": "(go-to-object robot2 egg_location)"
+        },
+        {
+          "id": 2,
+          "raw": "(go-to-object robot1 apple_location)"
+        },
+        {
+          "id": 3,
+          "raw": "(go-to-object robot3 lettuce_location)"
+        },
+        {
+          "id": 4,
+          "raw": "(go-to-object robot4 tomato_location)"
+        },
+        {
+          "id": 5,
+          "raw": "(go-to-object robot5 bread_location)"
+        },
+        {
+          "id": 6,
+          "raw": "(go-to-object robot6 plate_location)"
+        },
+        {
+          "id": 7,
+          "raw": "(go-to-object robot3 lettuce_location)"
+        },
+        {
+          "id": 8,
+          "raw": "(go-to-object robot2 mug_location)"
+        },
+        {
+          "id": 9,
+          "raw": "(go-to-object robot11 light_switch_location)"
+        },
+        {
+          "id": 10,
+          "raw": "(pickup-object robot2 egg egg_location)"
+        },
+        {
+          "id": 11,
+          "raw": "(pickup-object robot1 apple apple_location)"
+        },
+        {
+          "id": 12,
+          "raw": "(pickup-object robot3 lettuce lettuce_location)"
+        },
+        {
+          "id": 13,
+          "raw": "(pickup-object robot4 tomato tomato_location)"
+        },
+        {
+          "id": 14,
+          "raw": "(pickup-object robot5 bread bread_location)"
+        },
+        {
+          "id": 15,
+          "raw": "(pickup-object robot6 plate plate_location)"
+        },
+        {
+          "id": 16,
+          "raw": "(pickup-object robot3 lettuce lettuce_location)"
+        },
+        {
+          "id": 17,
+          "raw": "(pickup-object robot2 mug mug_location)"
+        },
+        {
+          "id": 18,
+          "raw": "(switch-off robot11 light_switch)"
+        },
+        {
+          "id": 19,
+          "raw": "(go-to-object robot2 fridge)"
+        },
+        {
+          "id": 20,
+          "raw": "(go-to-object robot1 knife_location)"
+        },
+        {
+          "id": 21,
+          "raw": "(go-to-object robot3 knife_location)"
+        },
+        {
+          "id": 22,
+          "raw": "(go-to-object robot4 knife_location)"
+        },
+        {
+          "id": 23,
+          "raw": "(go-to-object robot5 knife_location)"
+        },
+        {
+          "id": 24,
+          "raw": "(go-to-object robot6 sink_location)"
+        },
+        {
+          "id": 25,
+          "raw": "(go-to-object robot3 knife_location)"
+        },
+        {
+          "id": 26,
+          "raw": "(go-to-object robot2 trash_location)"
+        },
+        {
+          "id": 27,
+          "raw": "(open-object robot2 fridge)"
+        },
+        {
+          "id": 28,
+          "raw": "(pickup-object robot1 knife knife_location)"
+        },
+        {
+          "id": 29,
+          "raw": "(pickup-object robot3 knife knife_location)"
+        },
+        {
+          "id": 30,
+          "raw": "(pickup-object robot4 knife knife_location)"
+        },
+        {
+          "id": 31,
+          "raw": "(pickup-object robot5 knife knife_location)"
+        },
+        {
+          "id": 32,
+          "raw": "(clean-object robot6 plate)"
+        },
+        {
+          "id": 33,
+          "raw": "(pickup-object robot3 knife knife_location)"
+        },
+        {
+          "id": 34,
+          "raw": "(put-object robot2 mug trash)"
+        },
+        {
+          "id": 35,
+          "raw": "(put-object robot2 egg fridge)"
+        },
+        {
+          "id": 36,
+          "raw": "(slice-object robot1 apple)"
+        },
+        {
+          "id": 37,
+          "raw": "(slice-object robot3 lettuce)"
+        },
+        {
+          "id": 38,
+          "raw": "(slice-object robot4 tomato)"
+        },
+        {
+          "id": 39,
+          "raw": "(slice-object robot5 bread)"
+        },
+        {
+          "id": 40,
+          "raw": "(slice-object robot3 lettuce)"
+        },
+        {
+          "id": 41,
+          "raw": "(close-object robot2 fridge)"
+        },
+        {
+          "id": 42,
+          "raw": "(go-to-object robot1 pot_location)"
+        },
+        {
+          "id": 43,
+          "raw": "(go-to-object robot7 bread_location)"
+        },
+        {
+          "id": 44,
+          "raw": "(go-to-object robot8 lettuce_location)"
+        },
+        {
+          "id": 45,
+          "raw": "(go-to-object robot9 tomato_location)"
+        },
+        {
+          "id": 46,
+          "raw": "(go-to-object robot10 bread_location)"
+        },
+        {
+          "id": 47,
+          "raw": "(put-object robot1 apple_slices pot)"
+        },
+        {
+          "id": 48,
+          "raw": "(pickup-object robot7 bread bread_location)"
+        },
+        {
+          "id": 49,
+          "raw": "(pickup-object robot8 lettuce lettuce_location)"
+        },
+        {
+          "id": 50,
+          "raw": "(pickup-object robot9 tomato tomato_location)"
+        },
+        {
+          "id": 51,
+          "raw": "(pickup-object robot10 bread bread_location)"
+        },
+        {
+          "id": 52,
+          "raw": "(pickup-object robot2 pot pot_location)"
+        },
+        {
+          "id": 53,
+          "raw": "(go-to-object robot7 plate_location)"
+        },
+        {
+          "id": 54,
+          "raw": "(go-to-object robot8 plate_location)"
+        },
+        {
+          "id": 55,
+          "raw": "(go-to-object robot9 plate_location)"
+        },
+        {
+          "id": 56,
+          "raw": "(go-to-object robot10 plate_location)"
+        },
+        {
+          "id": 57,
+          "raw": "(go-to-object robot2 fridge)"
+        },
+        {
+          "id": 58,
+          "raw": "(put-object robot7 bread plate)"
+        },
+        {
+          "id": 59,
+          "raw": "(put-object robot8 lettuce plate)"
+        },
+        {
+          "id": 60,
+          "raw": "(put-object robot9 tomato plate)"
+        },
+        {
+          "id": 61,
+          "raw": "(put-object robot10 bread plate)"
+        },
+        {
+          "id": 62,
+          "raw": "(open-object robot2 fridge)"
+        },
+        {
+          "id": 63,
+          "raw": "(put-object robot2 pot fridge)"
+        },
+        {
+          "id": 64,
+          "raw": "(close-object robot2 fridge)"
+        }
+      ],
+      "llm_outputs": [
+        "{\"sentences\": {\"1\": \"Go to the egg location.\", \"2\": \"Go to the apple location.\", \"3\": \"Go to the lettuce location.\", \"4\": \"Go to the tomato location.\", \"5\": \"Go to the bread location.\", \"6\": \"Go to the plate location.\", \"7\": \"Go to the lettuce location.\", \"8\": \"Go to the mug location.\", \"9\": \"Go to the light switch location.\", \"10\": \"Pick up the egg.\", \"11\": \"Pick up the apple.\", \"12\": \"Pick up the lettuce.\", \"13\": \"Pick up the tomato.\", \"14\": \"Pick up the bread.\", \"15\": \"Pick up the plate.\", \"16\": \"Pick up the lettuce.\", \"17\": \"Pick up the mug.\", \"18\": \"Switch off the light switch.\", \"19\": \"Go to the fridge.\", \"20\": \"Go to the knife location.\", \"21\": \"Go to the knife location.\", \"22\": \"Go to the knife location.\", \"23\": \"Go to the knife location.\", \"24\": \"Go to the sink location.\", \"25\": \"Go to the knife location.\", \"26\": \"Go to the trash location.\", \"27\": \"Open the fridge.\", \"28\": \"Pick up the knife.\", \"29\": \"Pick up the knife.\", \"30\": \"Pick up the knife.\", \"31\": \"Pick up the knife.\", \"32\": \"Clean the plate.\", \"33\": \"Pick up the knife.\", \"34\": \"Put the mug in the trash.\", \"35\": \"Put the egg in the fridge.\", \"36\": \"Slice the apple.\", \"37\": \"Slice the lettuce.\", \"38\": \"Slice the tomato.\", \"39\": \"Slice the bread.\", \"40\": \"Slice the lettuce.\", \"41\": \"Close the fridge.\", \"42\": \"Go to the pot location.\", \"43\": \"Go to the bread location.\", \"44\": \"Go to the lettuce location.\", \"45\": \"Go to the tomato location.\", \"46\": \"Go to the bread location.\", \"47\": \"Put the apple slices in the pot.\", \"48\": \"Pick up the bread.\", \"49\": \"Pick up the lettuce.\", \"50\": \"Pick up the tomato.\", \"51\": \"Pick up the bread.\", \"52\": \"Pick up the pot.\", \"53\": \"Go to the plate location.\", \"54\": \"Go to the plate location.\", \"55\": \"Go to the plate location.\", \"56\": \"Go to the plate location.\", \"57\": \"Go to the fridge.\", \"58\": \"Put the bread on the plate.\", \"59\": \"Put the lettuce on the plate.\", \"60\": \"Put the tomato on the plate.\", \"61\": \"Put the bread on the plate.\", \"62\": \"Open the fridge.\", \"63\": \"Put the pot in the fridge.\", \"64\": \"Close the fridge.\"}}"
+      ],
+      "n_actions": 64,
+      "n_steps": 64
+    }
+  },
+  "llm_judge": null
+}
